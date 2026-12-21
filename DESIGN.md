@@ -85,7 +85,7 @@ Each region is a binder section with its own pack design. The elements are sprea
   - seaside staples: beach donkey, herring gull (the chip thief), oystercatcher, eider duck
   - the Fylde: pink-footed goose (huge flocks), natterjack toad (Fylde dunes)
   - the shore: brown shrimp (the famous bay shrimps), cockle, shore crab, mussel, lugworm, moon jellyfish, harbour seal
-- **Local jokes:** the Tower, illuminations, rock (the sweet), the trams, the tide going out miles, Fisherman's Friends lozenges in Fleetwood (as a joke reference only, no logos).
+- **Local jokes:** the Tower, illuminations, rock (the sweet), the trams, the tide going out miles, Fleetwood's fishing harbour and the ferry.
 
 Every monster is still an **original doodle**: the real animal plus an element twist plus a joke. For example:
 - a herring gull with a Blaze chip-shop fryer belly
