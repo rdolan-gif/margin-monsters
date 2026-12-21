@@ -18,10 +18,17 @@ import { BACKDROPS_1 } from './art-bg-1';
 import { EVO_JACKDAW_RECIPES, EVO_JACKDAW_SCENES } from './art-evo-jackdaw';
 import { EVO_FOX_RECIPES, EVO_FOX_SCENES } from './art-evo-fox';
 import { EVO_PC_RECIPES, EVO_PC_SCENES } from './art-evo-pc';
+import { CW_A_RECIPES, CW_A_SCENES } from './art-cw-a';
+import { CW_B_RECIPES, CW_B_SCENES } from './art-cw-b';
+import { CW_C_RECIPES, CW_C_SCENES } from './art-cw-c';
+import { CW_D_RECIPES, CW_D_SCENES } from './art-cw-d';
+import { CW_E_RECIPES, CW_E_SCENES } from './art-cw-e';
+import { CW_F_RECIPES, CW_F_SCENES } from './art-cw-f';
+import { CW_G_RECIPES, CW_G_SCENES } from './art-cw-g';
 import { BACKDROPS_2 } from './art-bg-2';
 
-export const RECIPES: Record<string, Recipe> = { ...BASE_RECIPES, ...CORNWALL_RECIPES, ...MANCHESTER_RECIPES, ...FYLDE_RECIPES, ...CORNWALL_A_RECIPES, ...CORNWALL_B_RECIPES, ...MANCHESTER_A_RECIPES, ...MANCHESTER_B_RECIPES, ...FYLDE_A_RECIPES, ...FYLDE_B_RECIPES, ...EVO_JACKDAW_RECIPES, ...EVO_FOX_RECIPES, ...EVO_PC_RECIPES };
-export const SCENES: Record<string, Scene> = { ...BASE_SCENES, ...CORNWALL_SCENES, ...MANCHESTER_SCENES, ...FYLDE_SCENES, ...CORNWALL_A_SCENES, ...CORNWALL_B_SCENES, ...MANCHESTER_A_SCENES, ...MANCHESTER_B_SCENES, ...FYLDE_A_SCENES, ...FYLDE_B_SCENES, ...FA_CORNWALL_SCENES, ...FA_MANCHESTER_SCENES, ...FA_FYLDE_SCENES, ...EVO_JACKDAW_SCENES, ...EVO_FOX_SCENES, ...EVO_PC_SCENES };
+export const RECIPES: Record<string, Recipe> = { ...BASE_RECIPES, ...CORNWALL_RECIPES, ...MANCHESTER_RECIPES, ...FYLDE_RECIPES, ...CORNWALL_A_RECIPES, ...CORNWALL_B_RECIPES, ...MANCHESTER_A_RECIPES, ...MANCHESTER_B_RECIPES, ...FYLDE_A_RECIPES, ...FYLDE_B_RECIPES, ...EVO_JACKDAW_RECIPES, ...EVO_FOX_RECIPES, ...EVO_PC_RECIPES, ...CW_A_RECIPES, ...CW_B_RECIPES, ...CW_C_RECIPES, ...CW_D_RECIPES, ...CW_E_RECIPES, ...CW_F_RECIPES, ...CW_G_RECIPES };
+export const SCENES: Record<string, Scene> = { ...BASE_SCENES, ...CORNWALL_SCENES, ...MANCHESTER_SCENES, ...FYLDE_SCENES, ...CORNWALL_A_SCENES, ...CORNWALL_B_SCENES, ...MANCHESTER_A_SCENES, ...MANCHESTER_B_SCENES, ...FYLDE_A_SCENES, ...FYLDE_B_SCENES, ...FA_CORNWALL_SCENES, ...FA_MANCHESTER_SCENES, ...FA_FYLDE_SCENES, ...EVO_JACKDAW_SCENES, ...EVO_FOX_SCENES, ...EVO_PC_SCENES, ...CW_A_SCENES, ...CW_B_SCENES, ...CW_C_SCENES, ...CW_D_SCENES, ...CW_E_SCENES, ...CW_F_SCENES, ...CW_G_SCENES };
 /** Element backdrops for Common/Uncommon cards, keyed by element (e.g. 'rock'). */
 export const BACKDROPS: Record<string, Scene> = { ...BACKDROPS_1, ...BACKDROPS_2 };
 for (const [el, sc] of Object.entries(BACKDROPS)) SCENES['bg:' + el] = sc;
