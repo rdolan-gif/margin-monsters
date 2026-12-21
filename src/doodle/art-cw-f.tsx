@@ -5,6 +5,7 @@ import type { Recipe } from './monsters';
 import type { Scene } from './scenekit';
 import { Blob, Blush, Bolt, Eye, Flame, Ground, Icicle, Ink, Line, Mouth, Poly, Scribble, Shape, Snowflake, Sparkle, Swirl, Ticks, Wisp, blob, smooth, usePen } from './parts';
 import { Tone } from './scenekit';
+import type { ReactNode } from 'react';
 
 type P = [number, number];
 
@@ -102,6 +103,20 @@ function CuttleEye({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
+/** A cloud of overlapping puffs with one shared outline. */
+function Puffs({ puffs, fill }: { puffs: number[][]; fill: string }) {
+  return (
+    <g>
+      {puffs.map(([x, y, rx, ry], i) => (
+        <Ink key={i} d={blob(x, y, rx, ry, { wob: 0.1, seed: 40 + i })} fill={fill} sw={6.5} offset={false} />
+      ))}
+      {puffs.map(([x, y, rx, ry], i) => (
+        <Ink key={`f${i}`} d={blob(x, y, rx, ry, { wob: 0.1, seed: 40 + i })} fill={fill} sw={0} offset={false} />
+      ))}
+    </g>
+  );
+}
+
 /** A small pasty. */
 function Pasty({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; rot?: number }) {
   return (
@@ -120,15 +135,17 @@ const PI = { body: '#c7d5e3', back: '#5f97c4', fin: '#8fb0d0', crust: '#f5c26b',
 
 const pilchard2: Recipe = ({ bare }) => (
   <>
-    {/* the pie it just left, in bits */}
-    <Ink d="M-8,168 L84,168 L76,200 L0,200Z" fill={PI.dish} sw={4} />
-    <Line pts={[[4, 186], [74, 186]]} sw={2} color="#fffaf0" jitter={0.4} opacity={0.8} />
-    <Ink d="M-8,170 Q-6,148 20,144 Q38,142 40,150 Q50,140 64,144 Q86,150 86,170 Q40,178 -8,170Z" fill={PI.crust} sw={4} />
-    {/* the hole it blew in the lid */}
-    <Poly pts={[[22, 162], [26, 150], [34, 156], [42, 146], [50, 156], [58, 150], [60, 164], [40, 168]]} fill="#7a3b2c" sw={3.2} />
-    {[0, 10, 66, 76].map((x) => (
-      <Line key={x} pts={[[x, 172], [x + 3, 167]]} sw={2.2} jitter={0} />
-    ))}
+    {/* the pie it just left, in bits (pushed down into the corner) */}
+    <g transform="translate(-6 0) translate(0 200) scale(0.78) translate(0 -200)">
+      <Ink d="M-8,168 L84,168 L76,200 L0,200Z" fill={PI.dish} sw={4} />
+      <Line pts={[[4, 186], [74, 186]]} sw={2} color="#fffaf0" jitter={0.4} opacity={0.8} />
+      <Ink d="M-8,170 Q-6,148 20,144 Q38,142 40,150 Q50,140 64,144 Q86,150 86,170 Q40,178 -8,170Z" fill={PI.crust} sw={4} />
+      {/* the hole it blew in the lid */}
+      <Poly pts={[[22, 162], [26, 150], [34, 156], [42, 146], [50, 156], [58, 150], [60, 164], [40, 168]]} fill="#7a3b2c" sw={3.2} />
+      {[0, 10, 66, 76].map((x) => (
+        <Line key={x} pts={[[x, 172], [x + 3, 167]]} sw={2.2} jitter={0} />
+      ))}
+    </g>
     {/* crust shrapnel */}
     <Poly pts={[[10, 118], [24, 112], [22, 126]]} fill={PI.crust} sw={3} />
     <Poly pts={[[80, 180], [96, 172], [94, 188], [82, 190]]} fill={PI.crust} sw={3} />
@@ -147,11 +164,14 @@ const pilchard2: Recipe = ({ bare }) => (
     {[[20, 96, 46, 62], [128, 186, 154, 152], [150, 150, 176, 116], [36, 70, 58, 40]].map(([a, b, c, d], i) => (
       <Line key={i} pts={[[a, b], [c, d]]} sw={3} jitter={0.4} opacity={0.65} />
     ))}
-    <g transform="translate(128 80) rotate(38) scale(0.84) translate(-104 -100)">
+    {/* a big billow of launch smoke, between the pie and the rocket */}
+    <Puffs puffs={[[84, 156, 14, 12], [70, 168, 13, 11], [96, 172, 14, 11], [80, 184, 14, 10], [110, 186, 12, 9], [62, 188, 9, 7]]} fill="#f1eef6" />
+    <Line pts={[[76, 162], [84, 158], [92, 161]]} sw={2} jitter={0.3} opacity={0.35} />
+    <Line pts={[[86, 180], [96, 176], [104, 179]]} sw={2} jitter={0.3} opacity={0.35} />
+    <g transform="translate(142 68) rotate(38) scale(0.8) translate(-104 -100)">
       {/* rocket exhaust: a whole bonfire out the back */}
-      <Flame x={86} y={200} s={1.0} rot={155} />
-      <Flame x={118} y={200} s={1.0} rot={205} />
-      <Flame x={102} y={206} s={1.5} rot={180} />
+      <Shape pts={[[76, 156], [128, 156], [122, 186], [102, 226], [82, 186]]} fill="#ff9f5a" sw={3.8} />
+      <Shape pts={[[90, 160], [114, 160], [110, 182], [102, 206], [94, 182]]} fill="#ffe066" sw={2.6} />
       {/* forked tail fin */}
       <Shape pts={[[82, 150], [58, 186], [102, 168], [146, 186], [122, 150]]} fill={PI.fin} sw={4} />
       {/* rocket fins, swept back */}
@@ -260,77 +280,139 @@ const raven2: Recipe = ({ bare }) => (
 
 const BZ = { body: '#8a5f3e', wing: '#7a5236', wing2: '#5e3d27', chest: '#f0dfc0', pale: '#e8cfa6', foot: '#ffd34d', beak: '#3b3848', worm: '#ff9cab', thermal: '#4fae8a', goggle: '#a8e0ff' };
 
+/** One huge fingered raptor wing (left side; mirror with scale(-1 1)), seen from below. */
+function RaptorWing() {
+  return (
+    <g>
+      {/* five splayed primary "fingers" with a long leading edge */}
+      <Shape
+        pts={[[80, 84], [52, 64], [22, 54], [-4, 52], [-8, 58], [12, 66], [-10, 70], [-8, 78], [14, 80], [-6, 88], [-2, 96], [18, 94], [2, 106], [8, 112], [26, 104], [16, 120], [24, 124], [38, 110], [44, 128], [62, 130], [70, 122], [84, 118]]}
+        fill={BZ.wing}
+        tension={0.45}
+        sketch
+      />
+      {/* pale underwing panel with the dark "wrist" patch */}
+      <Patch d="M76,90 Q52,74 30,68 Q22,74 30,82 Q50,92 58,112 Q70,116 80,110Z" fill={BZ.pale} />
+      <Blob cx={36} cy={76} rx={5} ry={3.5} fill={BZ.wing2} sw={0} rot={20} />
+      {/* dark trailing edge and finger tips */}
+      <Line pts={[[42, 124], [58, 126], [72, 120]]} sw={4} color={BZ.wing2} jitter={0.3} />
+      {[[2, 56], [-4, 72], [-2, 92], [6, 110], [20, 122]].map(([x, y], i) => (
+        <Blob key={i} cx={x + 4} cy={y} rx={4} ry={2.6} fill={BZ.wing2} sw={0} rot={-20 + i * 14} />
+      ))}
+      {/* feather lines */}
+      {[[60, 92, 40, 104], [66, 100, 50, 116], [52, 82, 30, 92]].map(([x1, y1, x2, y2], i) => (
+        <Line key={i} pts={[[x1, y1], [x2, y2]]} sw={2} jitter={0.3} opacity={0.5} />
+      ))}
+    </g>
+  );
+}
+
+/** A worm dangling from a talon. */
+function DangleWorm({ pts }: { pts: P[] }) {
+  const e = pts[pts.length - 1];
+  return (
+    <g>
+      <Line pts={pts} sw={8} />
+      <Line pts={pts} sw={4.4} color={BZ.worm} jitter={0} />
+      <circle cx={e[0] - 1.5} cy={e[1] - 1} r={1.1} fill="#1d1a2b" />
+      <circle cx={e[0] + 1.5} cy={e[1] - 1} r={1.1} fill="#1d1a2b" />
+    </g>
+  );
+}
+
 const buzzard2: Recipe = ({ bare }) => (
   <>
-    {/* the thermal it rides like a lift */}
-    <Line pts={[[60, 198], [140, 190], [56, 178], [146, 168], [62, 156], [138, 150]]} sw={3.4} color={BZ.thermal} jitter={0.6} />
-    <Line pts={[[70, 196], [130, 186], [68, 174]]} sw={1.8} color={BZ.thermal} jitter={0.4} opacity={0.6} />
-    {/* lift call button: going up */}
+    {/* the thermal: a spiral of warm air it rides like a lift (back half) */}
+    {[[100, 194, 22, 5], [100, 180, 36, 7], [100, 162, 54, 9], [100, 140, 74, 11]].map(([cx, cy, rx, ry], i) => (
+      <path key={i} d={`M${cx - rx},${cy} A${rx},${ry} 0 0 1 ${cx + rx},${cy}`} fill="none" stroke={BZ.thermal} strokeWidth={2.4} opacity={0.5} strokeDasharray="5 5" />
+    ))}
     {!bare && (
-      <g>
-        <Ink d="M166,150 L190,150 L190,186 L166,186Z" fill="#c9c1dd" sw={3.2} />
-        <Blob cx={178} cy={160} rx={7} ry={7} fill="#fff04d" sw={2.6} />
-        <Poly pts={[[174, 163], [178, 156], [182, 163]]} fill="#1d1a2b" sw={1} />
-        <Blob cx={178} cy={176} rx={6} ry={6} fill="#fff" sw={2.4} />
-        <Poly pts={[[175, 174], [181, 174], [178, 179]]} fill="#1d1a2b" sw={1} />
-      </g>
+      <>
+        <Swirl x={24} y={168} s={0.55} rot={-60} />
+        <Swirl x={176} y={176} s={0.5} rot={-120} />
+        <Sparkle x={178} y={26} s={0.45} />
+      </>
     )}
-    {!bare && <Swirl x={18} y={30} s={0.6} rot={-20} />}
-    {/* enormous wings, full stretch, with fingered tips */}
-    <Shape pts={[[70, 100], [44, 66], [16, 44], [2, 40], [10, 54], [-2, 60], [10, 70], [-2, 80], [12, 88], [2, 100], [18, 108], [10, 120], [30, 124], [40, 138], [66, 136]]} fill={BZ.wing} tension={0.6} sketch />
-    <Shape pts={[[130, 100], [156, 66], [184, 44], [198, 40], [190, 54], [202, 60], [190, 70], [202, 80], [188, 88], [198, 100], [182, 108], [190, 120], [170, 124], [160, 138], [134, 136]]} fill={BZ.wing} tension={0.6} sketch />
-    {/* pale wing bars */}
-    <Line pts={[[18, 74], [50, 92], [64, 116]]} sw={5} color={BZ.pale} jitter={0.3} />
-    <Line pts={[[182, 74], [150, 92], [136, 116]]} sw={5} color={BZ.pale} jitter={0.3} />
-    {[[14, 96], [24, 112], [36, 126]].map(([x, y], i) => (
-      <Line key={i} pts={[[x, y], [x + 22, y - 4]]} sw={2} jitter={0.3} opacity={0.6} />
-    ))}
-    {[[186, 96], [176, 112], [164, 126]].map(([x, y], i) => (
-      <Line key={i} pts={[[x, y], [x - 22, y - 4]]} sw={2} jitter={0.3} opacity={0.6} />
-    ))}
-    {/* fan tail */}
-    <Shape pts={[[84, 146], [68, 176], [100, 184], [132, 176], [116, 146]]} fill={BZ.wing2} />
-    <Line pts={[[78, 170], [122, 170]]} sw={2.2} color={BZ.pale} jitter={0.3} />
-    {/* yellow talons out, ready to land */}
-    {[-1, 1].map((s) => (
-      <g key={s}>
-        <Line pts={[[100 + s * 14, 150], [100 + s * 20, 166]]} sw={7.5} jitter={0.3} />
-        <Line pts={[[100 + s * 14, 150], [100 + s * 20, 166]]} sw={3.6} color={BZ.foot} jitter={0} />
-        <Blob cx={100 + s * 22} cy={168} rx={8} ry={4} fill={BZ.foot} sw={3} />
+    {/* the bird, banking hard across the page, lifted clear of the ground */}
+    <g transform="translate(100 90) scale(0.95) translate(-100 -100)">
+    <g transform="rotate(-16 100 100)">
+      <g transform="translate(82 90) scale(0.9) translate(-82 -90)">
+        <RaptorWing />
       </g>
+      <g transform="translate(200 0) scale(-1 1) translate(82 90) scale(0.9) translate(-82 -90)">
+        <RaptorWing />
+      </g>
+      {/* fanned tail, barred */}
+      <Shape pts={[[84, 136], [62, 170], [76, 180], [100, 184], [124, 180], [138, 170], [116, 136]]} fill={BZ.wing2} tension={0.6} />
+      <Line pts={[[70, 168], [100, 174], [130, 168]]} sw={2.4} color={BZ.pale} jitter={0.3} />
+      <Line pts={[[76, 156], [100, 162], [124, 156]]} sw={2.2} color={BZ.pale} jitter={0.3} opacity={0.8} />
+      {/* yellow legs, tucked under, each clutching a worm */}
+      {[-1, 1].map((k) => (
+        <g key={k}>
+          <Line pts={[[100 + k * 12, 132], [100 + k * 16, 146]]} sw={8} jitter={0.3} />
+          <Line pts={[[100 + k * 12, 132], [100 + k * 16, 146]]} sw={4} color={BZ.foot} jitter={0} />
+          <Blob cx={100 + k * 17} cy={149} rx={6} ry={5} fill={BZ.foot} sw={3} />
+        </g>
+      ))}
+      <DangleWorm pts={[[83, 152], [78, 164], [86, 174], [78, 186], [84, 196]]} />
+      <DangleWorm pts={[[117, 152], [124, 162], [116, 172], [124, 182], [118, 192]]} />
+      {/* talons over the worms */}
+      {[-1, 1].map((k) => (
+        <g key={k}>
+          {[-4, 0, 4].map((dx) => (
+            <Line key={dx} pts={[[100 + k * 17 + dx, 150], [100 + k * 17 + dx * 1.3, 156]]} sw={2.4} jitter={0} />
+          ))}
+        </g>
+      ))}
+      {/* chunky body from below: pale barred chest */}
+      <Blob cx={100} cy={106} rx={30} ry={36} fill={BZ.body} sketch />
+      <Ink d={blob(100, 112, 20, 24, { seed: 231 })} fill={BZ.chest} sw={0} offset={false} />
+      {[[92, 100], [106, 98], [96, 114], [110, 112], [100, 126], [90, 124]].map(([x, y], i) => (
+        <Line key={i} pts={[[x - 3, y], [x, y + 3], [x + 3, y]]} sw={2} jitter={0} />
+      ))}
+      {/* rosette: WORM 2 */}
+      <Poly pts={[[116, 112], [112, 128], [118, 124], [122, 130], [124, 112]]} fill="#ff6b6b" sw={2.4} />
+      <Blob cx={120} cy={108} rx={8} ry={8} fill="#5fb0ff" sw={2.6} n={10} wob={0.12} />
+      <text x={120} y={112} fontSize={10} fontWeight={700} textAnchor="middle" fill="#1d1a2b" fontFamily="sans-serif">2</text>
+    </g>
+    {/* head (kept upright-ish), goggles DOWN, beak into the wind */}
+    <g transform="rotate(-8 100 60)">
+      <Blob cx={100} cy={58} rx={28} ry={25} fill={BZ.body} sketch />
+      <Patch d="M84,68 Q100,86 116,68 Q110,80 100,82 Q90,80 84,68Z" fill={BZ.pale} />
+      {/* fierce brow feathers */}
+      <Poly pts={[[74, 44], [80, 34], [90, 42]]} fill={BZ.wing2} sw={3} />
+      <Poly pts={[[126, 44], [120, 34], [110, 42]]} fill={BZ.wing2} sw={3} />
+      {/* goggle strap and lenses over the eyes */}
+      <Line pts={[[72, 54], [128, 54]]} sw={5.5} jitter={0.2} />
+      <Eye x={88} y={54} r={8} kind="wide" look={[0.6, -0.2]} />
+      <Eye x={112} y={54} r={8} kind="wide" look={[0.6, -0.2]} />
+      <Blob cx={88} cy={54} rx={12} ry={11} fill="none" sw={4.6} />
+      <Blob cx={112} cy={54} rx={12} ry={11} fill="none" sw={4.6} />
+      <Ink d={blob(88, 54, 10, 9, { seed: 3 })} fill={BZ.goggle} sw={0} offset={false} opacity={0.35} />
+      <Ink d={blob(112, 54, 10, 9, { seed: 4 })} fill={BZ.goggle} sw={0} offset={false} opacity={0.35} />
+      <Line pts={[[81, 48], [85, 45]]} sw={2.2} color="#fff" jitter={0} />
+      <Line pts={[[105, 48], [109, 45]]} sw={2.2} color="#fff" jitter={0} />
+      <Line pts={[[74, 40], [92, 46]]} sw={4} />
+      <Line pts={[[108, 46], [126, 40]]} sw={4} />
+      {/* yellow cere and a proper hooked beak */}
+      <Blob cx={100} cy={68} rx={9} ry={4.5} fill={BZ.foot} sw={2.8} />
+      <Shape pts={[[91, 70], [109, 70], [108, 80], [102, 90], [97, 84], [93, 78]]} fill={BZ.beak} tension={0.5} />
+      <Line pts={[[92, 77], [98, 80], [106, 76]]} sw={2} color="#8d8aa3" jitter={0} />
+      <Blush x={78} y={70} r={5} />
+      <Blush x={122} y={70} r={5} />
+    </g>
+    </g>
+    {/* front half of the thermal spiral, wrapping round its tail */}
+    {[[100, 180, 36, 7], [100, 162, 54, 9]].map(([cx, cy, rx, ry], i) => (
+      <path key={i} d={`M${cx - rx},${cy} A${rx},${ry} 0 0 0 ${cx + rx},${cy}`} fill="none" stroke={BZ.thermal} strokeWidth={3.4} strokeLinecap="round" />
     ))}
-    {/* chunky body, pale chest with a medal on it */}
-    <Blob cx={100} cy={116} rx={40} ry={40} fill={BZ.body} sketch />
-    <Ink d={blob(100, 124, 26, 26, { seed: 231 })} fill={BZ.chest} sw={0} offset={false} />
-    {[[88, 112], [104, 108], [94, 128], [112, 126], [98, 140], [86, 138]].map(([x, y], i) => (
-      <Line key={i} pts={[[x - 3, y], [x, y + 3], [x + 3, y]]} sw={2} jitter={0} />
+    {/* air streaming past the wingtips */}
+    {[[8, 40, 30, 32], [170, 132, 196, 124], [14, 130, 34, 126]].map(([x1, y1, x2, y2], i) => (
+      <Line key={i} pts={[[x1, y1], [x2, y2]]} sw={2.4} jitter={0.3} opacity={0.5} />
     ))}
-    {/* rosette: WORM 2 */}
-    <Poly pts={[[118, 124], [114, 142], [120, 138], [124, 144], [126, 126]]} fill="#ff6b6b" sw={2.4} />
-    <Blob cx={122} cy={120} rx={9} ry={9} fill="#5fb0ff" sw={2.8} n={10} wob={0.12} />
-    <text x={122} y={124.5} fontSize={11} fontWeight={700} textAnchor="middle" fill="#1d1a2b" fontFamily="sans-serif">2</text>
-    {/* head with flying goggles pushed up */}
-    <Blob cx={100} cy={64} rx={32} ry={28} fill={BZ.body} sketch />
-    <Patch d="M82,72 Q100,94 118,72 Q112,86 100,88 Q88,86 82,72Z" fill={BZ.pale} />
-    <Line pts={[[68, 46], [132, 46]]} sw={5} jitter={0.2} />
-    <Blob cx={86} cy={42} rx={10} ry={8} fill={BZ.goggle} sw={3.4} />
-    <Blob cx={114} cy={42} rx={10} ry={8} fill={BZ.goggle} sw={3.4} />
-    <Line pts={[[82, 38], [86, 36]]} sw={2} color="#fff" jitter={0} />
-    <Line pts={[[110, 38], [114, 36]]} sw={2} color="#fff" jitter={0} />
-    {/* beak with yellow cere */}
-    <Blob cx={100} cy={74} rx={10} ry={5} fill={BZ.foot} sw={2.8} />
-    <Shape pts={[[90, 76], [110, 76], [108, 90], [100, 98], [98, 88]]} fill={BZ.beak} tension={0.5} />
-    {/* TWO worms */}
-    <Line pts={[[96, 90], [82, 98], [88, 108], [76, 116]]} sw={7.5} />
-    <Line pts={[[96, 90], [82, 98], [88, 108], [76, 116]]} sw={4} color={BZ.worm} jitter={0} />
-    <Line pts={[[104, 90], [118, 98], [112, 108], [124, 112]]} sw={7.5} />
-    <Line pts={[[104, 90], [118, 98], [112, 108], [124, 112]]} sw={4} color={BZ.worm} jitter={0} />
-    {/* proud, half-closed eyes */}
-    <Eye x={87} y={62} r={9} kind="sleepy" lid={BZ.body} look={[0, 0.3]} />
-    <Eye x={113} y={62} r={9} kind="sleepy" lid={BZ.body} look={[0, 0.3]} />
-    <Blush x={76} y={80} r={5} />
-    <Blush x={124} y={80} r={5} />
-    <Ticks x={100} y={64} r={38} n={3} from={-150} to={-30} len={7} />
+    {[[52, 150], [150, 148], [70, 176], [132, 178]].map(([x, y], i) => (
+      <Line key={i} pts={[[x - 4, y + 3], [x, y - 3], [x + 4, y + 3]]} sw={2.6} color={BZ.thermal} jitter={0} smoothIt={false} />
+    ))}
   </>
 );
 
@@ -423,71 +505,133 @@ function GlowStick({ pts, color }: { pts: P[]; color: string }) {
   );
 }
 
-/** A little follower eel in the conga, with a mini party hat. */
-function MiniEel({ spine, hat }: { spine: P[]; hat: string }) {
-  const h = spine[spine.length - 1];
+/** A little follower eel in the conga: head on the right, body wiggling off behind, mini party hat. */
+function ConGuy({ x, y, s = 1, rot = 0, hat, stick }: { x: number; y: number; s?: number; rot?: number; hat: string; stick: string }) {
+  const spine: P[] = [[-58, -10], [-46, 2], [-32, -6], [-18, 2], [-4, 0]];
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      <Ink d={tube(spine, 5, 16)} fill={CG.body} sw={3.4} />
+      <Line pts={zigzag(spine, 8, 3)} sw={5} smoothIt={false} jitter={0} />
+      <Line pts={zigzag(spine, 8, 3)} sw={2.6} color="#fff04d" smoothIt={false} jitter={0} />
+      <Blob cx={4} cy={0} rx={14} ry={11} fill={CG.body} sw={3.4} />
+      <Ink d="M8,3 Q16,0 19,2 Q17,10 11,9Z" fill={CG.mouth} sw={2.4} offset={false} />
+      <Eye x={3} y={-3} r={4.5} kind="happy" />
+      <Blush x={-4} y={4} r={3} />
+      <Poly pts={[[-6, -8], [6, -10], [-3, -26]]} fill={hat} sw={2.6} />
+      <GlowStick pts={[[-14, 12], [-6, 18]]} color={stick} />
+    </g>
+  );
+}
+
+/** A mirror-ball, hung from the wreck. */
+function DiscoBall({ x, y, r }: { x: number; y: number; r: number }) {
+  const pen = usePen();
+  const tiles: ReactNode[] = [];
+  for (let i = -2; i <= 2; i++) {
+    const yy = y + (i * r) / 2.6;
+    const half = Math.sqrt(Math.max(0, r * r - (yy - y) * (yy - y)));
+    tiles.push(<Line key={`h${i}`} pts={[[x - half, yy], [x + half, yy]]} sw={1.4} jitter={0} opacity={0.55} />);
+  }
+  [-0.6, -0.2, 0.2, 0.6].forEach((k, i) => {
+    tiles.push(<path key={`v${i}`} d={`M${x},${y - r} Q${x + k * r * 1.5},${y} ${x},${y + r}`} fill="none" stroke={pen.ink} strokeWidth={1.4} opacity={0.55} />);
+  });
   return (
     <g>
-      <Ink d={tube(spine, 4, 16)} fill={CG.body} sw={3.4} />
-      <Line pts={zigzag(spine.slice(0, -1), 6, 2.5)} sw={2.4} color="#fff04d" smoothIt={false} jitter={0} />
-      <Blob cx={h[0]} cy={h[1]} rx={12} ry={9} fill={CG.body} sw={3.4} />
-      <Eye x={h[0] + 2} y={h[1] - 2} r={4} kind="happy" />
-      <Poly pts={[[h[0] - 8, h[1] - 7], [h[0] + 2, h[1] - 9], [h[0] - 5, h[1] - 24]]} fill={hat} sw={2.6} />
+      <Line pts={[[x, -4], [x, y - r]]} sw={2.4} jitter={0} />
+      <Blob cx={x} cy={y} rx={r} ry={r} fill="#dfe6f2" sw={3.4} />
+      {tiles}
+      {[[-0.45, -0.4, '#ffffff'], [0.3, 0.2, CG.glow3], [-0.2, 0.45, CG.glow2], [0.45, -0.3, CG.glow1]].map(([dx, dy, c], i) => (
+        <rect key={i} x={x + (dx as number) * r - 2.5} y={y + (dy as number) * r - 2.5} width={5} height={5} fill={pen.fill(c as string)} />
+      ))}
     </g>
   );
 }
 
 const conger2: Recipe = ({ bare }) => {
-  const spine: P[] = [[40, 150], [62, 172], [96, 170], [118, 142], [104, 110], [96, 86], [116, 66], [136, 58]];
+  // one long muscly spine, tail first, coiled round an anchor off a Falmouth wreck
+  const spine: P[] = [[30, 176], [60, 188], [96, 178], [132, 162], [152, 136], [138, 112], [100, 104], [64, 98], [50, 80], [66, 62], [98, 64], [128, 66]];
+  const n = spine.length;
+  const W = (i: number) => 10 + ((46 - 10) * i) / (n - 1);
+  const seg = (i0: number, i1: number, fin = true) => {
+    const pts = spine.slice(i0, i1 + 1);
+    return (
+      <g>
+        <Ink d={tube(pts, W(i0), W(i1))} fill={CG.body} sketch />
+        {/* pale belly sheen */}
+        <Ink d={tube(pts.map(([x, y]) => [x + 2, y + 5] as P), W(i0) * 0.35, W(i1) * 0.35)} fill={CG.back} sw={0} offset={false} />
+        {fin && (
+          <>
+            <Line pts={zigzag(pts, (i1 - i0) * 3, 5)} sw={10} smoothIt={false} jitter={0} />
+            <Line pts={zigzag(pts, (i1 - i0) * 3, 5)} sw={5.6} color="#fff04d" smoothIt={false} jitter={0} />
+          </>
+        )}
+      </g>
+    );
+  };
+  const IRON = '#7b8296';
   return (
     <>
-      {!bare && <Ground x={100} y={190} w={170} />}
-      {/* the conga stretches away behind it */}
-      {/* far back: the rest of the forty, wiggling in a line */}
-      {[14, 40, 66].map((x, i) => (
-        <g key={x} opacity={0.55}>
-          <Line pts={[[x - 8, 126], [x - 2, 118], [x - 8, 108], [x - 2, 98], [x + 2, 94]]} sw={6} />
-          <Line pts={[[x - 8, 126], [x - 2, 118], [x - 8, 108], [x - 2, 98], [x + 2, 94]]} sw={2.4} color={[CG.glow1, CG.glow2, CG.glow3][i]} jitter={0} />
-          <Poly pts={[[x - 3, 92], [x + 6, 92], [x + 2, 82]]} fill={CG.hat} sw={2} />
-        </g>
+      {!bare && <Ground x={100} y={192} w={170} />}
+      {/* the disco ball, hung off the wreck */}
+      <DiscoBall x={40} y={30} r={13} />
+      {!bare &&
+        [[CG.glow2, 76, 60], [CG.glow3, 4, 50], [CG.glow1, 74, 18]].map(([c, x2, y2], i) => (
+          <Line key={i} pts={[[40, 30], [x2 as number, y2 as number]]} sw={2.4} color={c as string} jitter={0} opacity={0.55} />
+        ))}
+      {/* the conga snakes in from off the page, each one hanging on to the tail in front */}
+      <ConGuy x={22} y={84} s={0.62} rot={40} hat={CG.glow1} stick={CG.glow3} />
+      <ConGuy x={34} y={128} s={0.82} rot={36} hat={CG.glow3} stick={CG.glow2} />
+      <ConGuy x={40} y={170} s={0.95} rot={22} hat={CG.glow2} stick={CG.glow1} />
+      <g transform="translate(190 104) scale(0.86) translate(-190 -104)">
+      {/* the back loop passes behind the anchor */}
+      {seg(5, 7, false)}
+      {/* the anchor it is wrapped round */}
+      <Blob cx={96} cy={24} rx={9} ry={9} fill="none" sw={5} />
+      <Ink d="M91,32 L101,32 L102,180 L90,180Z" fill={IRON} sw={3.6} />
+      <Ink d="M70,44 L122,44 L120,52 L72,52Z" fill={IRON} sw={3.4} />
+      <Ink d="M52,148 Q56,186 96,188 Q136,186 140,148 L132,150 Q128,176 96,178 Q64,176 60,150Z" fill={IRON} sw={3.6} />
+      <Poly pts={[[46, 154], [56, 140], [64, 156]]} fill={IRON} sw={3.2} />
+      <Poly pts={[[146, 154], [136, 140], [128, 156]]} fill={IRON} sw={3.2} />
+      <Scribble x={92} y={110} w={8} h={20} n={4} color="#c0703f" opacity={0.6} rot={0} />
+      {/* the front coils */}
+      {seg(0, 5)}
+      {seg(7, n - 1)}
+      {/* muscle bands */}
+      {[[118, 168, 112, 150], [140, 140, 158, 150], [56, 92, 72, 82], [56, 66, 64, 82]].map(([x1, y1, x2, y2], i) => (
+        <Line key={i} pts={[[x1, y1], [x2, y2]]} sw={2.4} jitter={0.3} opacity={0.45} />
       ))}
-      <MiniEel spine={[[-8, 200], [4, 190], [16, 184], [26, 170]]} hat={CG.glow2} />
-      {/* the leader: long, bigger, buzzing */}
-      <Ink d={tube(spine.map(([x, y]) => [x + 3, y - 7] as P), 12, 52)} fill={CG.back} sw={3.2} />
-      <Ink d={tube(spine, 10, 44)} fill={CG.body} sketch />
-      <Line pts={zigzag(spine.slice(0, 7), 18, 5)} sw={8} smoothIt={false} jitter={0} />
-      <Line pts={zigzag(spine.slice(0, 7), 18, 5)} sw={4.2} color="#fff04d" smoothIt={false} jitter={0} />
-      <Scribble x={70} y={160} w={22} h={6} color="#6e7b93" opacity={0.5} rot={-10} />
-      {/* glow-stick necklace and bracelets */}
-      <GlowStick pts={[[96, 104], [108, 112], [122, 110]]} color={CG.glow1} />
-      <GlowStick pts={[[84, 158], [92, 172], [100, 176]]} color={CG.glow2} />
+      {/* glow-stick bracelets */}
+      <GlowStick pts={[[120, 150], [130, 166], [126, 178]]} color={CG.glow1} />
+      <GlowStick pts={[[44, 84], [58, 78], [70, 86]]} color={CG.glow2} />
       {/* huge head, gob wide open, belting it out */}
-      <Blob cx={142} cy={64} rx={40} ry={30} fill={CG.body} sketch />
-      <Ink d="M146,72 Q170,62 192,66 Q190,98 160,98 Q144,92 146,72Z" fill={CG.mouth} sw={3.8} />
-      <Blob cx={168} cy={90} rx={10} ry={5} fill="#ff8aa8" sw={2.4} />
+      <Blob cx={142} cy={66} rx={40} ry={30} fill={CG.body} sketch />
+      <Ink d="M146,74 Q170,64 192,68 Q190,100 160,100 Q144,94 146,74Z" fill={CG.mouth} sw={3.8} />
+      <Blob cx={168} cy={92} rx={10} ry={5} fill="#ff8aa8" sw={2.4} />
       {[154, 164, 174, 184].map((x) => (
-        <Poly key={x} pts={[[x, 70 - (x - 154) * 0.1], [x + 5, 69 - (x - 154) * 0.1], [x + 2.5, 76 - (x - 154) * 0.1]]} fill="#fff" sw={1.6} />
+        <Poly key={x} pts={[[x, 72 - (x - 154) * 0.1], [x + 5, 71 - (x - 154) * 0.1], [x + 2.5, 78 - (x - 154) * 0.1]]} fill="#fff" sw={1.6} />
       ))}
-      <Ink d="M144,70 Q168,56 194,62 Q196,68 190,68 Q168,64 148,76Z" fill="#c3cad9" sw={3.2} />
+      <Ink d="M144,72 Q168,58 194,64 Q196,70 190,70 Q168,66 148,78Z" fill="#c3cad9" sw={3.2} />
       {/* glow stick clamped in its teeth like a rose */}
-      <GlowStick pts={[[150, 84], [176, 96], [196, 104]]} color={CG.glow3} />
-      <Eye x={136} y={52} r={11} kind="happy" />
-      <Eye x={158} y={50} r={9} kind="happy" />
-      <Blush x={122} y={70} r={5.5} />
+      <GlowStick pts={[[150, 86], [176, 98], [196, 106]]} color={CG.glow3} />
+      <Eye x={134} y={54} r={11} kind="happy" />
+      <Eye x={157} y={52} r={9} kind="happy" />
+      <Blush x={122} y={72} r={5.5} />
+      {/* lightning crest on the head, carrying on from the fin */}
+      <Poly pts={[[108, 52], [114, 40], [118, 48], [124, 36], [128, 44]]} fill="#fff04d" sw={3} />
       {/* bigger party hat */}
-      <Poly pts={[[112, 44], [146, 36], [122, 14]]} fill={CG.hat} sw={3.6} />
-      <Line pts={[[120, 36], [132, 32], [124, 24]]} sw={2.4} smoothIt={false} jitter={0} />
-      <Blob cx={122} cy={14} rx={6} ry={6} fill="#ff8aa8" sw={2.6} />
+      <Poly pts={[[128, 40], [160, 34], [140, 12]]} fill={CG.hat} sw={3.6} />
+      <Line pts={[[136, 34], [148, 30], [142, 22]]} sw={2.4} smoothIt={false} jitter={0} />
+      <Blob cx={140} cy={12} rx={6} ry={6} fill="#ff8aa8" sw={2.6} />
       {/* buzzing */}
-      <Crackle pts={[[30, 132], [22, 122], [32, 118], [22, 106]]} />
       <Crackle pts={[[176, 130], [186, 120], [178, 114], [190, 104]]} />
-      <Ticks x={142} y={64} r={46} n={3} from={-60} to={10} len={7} />
+      <Crackle pts={[[160, 184], [170, 176], [164, 170], [176, 162]]} />
+      <Ticks x={142} y={66} r={46} n={3} from={-50} to={10} len={7} />
+      </g>
       {!bare && (
         <>
-          <Note x={30} y={66} s={1.1} />
-          <Note x={70} y={40} s={0.8} />
+          <Note x={78} y={124} s={0.75} />
           <Note x={180} y={150} s={0.9} />
-          <Bolt x={182} y={28} s={0.7} rot={16} />
+          <Bolt x={184} y={26} s={0.7} rot={16} />
         </>
       )}
     </>
@@ -496,31 +640,81 @@ const conger2: Recipe = ({ bare }) => {
 
 // ───────────────────────────── 234 SHOCK HUGGER (cuttlefish2)
 
-const CT = { frill: '#e3d6ff', arm: '#e9c6a2', mantle: '#f0d3b2', zap: '#ffd93b', purple: '#b08ad6', glass: '#fff9c4' };
+const CT = { plate: '#ddb48c', frill: '#e3d6ff', arm: '#e9c6a2', mantle: '#f0d3b2', zap: '#ffd93b', purple: '#b08ad6', glass: '#fff9c4' };
 
-const cuttlefish2: Recipe = ({ bare }) => (
+/** Wavy ring path round an ellipse (the cuttlefish's skirt fin). */
+function waveRing(cx: number, cy: number, rx: number, ry: number, amp: number, k: number): string {
+  const pts: P[] = [];
+  for (let i = 0; i < k * 4; i++) {
+    const t = (i / (k * 4)) * Math.PI * 2;
+    const w = 1 + (amp * Math.sin(t * k)) / rx;
+    pts.push([cx + Math.cos(t) * rx * w, cy + Math.sin(t) * ry * w]);
+  }
+  return smooth(pts, true);
+}
+
+const cuttlefish2: Recipe = ({ bare }) => {
+  // electric crackles shooting off the fin all the way round
+  const sparks: P[][] = [];
+  for (let i = 0; i < 10; i++) {
+    const t = -Math.PI * 1.08 + (i / 9) * Math.PI * 1.16;
+    const c = Math.cos(t);
+    const sn = Math.sin(t);
+    const at = (r: number, wob: number): P => [100 + c * r - sn * wob, 82 + sn * r * 0.87 + c * wob];
+    sparks.push([at(98, 0), at(105, 4), at(109, -4), at(117, 2)]);
+  }
+  return (
   <>
     {!bare && <Ground x={100} y={192} w={120} />}
-    {/* crackling electric frill, flared out wide */}
-    <Poly pts={[[100, 14], [120, 22], [136, 16], [146, 32], [166, 30], [166, 50], [186, 56], [176, 72], [192, 86], [174, 96], [186, 114], [164, 116], [150, 128], [50, 128], [36, 116], [14, 114], [26, 96], [8, 86], [24, 72], [14, 56], [34, 50], [34, 30], [54, 32], [64, 16], [80, 22]]} fill={CT.frill} sw={3.8} />
-    <Line pts={[[30, 60], [40, 70], [30, 80]]} sw={2.4} color={CT.purple} smoothIt={false} jitter={0} />
-    <Line pts={[[170, 60], [160, 70], [170, 80]]} sw={2.4} color={CT.purple} smoothIt={false} jitter={0} />
+    <Glow id="cw-f-frill" cx={100} cy={84} rx={104} ry={90} color="#fff36b" opacity={0.35} />
+    {/* crackling electric skirt-fin, rippling all the way round */}
+    <Ink d={waveRing(100, 86, 97, 76, 6, 16)} fill="#d4c0ff" sw={3.8} />
+    {Array.from({ length: 20 }, (_, i) => {
+      const t = -Math.PI - 0.35 + (i / 19) * (Math.PI + 0.7);
+      return <Line key={i} pts={[[100 + Math.cos(t) * 72, 86 + Math.sin(t) * 58], [100 + Math.cos(t) * 92, 86 + Math.sin(t) * 72]]} sw={2} color="#8a63c2" jitter={0.3} opacity={0.7} />;
+    })}
+    {(() => {
+      const ring: P[] = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = -Math.PI - 0.4 + (i / 40) * (Math.PI + 0.8);
+        ring.push([100 + Math.cos(t) * 84, 86 + Math.sin(t) * 66]);
+      }
+      const z = zigzag(ring, 44, 4);
+      return (
+        <>
+          <Line pts={z} sw={6.5} smoothIt={false} jitter={0} />
+          <Line pts={z} sw={3.2} color="#fff04d" smoothIt={false} jitter={0} />
+        </>
+      );
+    })()}
+    {sparks.map((pts, i) => (
+      <Crackle key={i} pts={pts} sw={2.6} />
+    ))}
     {/* little arms underneath */}
-    {[80, 92, 108, 120].map((x, i) => (
+    {[72, 88, 112, 128].map((x, i) => (
       <Ink key={x} d={`M${x - 6},136 Q${x + (i % 2 ? 4 : -4)},${170} ${x},${190 - (i % 2) * 4} Q${x + 6},170 ${x + 6},136Z`} fill={CT.arm} sw={3.4} />
     ))}
-    {/* the giant light bulb it is cuddling */}
-    {/* mantle, flashing double zig-zags */}
-    <Blob cx={100} cy={72} rx={50} ry={54} fill={CT.mantle} sketch />
-    <Line pts={[[54, 46], [66, 36], [78, 48], [90, 34], [102, 48], [114, 34], [126, 48], [138, 36], [148, 44]]} sw={6} smoothIt={false} color={CT.zap} jitter={0} />
-    <Line pts={[[54, 46], [66, 36], [78, 48], [90, 34], [102, 48], [114, 34], [126, 48], [138, 36], [148, 44]]} sw={2} smoothIt={false} jitter={0} />
-    <Line pts={[[52, 66], [62, 58], [72, 68], [82, 58]]} sw={4.5} smoothIt={false} color={CT.purple} jitter={0} opacity={0.85} />
-    <Line pts={[[118, 58], [128, 68], [138, 58], [148, 66]]} sw={4.5} smoothIt={false} color={CT.purple} jitter={0} opacity={0.85} />
+    {/* bigger, armoured mantle: broad and plated like a beetle's back */}
+    <Ink d={blob(100, 84, 72, 58, { wob: 0.02, seed: 234 })} fill={CT.mantle} sketch />
+    <Ink d="M32,74 Q40,30 100,26 Q160,30 168,74 Q136,56 100,56 Q64,56 32,74Z" fill={CT.plate} sw={3.4} />
+    <Ink d="M46,48 Q66,28 100,26 Q134,28 154,48 Q128,40 100,40 Q72,40 46,48Z" fill="#c99a6f" sw={3} />
+    {[[48, 64], [64, 56], [82, 52], [100, 50], [118, 52], [136, 56], [152, 64]].map(([x, y], i) => (
+      <circle key={i} cx={x} cy={y + 4} r={2.3} fill="#9a7048" />
+    ))}
+    {/* crest of armour spikes */}
+    <Poly pts={[[70, 32], [76, 14], [84, 30]]} fill={CT.plate} sw={3} />
+    <Poly pts={[[92, 27], [100, 8], [108, 27]]} fill={CT.plate} sw={3} />
+    <Poly pts={[[116, 30], [124, 14], [130, 32]]} fill={CT.plate} sw={3} />
+    <Line pts={[[54, 44], [66, 34], [78, 44], [90, 32], [100, 42], [110, 32], [122, 44], [134, 34], [146, 44]]} sw={6} smoothIt={false} color={CT.zap} jitter={0} />
+    <Line pts={[[54, 44], [66, 34], [78, 44], [90, 32], [100, 42], [110, 32], [122, 44], [134, 34], [146, 44]]} sw={2} smoothIt={false} jitter={0} />
+    <Line pts={[[38, 88], [48, 80], [58, 90], [68, 82]]} sw={4.5} smoothIt={false} color={CT.purple} jitter={0} opacity={0.85} />
+    <Line pts={[[132, 82], [142, 90], [152, 80], [162, 88]]} sw={4.5} smoothIt={false} color={CT.purple} jitter={0} opacity={0.85} />
     {/* face: those W pupils, and a very happy squeeze */}
-    <CuttleEye x={77} y={88} r={16} />
-    <CuttleEye x={123} y={88} r={16} />
-    <Line pts={[[60, 66], [77, 70], [90, 66]]} sw={3.2} />
-    <Line pts={[[110, 66], [123, 70], [140, 66]]} sw={3.2} />
+    <CuttleEye x={76} y={92} r={17} />
+    <CuttleEye x={124} y={92} r={17} />
+    {/* armoured brow plates */}
+    <Ink d="M54,74 Q76,62 96,74 Q76,70 54,80Z" fill={CT.plate} sw={3} />
+    <Ink d="M146,74 Q124,62 104,74 Q124,70 146,80Z" fill={CT.plate} sw={3} />
     <Mouth x={100} y={110} w={16} kind="grin" />
     <Blush x={60} y={108} r={6} />
     <Blush x={140} y={108} r={6} />
@@ -550,7 +744,8 @@ const cuttlefish2: Recipe = ({ bare }) => (
       </>
     )}
   </>
-);
+  );
+};
 
 // ───────────────────────────── 235 SOLAR FLOP (sunfish2)
 

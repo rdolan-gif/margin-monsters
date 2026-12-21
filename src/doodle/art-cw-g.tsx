@@ -47,74 +47,108 @@ function Txt({ x, y, s = 14, rot = 0, children, anchor = 'middle', fill }: { x: 
   );
 }
 
-const mirrorX = (pts: P[], s: number): P[] => pts.map(([x, y]) => [100 + s * (x - 100), y]);
 
 // ───────────────────────────── 236 COUNT DRENCHULA · spook
 
 const CM = { body: '#3d4254', wing: '#33384a', collar: '#7e63c9', lining: '#c9b3f0', bone: '#b39cf2', throat: '#ffcf5a', beak: '#58566a', drip: '#c9b3f0' };
 
+/** A glowing slit-pupil eye (no glow under the red pen). */
+function GlowEye({ x, y, r }: { x: number; y: number; r: number }) {
+  const pen = usePen();
+  return (
+    <g>
+      {!pen.redpen && <ellipse cx={x} cy={y} rx={r * 1.6} ry={r * 1.3} fill="#fff36b" opacity={0.28} />}
+      <Blob cx={x} cy={y} rx={r} ry={r * 0.8} fill="#fff36b" sw={3.2} wob={0.04} />
+      <ellipse cx={x + r * 0.15} cy={y} rx={r * 0.18} ry={r * 0.62} fill={pen.ink} />
+    </g>
+  );
+}
+
 const cormorant2: Recipe = ({ bare }) => {
-  // bat-cape wing: shoulder, up to the "finger" tips, then a scalloped hem
-  const wing: P[] = [[98, 96], [76, 60], [42, 30], [8, 30], [18, 48], [2, 62], [14, 76], [4, 98], [20, 104], [14, 130], [34, 124], [38, 150], [56, 136], [68, 158], [80, 132], [90, 140]];
-  const hems: P[] = [[8, 30], [2, 62], [4, 98], [14, 130], [38, 150], [68, 158]];
+  // raised bat-cape wing: shoulder, up to the "finger" tips, then a scalloped hem
+  const wing: P[] = [[82, 98], [62, 62], [36, 30], [6, 14], [14, 36], [0, 52], [12, 66], [2, 88], [18, 96], [12, 120], [32, 112], [38, 136], [56, 122], [68, 132], [76, 114]];
+  const tips: P[] = [[6, 14], [0, 52], [2, 88], [12, 120], [38, 136]];
   return (
     <>
-      {!bare && <Ground x={100} y={190} w={110} />}
-      {/* the puddle it is standing in, on purpose */}
-      <Blob cx={100} cy={186} rx={58} ry={9} fill="#a9b9e6" sw={3} wob={0.1} />
-      <Line pts={[[62, 186], [76, 184]]} sw={2} color="#e6f0ff" jitter={0} />
-      {[-1, 1].map((s) => (
-        <g key={s}>
-          <Poly pts={mirrorX(wing, s)} fill={CM.wing} sw={4.2} />
-          {/* lilac lining peeking along the hem */}
-          <Shape pts={mirrorX([[86, 128], [60, 140], [40, 132], [30, 112], [50, 118], [70, 120]], s)} fill={CM.lining} sw={0} />
-          {/* wing bones */}
-          {hems.slice(0, 5).map(([x, y], i) => (
-            <Line key={i} pts={mirrorX([[x + (100 - x) * 0.62, y + (98 - y) * 0.62], [x + (100 - x) * 0.3, y + (98 - y) * 0.27], [x + (100 - x) * 0.12, y + (98 - y) * 0.1]], s)} sw={2.4} color={CM.bone} jitter={0.4} />
-          ))}
-          {/* drips off every hem point, dripping deliberately */}
-          {hems.map(([x, y], i) => (
-            <Drop key={i} x={100 + s * (x - 100)} y={y + 10 + (i % 2) * 6} s={0.42 + (i % 3) * 0.06} fill={CM.drip} />
-          ))}
+      {/* the harbour wall below, getting dripped on */}
+      <Ink d="M-6,184 Q100,178 206,184 L206,206 L-6,206Z" fill="#a7a4b6" sw={4} />
+      {[[-6, 194, 206, 194]].map(([x1, y1, x2, y2], i) => (
+        <Line key={i} pts={[[x1, y1], [x2, y2]]} sw={2.2} jitter={0.4} opacity={0.6} />
+      ))}
+      {[20, 64, 112, 160].map((x, i) => (
+        <Line key={i} pts={[[x + (i % 2) * 12, 182], [x + (i % 2) * 12, 194]]} sw={2.2} jitter={0.3} opacity={0.6} />
+      ))}
+      <Ink d="M-6,184 Q30,178 60,182 Q90,186 120,180 Q160,176 206,184 L206,188 Q150,182 100,188 Q50,190 -6,188Z" fill="#8fbf7a" sw={0} offset={false} />
+      {/* its shadow on the wall top: it is hovering */}
+      <ellipse cx={104} cy={186} rx={44} ry={4} fill="rgba(29,26,43,0.22)" />
+      {/* splashes where the drips land */}
+      {[[40, 182], [150, 180]].map(([x, y], i) => (
+        <g key={i}>
+          <Line pts={[[x - 8, y - 2], [x - 12, y - 8]]} sw={2.2} color={CM.drip} jitter={0} />
+          <Line pts={[[x, y - 4], [x, y - 11]]} sw={2.2} color={CM.drip} jitter={0} />
+          <Line pts={[[x + 8, y - 2], [x + 12, y - 8]]} sw={2.2} color={CM.drip} jitter={0} />
         </g>
       ))}
-      {/* webbed feet */}
-      <Line pts={[[88, 166], [86, 180]]} sw={5} />
-      <Line pts={[[112, 166], [114, 180]]} sw={5} />
-      <Poly pts={[[72, 186], [86, 176], [98, 186]]} fill="#2f2c3a" sw={3.2} />
-      <Poly pts={[[102, 186], [114, 176], [128, 186]]} fill="#2f2c3a" sw={3.2} />
-      {/* body in a waistcoat of damp */}
-      <Blob cx={100} cy={132} rx={32} ry={42} fill={CM.body} sketch />
-      <Poly pts={[[84, 104], [100, 150], [116, 104], [108, 100], [100, 120], [92, 100]]} fill="#e9e4f7" sw={3} />
-      <Scribble x={86} y={148} w={18} h={8} color="#9d9ab4" opacity={0.6} />
-      {/* the big vampire collar, sharper and taller */}
-      <Poly pts={[[76, 102], [40, 16], [64, 34], [70, 12], [88, 36], [100, 22], [112, 36], [130, 12], [136, 34], [160, 16], [124, 102]]} fill={CM.collar} sw={4} />
-      <Poly pts={[[82, 94], [54, 32], [68, 42], [74, 26], [100, 44], [126, 26], [132, 42], [146, 32], [118, 94]]} fill={CM.lining} sw={0} />
-      {/* a medallion on a chain */}
-      <Line pts={[[84, 100], [100, 112], [116, 100]]} sw={2.2} color="#ffcf5a" jitter={0} />
-      <Blob cx={100} cy={116} rx={8} ry={8} fill="#ffcf5a" sw={3} />
-      <Line pts={[[96, 116], [100, 112], [104, 116], [100, 120]]} sw={2} jitter={0} smoothIt={false} />
-      {/* neck and head */}
-      <Ink d="M88,108 Q82,86 90,70 L114,70 Q120,88 112,108Z" fill={CM.body} />
-      <Blob cx={102} cy={58} rx={27} ry={22} fill={CM.body} sketch />
-      <Blob cx={114} cy={72} rx={11} ry={6} fill={CM.throat} />
-      {/* widow's peak */}
-      <Poly pts={[[82, 44], [100, 34], [118, 44], [100, 54]]} fill="#262a38" sw={0} />
-      {/* hooked beak, now with fangs and one drip hanging off the tip */}
-      <Shape pts={[[120, 58], [156, 58], [166, 66], [158, 72], [154, 66], [120, 70]]} fill={CM.beak} tension={0.5} />
-      <Poly pts={[[126, 70], [130, 80], [134, 70]]} fill="#fff" sw={2.4} />
-      <Poly pts={[[140, 69], [143, 77], [146, 69]]} fill="#fff" sw={2.2} />
-      <Drop x={164} y={82} s={0.5} fill={CM.drip} />
-      <Eye x={96} y={56} r={10} kind="shifty" look={[0.7, 0.1]} lid={CM.body} />
-      <Eye x={116} y={54} r={7.5} kind="shifty" look={[0.7, 0.1]} lid={CM.body} />
-      <Line pts={[[84, 40], [100, 46]]} sw={3.4} color={CM.bone} jitter={0} />
-      <Line pts={[[110, 44], [124, 38]]} sw={3.4} color={CM.bone} jitter={0} />
-      <Blush x={86} y={68} r={5} />
+      <g transform="translate(0 -6)">
+      {/* the raised wing, flung up like a cape */}
+      <Poly pts={wing} fill={CM.wing} sw={4.2} />
+      <Shape pts={[[74, 112], [56, 120], [38, 126], [24, 110], [44, 108], [62, 104]]} fill={CM.lining} sw={0} />
+      {tips.map(([x, y], i) => (
+        <Line key={i} pts={[[80, 98], [x + (80 - x) * 0.45, y + (98 - y) * 0.42], [x + (80 - x) * 0.12, y + (98 - y) * 0.1]]} sw={2.4} color={CM.bone} jitter={0.4} />
+      ))}
+      {/* tall, lean body */}
+      <Blob cx={98} cy={122} rx={28} ry={46} fill={CM.body} sketch />
+      <Poly pts={[[86, 92], [98, 136], [110, 92], [104, 88], [98, 108], [92, 88]]} fill="#e9e4f7" sw={3} />
+      {/* the big vampire collar */}
+      <Poly pts={[[76, 98], [42, 18], [64, 34], [72, 12], [88, 34], [100, 22], [112, 34], [128, 12], [136, 34], [158, 18], [124, 98]]} fill={CM.collar} sw={4} />
+      <Poly pts={[[82, 90], [56, 32], [68, 42], [74, 26], [100, 42], [126, 26], [132, 42], [144, 32], [118, 90]]} fill={CM.lining} sw={0} />
+      {/* medallion */}
+      <Line pts={[[86, 98], [100, 108], [114, 98]]} sw={2.2} color="#ffcf5a" jitter={0} />
+      <Blob cx={100} cy={112} rx={7} ry={7} fill="#ffcf5a" sw={3} />
+      {/* the other wing, swept right round the front like a cloak */}
+      <Poly
+        pts={[[116, 92], [150, 66], [184, 58], [196, 82], [188, 92], [196, 112], [182, 120], [184, 142], [164, 146], [160, 168], [136, 160], [118, 176], [104, 162], [80, 176], [70, 158], [48, 168], [52, 148], [80, 150], [112, 142], [134, 122], [128, 100]]}
+        fill={CM.wing}
+        sw={4.4}
+      />
+      {/* lilac lining flashing as it swirls */}
+      <Shape pts={[[56, 150], [84, 152], [114, 144], [136, 124], [130, 104], [144, 120], [134, 146], [104, 158], [72, 160]]} fill={CM.lining} sw={0} />
+      <Line pts={[[54, 148], [82, 150], [112, 142], [134, 122], [128, 100]]} sw={3} jitter={0.3} />
+      {[[184, 58], [196, 82], [196, 112], [184, 142]].map(([x, y], i) => (
+        <Line key={i} pts={[[122, 96], [x - (x - 122) * 0.45, y - (y - 96) * 0.5], [x - (x - 122) * 0.12, y - (y - 96) * 0.12]]} sw={2.4} color={CM.bone} jitter={0.4} />
+      ))}
+      <Line pts={[[148, 74], [160, 66]]} sw={2.4} color={CM.bone} jitter={0} />
+      {/* drips off every hem point, flung everywhere on purpose */}
+      {[[160, 168], [118, 176], [80, 176], [48, 168], [12, 120], [38, 136]].map(([x, y], i) => (
+        <Drop key={i} x={x} y={y + 9} s={0.45} fill={CM.drip} />
+      ))}
+      {[[26, 156, -30], [190, 150, 30], [22, 92, -50], [160, 24, 20]].map(([x, y, r], i) => (
+        <g key={i}>
+          <Drop x={x} y={y} s={0.55} rot={r} fill={CM.drip} />
+          <Line pts={[[x - Math.sin((r * Math.PI) / 180) * -10, y - 12], [x - Math.sin((r * Math.PI) / 180) * -16, y - 20]]} sw={2} jitter={0} opacity={0.5} />
+        </g>
+      ))}
+      {/* neck and head, held high */}
+      <Ink d="M90,94 Q84,78 90,62 L112,62 Q116,80 110,94Z" fill={CM.body} />
+      <Blob cx={102} cy={50} rx={26} ry={21} fill={CM.body} sketch />
+      <Blob cx={116} cy={64} rx={11} ry={6} fill={CM.throat} />
+      <Poly pts={[[82, 36], [100, 26], [118, 36], [100, 46]]} fill="#262a38" sw={0} />
+      {/* bigger hooked beak, with fangs and a drip off the hook */}
+      <Shape pts={[[118, 44], [168, 44], [184, 52], [184, 66], [176, 60], [168, 56], [120, 60]]} fill={CM.beak} tension={0.5} />
+      <Line pts={[[124, 52], [170, 51]]} sw={2} color="#8d8aa3" jitter={0} />
+      <Poly pts={[[128, 59], [132, 71], [137, 59]]} fill="#fff" sw={2.4} />
+      <Poly pts={[[146, 58], [150, 68], [154, 58]]} fill="#fff" sw={2.2} />
+      <Drop x={183} y={76} s={0.5} fill={CM.drip} />
+      {/* glowing eyes under hard brows */}
+      <GlowEye x={94} y={48} r={8.5} />
+      <GlowEye x={114} y={46} r={6.5} />
+      <Line pts={[[82, 36], [102, 44]]} sw={4} color={CM.bone} jitter={0} />
+      <Line pts={[[108, 42], [124, 34]]} sw={4} color={CM.bone} jitter={0} />
+      </g>
       {!bare && (
         <>
-          <Wisp x={176} y={168} s={0.55} rot={10} />
-          <Sparkle x={186} y={22} s={0.45} fill="#e3d6ff" />
-          <Sparkle x={14} y={180} s={0.4} fill="#e3d6ff" />
+          <Wisp x={170} y={20} s={0.45} rot={10} />
+          <Sparkle x={52} y={10} s={0.4} fill="#e3d6ff" />
         </>
       )}
     </>
@@ -383,72 +417,88 @@ function LeafSpike({ x, y, rot = 0, s = 1, fill = RB.leaf }: { x: number; y: num
   );
 }
 
+/** A three-toed stomp print. */
+function Footprint({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; rot?: number }) {
+  const pen = usePen();
+  const c = pen.fill('#b48a62');
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={0.75}>
+      <ellipse cx={0} cy={3} rx={6} ry={4} fill={c} />
+      <ellipse cx={-6} cy={-4} rx={2.4} ry={3.4} fill={c} transform="rotate(-25 -6 -4)" />
+      <ellipse cx={0} cy={-6} rx={2.4} ry={3.6} fill={c} />
+      <ellipse cx={6} cy={-4} rx={2.4} ry={3.4} fill={c} transform="rotate(25 6 -4)" />
+    </g>
+  );
+}
+
 const rabbit2: Recipe = ({ bare }) => (
   <>
-    {!bare && <Ground x={100} y={190} w={160} />}
-    {/* stomp marks */}
+    {!bare && <Ground x={104} y={190} w={170} />}
+    {/* stomping footprints left behind */}
+    <Footprint x={18} y={190} s={0.9} rot={80} />
+    <Footprint x={44} y={196} s={0.9} rot={80} />
     {!bare && (
       <>
-        <Line pts={[[22, 186], [10, 178]]} sw={2.6} jitter={0.3} />
-        <Line pts={[[184, 186], [194, 176]]} sw={2.6} jitter={0.3} />
+        <Line pts={[[66, 192], [58, 184]]} sw={2.4} jitter={0.3} />
+        <Line pts={[[128, 192], [136, 184]]} sw={2.4} jitter={0.3} />
       </>
     )}
-    {/* great dino tail with a cotton-tail tip, leaf spikes down the ridge */}
-    {[[58, 122, -50], [40, 128, -40], [24, 116, -30], [14, 98, -14]].map(([x, y, r], i) => (
-      <LeafSpike key={i} x={x} y={y} rot={r} s={0.9} fill={i % 2 ? RB.leaf2 : RB.leaf} />
+    {/* far leg, behind */}
+    <Ink d={tube([[110, 140], [118, 160], [124, 178]], 26, 16)} fill="#b38a66" sw={4} />
+    <Blob cx={136} cy={182} rx={18} ry={7} fill="#d4b392" sw={3.6} />
+    {/* leaf spikes down the ridge, head to tail */}
+    {[[118, 70, 12], [100, 70, 0], [82, 74, -12], [64, 82, -24], [46, 88, -36], [30, 82, -50], [18, 70, -60]].map(([x, y, r], i) => (
+      <LeafSpike key={i} x={x} y={y} rot={r} s={1.25 - i * 0.06} fill={i % 2 ? RB.leaf2 : RB.leaf} />
     ))}
-    <Ink d={tube([[76, 150], [48, 144], [26, 130], [12, 108]], 36, 12)} fill={RB.fur} sw={4} />
-    <Blob cx={11} cy={100} rx={11} ry={10} fill="#fffaf0" sw={3.4} wob={0.2} n={9} />
-    {[[70, 98, -60], [66, 74, -40]].map(([x, y, r], i) => (
-      <LeafSpike key={i} x={x} y={y} rot={r} s={1.05} fill={i % 2 ? RB.leaf : RB.leaf2} />
+    {/* thick, long tail held straight out for balance, cotton tuft on the end */}
+    <Ink d={tube([[84, 116], [56, 110], [32, 100], [10, 86]], 46, 14)} fill={RB.fur} sw={4} />
+    <Blob cx={8} cy={84} rx={11} ry={10} fill="#fffaf0" sw={3.4} wob={0.2} n={9} />
+    {/* horizontal, leaning-forward body */}
+    <Ink d={blob(108, 114, 52, 36, { rot: -0.3, seed: 240, wob: 0.03 })} fill={RB.fur} sketch />
+    <Ink d={blob(126, 126, 32, 18, { rot: -0.35, seed: 241 })} fill={RB.tum} sw={0} offset={false} />
+    <Scribble x={84} y={104} w={20} h={7} color="#a8805c" opacity={0.6} />
+    {/* huge stompy back leg: thigh, shin and big foot */}
+    <Blob cx={86} cy={136} rx={30} ry={30} fill={RB.fur} sketch />
+    <Ink d={tube([[90, 156], [86, 172], [88, 182]], 24, 18)} fill={RB.fur} sw={4} />
+    <Blob cx={100} cy={184} rx={28} ry={8} fill={RB.foot} sw={4} />
+    {[118, 126].map((x, i) => (
+      <Line key={i} pts={[[x, 178], [x, 186]]} sw={2.2} jitter={0} />
     ))}
-    {/* huge stompy thighs and feet */}
-    <Blob cx={72} cy={156} rx={28} ry={26} fill={RB.fur} sketch />
-    <Blob cx={140} cy={158} rx={28} ry={26} fill={RB.fur} sketch />
-    <Blob cx={62} cy={182} rx={28} ry={9} fill={RB.foot} sw={4} />
-    <Blob cx={150} cy={182} rx={28} ry={9} fill={RB.foot} sw={4} />
-    {[[40, 180], [48, 186], [172, 180], [164, 186]].map(([x, y], i) => (
-      <Line key={i} pts={[[x, y - 4], [x, y + 3]]} sw={2.2} jitter={0} />
-    ))}
-    {/* big pear body and cream tum */}
-    <Blob cx={106} cy={124} rx={46} ry={48} fill={RB.fur} sketch pinch={0.15} />
-    <Blob cx={110} cy={136} rx={30} ry={32} fill={RB.tum} />
-    <Scribble x={106} y={150} w={22} h={8} color="#e6c8a8" opacity={0.7} />
-    {/* ears: one up, one flopped, both sprouting more */}
-    <Ink d="M92,44 Q72,10 80,4 Q100,4 108,40Z" fill={RB.fur} />
-    <Ink d="M92,38 Q80,16 84,10 Q96,12 102,38Z" fill={RB.ear} sw={0} offset={false} />
-    <Ink d="M132,44 Q160,18 194,22 Q196,34 140,58Z" fill={RB.fur} />
-    <Ink d="M138,44 Q160,26 188,28 Q182,36 142,54Z" fill={RB.ear} sw={0} offset={false} />
-    <Leaf x={80} y={8} s={0.9} rot={-130} />
-    <Leaf x={196} y={26} s={0.9} rot={10} fill={RB.leaf2} />
-    {/* big T-rex head */}
-    <Blob cx={114} cy={70} rx={44} ry={34} fill={RB.fur} sketch />
-    <Eye x={96} y={60} r={10} kind="angry" look={[0.3, 0.4]} />
-    <Eye x={130} y={58} r={10} kind="googly" look={[0.1, 0.4]} brow={-4} />
-    <Shape pts={[[108, 72], [120, 72], [114, 79]]} fill="#ff8aa8" sw={2.4} />
-    {/* ROAR, with buck teeth */}
-    <Ink d="M90,84 Q114,80 140,84 Q136,108 115,110 Q94,108 90,84Z" fill="#5b2236" sw={3.6} />
-    <Blob cx={115} cy={103} rx={11} ry={5} fill="#ff8aa8" sw={0} />
-    <Ink d="M105,83 L125,83 L125,96 L105,96Z" fill="#fff" sw={3} />
-    <Line pts={[[115, 83], [115, 96]]} sw={2} jitter={0} />
-    <Line pts={[[88, 80], [66, 76]]} sw={1.6} jitter={0.3} />
-    <Line pts={[[142, 80], [164, 74]]} sw={1.6} jitter={0.3} />
-    <Blush x={80} y={84} r={5.5} />
-    <Blush x={150} y={82} r={5} />
+    <Line pts={[[72, 130], [80, 120], [92, 118]]} sw={2.4} jitter={0.3} opacity={0.5} />
+    {/* neck up into a big dino head with a long rabbity snout */}
+    <Ink d={tube([[140, 104], [150, 86], [152, 72]], 34, 30)} fill={RB.fur} sw={4} />
+    {/* ears still there: one up, one flopped back down its neck */}
+    <Ink d="M130,46 Q112,18 120,12 Q136,12 144,44Z" fill={RB.fur} />
+    <Ink d="M130,42 Q120,22 124,18 Q134,20 138,40Z" fill={RB.ear} sw={0} offset={false} />
+    <Ink d="M142,52 Q116,54 92,66 Q86,74 96,74 Q122,66 148,62Z" fill={RB.fur} />
+    <Ink d="M138,56 Q116,60 98,68 Q102,70 140,60Z" fill={RB.ear} sw={0} offset={false} />
+    <Leaf x={120} y={14} s={0.8} rot={-130} />
+    <Leaf x={92} y={72} s={0.8} rot={-160} fill={RB.leaf2} />
+    <Ink d="M126,62 Q124,38 152,36 Q182,36 194,52 Q200,62 194,70 Q170,72 150,80 Q128,82 126,62Z" fill={RB.fur} sketch />
+    {/* ROAR: the lower jaw drops, buck teeth up front */}
+    <Ink d="M150,72 Q176,68 194,70 Q190,92 168,96 Q150,96 146,84Z" fill="#5b2236" sw={3.6} />
+    <Ink d="M146,84 Q150,98 170,100 Q186,98 192,84 Q190,104 168,106 Q148,104 146,84Z" fill={RB.fur} sw={3.4} />
+    <Blob cx={170} cy={88} rx={10} ry={4.5} fill="#ff8aa8" sw={0} />
+    <Ink d="M178,68 L190,68 L190,80 L178,80Z" fill="#fff" sw={2.8} />
+    <Line pts={[[184, 68], [184, 80]]} sw={2} jitter={0} />
+    <Shape pts={[[190, 48], [198, 50], [194, 56]]} fill="#ff8aa8" sw={2.4} />
+    <Line pts={[[182, 58], [198, 64]]} sw={1.6} jitter={0.3} />
+    <Line pts={[[178, 62], [194, 72]]} sw={1.6} jitter={0.3} />
+    <Eye x={150} y={52} r={9.5} kind="angry" look={[0.6, 0.2]} />
+    <Blush x={164} y={64} r={5} />
     {/* sea pinks crowning it */}
-    <Line pts={[[112, 38], [108, 26]]} sw={2.2} />
-    <Line pts={[[116, 38], [122, 24]]} sw={2.2} />
-    <Blob cx={107} cy={23} rx={5} ry={5} fill={RB.pink} sw={2.2} />
-    <Blob cx={123} cy={21} rx={5} ry={5} fill="#ffc2de" sw={2.2} />
-    {/* teeny T-rex arms holding a massive scone: JAM FIRST */}
-    <Ink d="M150,140 Q150,120 172,120 Q194,120 194,140 Q172,148 150,140Z" fill={RB.scone} sw={3.8} />
-    <Ink d="M150,130 Q172,120 194,130 Q186,114 172,114 Q158,114 150,130Z" fill={RB.jam} sw={3.2} />
-    <Ink d="M154,118 Q156,96 172,96 Q190,96 190,118 Q172,110 154,118Z" fill={RB.cream} sw={3.6} />
-    <Line pts={[[164, 104], [172, 100], [180, 104]]} sw={1.6} jitter={0} opacity={0.5} />
-    <Blob cx={150} cy={122} rx={7} ry={6} fill={RB.fur} sw={3.2} />
-    <Blob cx={150} cy={138} rx={7} ry={6} fill={RB.fur} sw={3.2} />
-    {!bare && <Sparkle x={30} y={40} s={0.5} />}
-    {!bare && <Sparkle x={176} y={80} s={0.45} />}
+    <Line pts={[[156, 38], [154, 26]]} sw={2.2} />
+    <Line pts={[[164, 38], [170, 26]]} sw={2.2} />
+    <Blob cx={153} cy={23} rx={5} ry={5} fill={RB.pink} sw={2.2} />
+    <Blob cx={171} cy={23} rx={5} ry={5} fill="#ffc2de" sw={2.2} />
+    {/* teeny T-rex arms holding the scone up: JAM FIRST */}
+    <Ink d="M156,136 Q156,120 176,120 Q196,120 196,136 Q176,144 156,136Z" fill={RB.scone} sw={3.6} />
+    <Ink d="M156,127 Q176,118 196,127 Q188,112 176,112 Q164,112 156,127Z" fill={RB.jam} sw={3.2} />
+    <Ink d="M160,116 Q162,100 176,100 Q192,100 192,116 Q176,110 160,116Z" fill={RB.cream} sw={3.4} />
+    <Ink d={tube([[146, 112], [152, 118], [158, 120]], 9, 7)} fill={RB.fur} sw={3.2} />
+    <Ink d={tube([[148, 126], [154, 130], [160, 130]], 9, 7)} fill={RB.fur} sw={3.2} />
+    {!bare && <Sparkle x={40} y={40} s={0.5} />}
+    {!bare && <Sparkle x={70} y={20} s={0.35} />}
   </>
 );
 
@@ -622,7 +672,7 @@ const kittiwake2: Recipe = ({ bare }) => (
       <Line key={i} pts={[[168 + i * 10, 46 - i * 6], [180 + i * 8, 78], [168 + i * 10, 112 + i * 6]]} sw={3.2} color={KW.gust} jitter={0.4} />
     ))}
     {/* earplugs blown clean out */}
-    {[[186, 24, 30], [150, 140, -20], [196, 134, 60]].map(([x, y, r], i) => (
+    {[[192, 84, 30], [150, 140, -20], [192, 150, 60]].map(([x, y, r], i) => (
       <g key={i} transform={`rotate(${r} ${x} ${y})`}>
         <Blob cx={x} cy={y} rx={6.5} ry={4} fill={KW.plug} sw={2.4} />
       </g>
@@ -647,11 +697,17 @@ const kittiwake2: Recipe = ({ bare }) => (
       <Ink key={i} d={tube(pts as P[], 14, 3)} fill={KW.white} sw={3.4} />
     ))}
     <Blob cx={100} cy={74} rx={34} ry={32} fill={KW.white} sketch />
-    {/* a MASSIVE wide-open beak */}
-    <Poly pts={[[124, 78], [174, 46], [170, 108]]} fill={KW.gape} sw={0} />
-    <Shape pts={[[146, 98], [158, 84], [168, 104]]} fill="#ff9fb4" sw={2.4} />
-    <Poly pts={[[120, 64], [182, 40], [176, 52], [128, 80]]} fill={KW.beak} sw={3.6} />
-    <Poly pts={[[128, 84], [172, 106], [176, 116], [122, 98]]} fill={KW.beak} sw={3.4} />
+    {/* a MASSIVE wide-open beak: two long pointed yellow mandibles, red gape at the back */}
+    <Shape pts={[[122, 68], [160, 54], [150, 80], [160, 106], [124, 94]]} fill={KW.gape} sw={3.2} tension={0.45} />
+    <Shape pts={[[132, 84], [146, 78], [156, 82], [146, 88]]} fill="#ff9fb4" sw={2.2} tension={0.6} />
+    {/* upper mandible: thick at the base, tapering to a hooked point, with a nostril */}
+    <Shape pts={[[118, 52], [150, 40], [180, 34], [196, 36], [192, 44], [186, 42], [156, 54], [126, 74]]} fill={KW.beak} sw={3.8} tension={0.5} />
+    <Line pts={[[126, 54], [156, 44], [186, 38]]} sw={2} color="#d9a92e" jitter={0.2} />
+    <Blob cx={142} cy={50} rx={4} ry={1.8} fill="#1d1a2b" sw={0} rot={-18} />
+    {/* lower mandible, dropped wide */}
+    <Shape pts={[[124, 92], [156, 104], [184, 118], [194, 126], [182, 126], [152, 116], [124, 104]]} fill={KW.beak} sw={3.6} tension={0.5} />
+    {/* red fleshy gape at the corner of the mouth */}
+    <Blob cx={124} cy={84} rx={5.5} ry={8} fill={KW.gape} sw={3} />
     <Eye x={106} y={60} r={10} kind="wide" look={[0.5, -0.4]} />
     <Eye x={84} y={62} r={9} kind="wide" look={[0.6, -0.4]} />
     <Line pts={[[94, 44], [108, 46], [120, 40]]} sw={3} />

@@ -122,18 +122,33 @@ const seal2: Recipe = ({ bare }) => (
     <Whiskers x={114} y={84} spread={12} len={20} />
     <Blush x={86} y={84} />
     <Blush x={142} y={84} />
-    {/* THE THUMBS UP: a huge raised flipper with an ice gauntlet, and no thumb at all */}
-    <Shape pts={[[142, 112], [154, 88], [158, 66], [152, 48], [150, 32], [160, 22], [172, 20], [184, 24], [192, 34], [186, 50], [176, 66], [170, 92], [160, 118]]} fill={SL.dark} sw={4.2} />
-    {[[156, 30, 154, 24], [166, 24, 166, 17], [176, 24, 178, 17], [186, 30, 190, 24]].map(([x1, y1, x2, y2], i) => (
-      <Line key={i} pts={[[x1, y1], [x2, y2]]} sw={2.6} jitter={0} />
-    ))}
-    <Line pts={[[164, 34], [164, 62]]} sw={1.6} jitter={0.3} opacity={0.5} />
-    <Line pts={[[174, 34], [170, 62]]} sw={1.6} jitter={0.3} opacity={0.5} />
-    <Poly pts={[[148, 96], [170, 104], [164, 120], [140, 112]]} fill={ICE.b} sw={3} />
+    {/* THE THUMBS UP: a big seal fore-flipper raised proud, ice cuff at the wrist... and no thumb at all */}
+    <Shape pts={[[140, 116], [150, 96], [156, 80], [164, 82], [164, 100], [158, 120]]} fill={SL.dark} sw={4} />
+    <g transform="rotate(12 166 54)">
+      {/* the paddle: a broad rounded seal flipper, held up proud */}
+      <Ink d="M156,88 Q144,70 146,46 Q148,22 168,20 Q188,22 190,46 Q192,70 180,88 Q168,94 156,88Z" fill={SL.dark} sketch />
+      {/* faint finger bones under the skin */}
+      {[-8, 0, 8].map((dx) => (
+        <Line key={dx} pts={[[168 + dx * 0.7, 76], [168 + dx, 52], [168 + dx * 1.1, 34]]} sw={1.6} jitter={0.3} opacity={0.35} />
+      ))}
+      <Patch cx={160} cy={46} rx={5} ry={10} fill="#c5cddc" opacity={0.7} />
+      {/* five little pale claws poking past the rounded tip */}
+      {[-150, -120, -90, -60, -30].map((a) => {
+        const r = (a * Math.PI) / 180;
+        return (
+          <g key={a} transform={`translate(${168 + Math.cos(r) * 21} ${45 + Math.sin(r) * 24.5}) rotate(${a + 90})`}>
+            <Ink d="M-2.6,2 Q-2.2,-4 2.4,-7 Q1.4,-2.4 2.6,2Z" fill="#efe3c8" sw={1.8} offset={false} />
+          </g>
+        );
+      })}
+      {/* where a thumb should stick up: just a dashed outline of hope */}
+<path d="M149,70 Q128,66 126,44 Q126,28 137,28 Q148,30 148,50" fill="#ffffff" fillOpacity={0.75} stroke="#1d1a2b" strokeWidth={2.4} strokeDasharray="4 3.5" strokeLinecap="round" />
+      <Scrawl x={137} y={58} size={30} rot={-12} color="#2f4f9a">?</Scrawl>
+    </g>
+    <Poly pts={[[148, 98], [170, 104], [166, 118], [142, 112]]} fill={ICE.b} sw={3} />
     <Shard x={160} y={108} len={12} w={6} rot={110} />
-    {/* where a thumb should be: a question mark */}
-    <Scrawl x={192} y={60} size={22} rot={12}>?</Scrawl>
-    <Ticks x={174} y={28} r={14} n={3} from={-150} to={-30} />
+    <Drop x={192} y={70} s={0.45} rot={20} />
+    <Ticks x={172} y={24} r={18} n={3} from={-60} to={10} />
     <Drop x={186} y={78} s={0.45} rot={20} />
     {!bare && (
       <>
@@ -255,6 +270,20 @@ function Rowboat({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; r
   );
 }
 
+/** White comb-like gill rakers: bristles all round an oval, pointing inwards. */
+function Rakers({ cx, cy, rx, ry, short }: { cx: number; cy: number; rx: number; ry: number; short?: boolean }) {
+  const n = short ? 14 : 20, k = short ? 0.6 : 0.72;
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2;
+        const c = Math.cos(a), s = Math.sin(a);
+        return <Line key={i} pts={[[cx + c * rx, cy + s * ry], [cx + c * rx * k, cy + s * ry * k]]} sw={short ? 1.6 : 2} color="#fffaf0" jitter={0} />;
+      })}
+    </>
+  );
+}
+
 const shark2: Recipe = ({ bare }) => (
   <>
     {!bare && <Ink d="M-4,170 Q16,160 36,170 T76,170 T116,170 T156,170 T204,170 L204,204 L-4,204Z" fill="#8fd3ff" sw={3.6} />}
@@ -275,6 +304,9 @@ const shark2: Recipe = ({ bare }) => (
     {[[44, 92], [56, 104], [36, 112], [70, 90], [52, 124]].map(([x, y], i) => (
       <circle key={i} cx={x} cy={y} r={3} fill="#6f7891" opacity={0.55} />
     ))}
+    {/* the head carries on round the front, snout over a cavernous round gape */}
+    <Ink d="M110,76 Q146,56 176,62 Q198,72 200,108 Q202,146 186,166 Q164,184 132,174 Q114,168 112,150Z" fill={SH.skin} sketch />
+    <Patch cx={160} cy={170} rx={26} ry={7} fill={SH.belly} />
     {/* long glowing gill slits wrapping round the neck */}
     {[0, 1, 2, 3, 4].map((i) => (
       <g key={i}>
@@ -284,19 +316,19 @@ const shark2: Recipe = ({ bare }) => (
     ))}
     {/* pectoral fin */}
     <Shape pts={[[84, 146], [64, 178], [96, 168], [108, 150]]} fill={SH.dark} sw={3.8} />
-    {/* THE GOB, hinged open like a garage door */}
-    <Ink d="M126,80 Q156,44 186,36 Q204,60 198,110 Q196,160 182,184 Q152,172 128,152 Q142,116 126,80Z" fill={SH.gob} sw={4.6} />
-    <Ink d="M140,88 Q162,62 182,54 Q194,80 190,112 Q188,150 178,166 Q156,158 140,144 Q152,116 140,88Z" fill={SH.pink} sw={2.6} offset={false} />
-    {/* skin-grey jaw rims */}
-    <Line pts={[[128, 80], [156, 46], [186, 36]]} sw={6} color={SH.skin} jitter={0} />
-    <Line pts={[[128, 152], [154, 172], [182, 184]]} sw={6} color={SH.skin} jitter={0} />
-    {/* comb-like gill rakers inside */}
-    {[0, 1, 2, 3].map((i) => (
-      <Line key={i} pts={[[148 + i * 3, 92 + i * 2], [158 + i * 3, 116], [148 + i * 3, 140 - i * 2]]} sw={1.6} color={SH.gob} jitter={0.3} opacity={0.7} />
-    ))}
-    {/* a boat sailing in by mistake */}
-    <Ink d="M146,132 Q166,126 188,130 Q188,146 182,156 Q160,150 146,146Z" fill="#8fd3ff" sw={2} offset={false} />
-    <Rowboat x={168} y={134} s={0.85} rot={-4} />
+    {/* THE GOB: a huge oval O, maroon lips all round */}
+    <Blob cx={162} cy={118} rx={33} ry={46} fill={SH.gob} sw={4.6} rot={-6} wob={0.02} />
+    <Blob cx={164} cy={119} rx={25} ry={38} fill={SH.pink} sw={2.6} rot={-6} wob={0.02} />
+    {/* down the throat, ringed with white comb-like gill rakers */}
+    <Blob cx={160} cy={116} rx={15} ry={25} fill="#7a2c48" sw={2.2} rot={-6} wob={0.02} />
+    <Rakers cx={160} cy={116} rx={15} ry={25} />
+    <Rakers cx={160} cy={116} rx={9} ry={16} short />
+    {/* a little sea sloshing in over the bottom lip, and a boat sailing in on it */}
+    <Ink d="M138,140 Q164,134 188,138 Q186,154 174,160 Q156,160 142,152Z" fill="#8fd3ff" sw={2} offset={false} />
+    <Line pts={[[146, 146], [160, 143], [176, 146]]} sw={1.4} color="#ffffff" jitter={0} />
+    <Rowboat x={166} y={144} s={0.72} rot={-6} />
+    {/* lip shine */}
+    <Line pts={[[138, 96], [146, 80], [158, 74]]} sw={2.2} color={SH.pink} jitter={0} opacity={0.8} />
     {/* the eye: wide, and a little pleased */}
     <Eye x={128} y={66} r={12} kind="wide" look={[0.4, -0.2]} />
     <Line pts={[[116, 48], [128, 44], [140, 50]]} sw={3.2} jitter={0.3} />
@@ -467,11 +499,11 @@ const seal3Rare: Scene = {
       <Ink d="M56,168 Q80,150 110,150 Q140,150 164,168 Q140,160 110,160 Q80,160 56,168Z" fill="#ffffff" sw={2} offset={false} />
       <Mon id="seal3" x={22} y={2} s={0.88} />
       {/* CLAP */}
-      <Scrawl x={4} y={78} size={15} rot={-14} anchor="start" color="#2f4f9a">CLAP!</Scrawl>
-      <Scrawl x={216} y={80} size={15} rot={14} anchor="end" color="#2f4f9a">CLAP!</Scrawl>
-      <Snowflake x={14} y={26} s={0.7} />
-      <Snowflake x={206} y={30} s={0.55} />
-      <Sparkle x={206} y={14} s={0.4} fill="#fff" />
+      {/* CLAP! up in the clear sky above each flipper */}
+      <Scrawl x={5} y={28} size={17} rot={-10} anchor="start" color="#2f4f9a">CLAP!</Scrawl>
+      <Scrawl x={215} y={28} size={17} rot={10} anchor="end" color="#2f4f9a">CLAP!</Scrawl>
+      <Snowflake x={14} y={62} s={0.5} />
+      <Snowflake x={206} y={96} s={0.5} />
     </>
   ),
 };

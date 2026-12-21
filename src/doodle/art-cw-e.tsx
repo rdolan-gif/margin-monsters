@@ -67,23 +67,6 @@ function Barnacle({ x, y, r = 5 }: { x: number; y: number; r?: number }) {
   );
 }
 
-/** A big pincer pointing up (fingers open round whatever it is crushing). Local coords: palm at 0,0. */
-function Pincer({ x, y, s = 1, rot = 0, flip, fill, crack, fleck, children }: { x: number; y: number; s?: number; rot?: number; flip?: boolean; fill: string; crack?: string; fleck?: string; children?: ReactNode }) {
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`}>
-      <Shape pts={[[-26, 30], [-34, 8], [-30, -16], [-36, -42], [-26, -58], [-14, -40], [-12, -20], [-4, -14], [6, -20], [10, -44], [22, -56], [30, -36], [32, -8], [24, 26], [0, 36]]} fill={fill} sketch tension={0.7} />
-      <Line pts={[[-14, -16], [-4, -10], [8, -16]]} sw={3} />
-      {crack && <Line pts={[[-24, 0], [-16, 10], [-20, 20]]} sw={2.4} color={crack} jitter={0.3} />}
-      {crack && <Line pts={[[14, -2], [20, 10], [12, 20]]} sw={2.4} color={crack} jitter={0.3} />}
-      {fleck &&
-        [[-20, -30], [18, -36], [-6, 8], [10, 24], [-18, 18], [22, -12]].map(([dx, dy], i) => (
-          <circle key={i} cx={dx} cy={dy} r={2.2} fill={fleck} opacity={0.7} />
-        ))}
-      {children}
-    </g>
-  );
-}
-
 // ───────────────────────────── 207 CLAWLOSSUS · rock
 
 const CR = { shell: '#f6a183', plate: '#e07f62', leg: '#f08a6c', tip: '#7a3b2c', rock: '#c8bfa8', granite: '#b7ae9c', grass: '#7fbf6a', grass2: '#5fa05a', castle: '#d9d2c2', roof: '#8f8a7a' };
@@ -153,13 +136,16 @@ const crab3: Recipe = ({ bare }) => (
         <Drop x={186} y={30} s={0.5} rot={20} />
       </>
     )}
-    {/* eight colossal legs, planted like pillars */}
-    {[-1, 1].map((s) =>
-      [0, 1, 2, 3].map((i) => {
-        const m = (x: number) => 100 + s * x;
-        return <BigLeg key={`${s}${i}`} w={17 - i} pts={[[m(40), 118 + i * 6], [m(72 + i * 6), 106 + i * 12], [m(86 + i * 3), 150 + i * 4], [m(62 + i * 10), 196]]} />;
-      }),
-    )}
+    {/* eight colossal legs, fanned out and planted like pillars (rear legs first) */}
+    {[-1, 1].map((s) => {
+      const legs: P[][] = [
+        [[40, 112], [96, 116], [102, 154], [96, 192]],
+        [[40, 122], [82, 138], [86, 170], [76, 196]],
+        [[36, 132], [64, 158], [64, 180], [54, 198]],
+        [[30, 140], [46, 172], [34, 198]],
+      ];
+      return legs.map((pts, i) => <BigLeg key={`${s}${i}`} w={12 + i * 0.7} pts={pts.map(([d, y]) => [100 - s * d, y] as P)} />);
+    })}
     {/* arms up to the claws */}
     <BigLeg pts={[[62, 112], [26, 118], [22, 100]]} w={16} />
     <BigLeg pts={[[140, 112], [176, 116], [180, 100]]} w={14} />
@@ -356,60 +342,57 @@ const OT = { fur: '#8b6347', dark: '#6b4a30', tail: '#7a5638', belly: '#efd9b8',
 
 const otter2: Recipe = ({ bare }) => (
   <>
-    {/* the sea it is floating in */}
-    {!bare ? (
-      <>
-        <Ink d="M-4,158 Q24,148 50,158 T102,158 T154,158 T206,156 L206,206 L-4,206Z" fill="#8fd3ff" sw={3.4} />
-        <Ripples pts={[[22, 182], [170, 188], [96, 194]]} />
-      </>
-    ) : (
-      <Ripples pts={[[24, 176], [176, 180]]} />
-    )}
-    {/* tail, flopping in the water */}
-    <Shape pts={[[30, 146], [8, 156], [2, 146], [14, 138], [34, 134]]} fill={OT.tail} />
-    {/* the rubber ring it outgrew, now stuck on its foot */}
-    {/* feet sticking up: webbed toes */}
-    <Shape pts={[[28, 102], [12, 80], [16, 72], [24, 78], [28, 70], [34, 76], [40, 72], [42, 84], [40, 106]]} fill={OT.dark} tension={0.6} />
-    <Blob cx={30} cy={96} rx={11} ry={6} fill="#ff6b8a" sw={3} rot={-20} />
-    <Line pts={[[22, 98], [26, 92]]} sw={3} color="#fffaf0" jitter={0} />
-    <Line pts={[[34, 100], [38, 94]]} sw={3} color="#fffaf0" jitter={0} />
-    {/* the beach ball of an otter */}
-    <Ink d={blob(96, 128, 82, 62, { wob: 0.03, seed: 2251 })} fill={OT.fur} sketch />
-    <Ink d={blob(96, 110, 72, 44, { wob: 0.05, seed: 2252 })} fill="#c99d72" sw={0} offset={false} />
-    {[[30, 120], [36, 138], [160, 134], [166, 118], [60, 150], [130, 152]].map(([x, y], i) => (
-      <Line key={i} pts={[[x, y], [x + (x < 96 ? -4 : 4), y + 5]]} sw={2} color="#5b3e28" jitter={0.3} opacity={0.6} />
+    {/* the sea behind it */}
+    {!bare && <Ink d="M-6,150 Q20,140 46,150 T98,150 T150,150 T206,148 L206,206 L-6,206Z" fill="#8fd3ff" sw={3.4} />}
+    {/* tail, flopped out into the water */}
+    <Shape pts={[[26, 150], [4, 160], [-4, 150], [8, 140], [28, 136]]} fill={OT.tail} />
+    {/* two chubby back legs sticking straight up off the end of the ball, soles to the sky */}
+    {[[30, 86, -40], [56, 72, -14]].map(([x, y, r], i) => (
+      <g key={i} transform={`rotate(${r} ${x} ${y})`}>
+        <Blob cx={x} cy={y - 10} rx={10} ry={16} fill={OT.fur} sw={3.6} />
+        <Shape pts={[[x - 12, y - 22], [x - 15, y - 34], [x - 8, y - 38], [x - 4, y - 44], [x + 3, y - 40], [x + 9, y - 44], [x + 14, y - 36], [x + 13, y - 22]]} fill={OT.dark} tension={0.8} />
+        <Blob cx={x} cy={y - 28} rx={6} ry={4.4} fill="#d9a88a" sw={2.2} />
+        {[[-9, -36], [-2, -40], [6, -40], [11, -34]].map(([dx, dy], j) => (
+          <circle key={j} cx={x + dx} cy={y + dy} r={2} fill="#d9a88a" />
+        ))}
+      </g>
     ))}
-    <Scribble x={40} y={160} w={30} h={8} n={7} color="#5b3e28" opacity={0.45} rot={-10} />
-    <Scribble x={90} y={172} w={30} h={7} n={7} color="#5b3e28" opacity={0.45} rot={-2} />
-    <Scribble x={146} y={168} w={22} h={7} n={6} color="#5b3e28" opacity={0.45} rot={20} />
-    {/* bulging ticks: it is SO round */}
-    <Ticks x={96} y={128} r={92} n={3} from={140} to={170} len={8} />
-    <Ticks x={96} y={128} r={92} n={2} from={20} to={40} len={8} />
-    {/* the tablecloth spread over its belly */}
-    <Ink d="M30,98 Q40,70 96,68 Q152,70 162,96 Q156,110 150,104 Q142,114 134,106 Q124,116 114,108 Q104,118 94,108 Q84,118 74,108 Q64,116 56,106 Q46,112 40,104 Q34,108 30,98Z" fill={OT.cloth} sw={3.6} />
-    {[54, 74, 94, 114, 134].map((x) => (
-      <Line key={x} pts={[[x, 74], [x + 2, 104]]} sw={4} color={OT.check} jitter={0.3} opacity={0.6} />
+    {/* THE OTTER: one enormous beach ball of fur */}
+    <Ink d={blob(90, 120, 82, 68, { wob: 0.025, seed: 2251 })} fill={OT.fur} sketch />
+    {/* its pale tummy, stretched over the top */}
+    <Ink d={blob(96, 102, 68, 40, { wob: 0.03, seed: 2252 })} fill={OT.belly} sw={0} offset={false} />
+    <Line pts={[[22, 96], [16, 116], [20, 138]]} sw={4} color="#ffffff" jitter={0} opacity={0.35} />
+    {/* belly button and fat rolls */}
+    <Line pts={[[84, 130], [88, 134], [92, 130]]} sw={2.6} jitter={0} />
+    <Line pts={[[22, 120], [44, 134], [80, 142], [120, 140]]} sw={2.6} jitter={0.4} opacity={0.55} />
+    <Line pts={[[26, 146], [60, 160], [110, 162], [150, 150]]} sw={2.6} jitter={0.4} opacity={0.55} />
+    {/* fur tufts round the rim */}
+    {[[12, 110], [14, 132], [168, 130], [160, 152], [40, 168], [140, 168]].map(([x, y], i) => (
+      <Line key={i} pts={[[x, y], [x + (x < 90 ? -5 : 5), y + 4], [x + (x < 90 ? -1 : 1), y + 7]]} sw={2.4} jitter={0} />
     ))}
-    <Line pts={[[38, 88], [158, 88]]} sw={4} color={OT.check} jitter={0.3} opacity={0.6} />
-    {/* six places laid round the rim */}
-    {[[48, 92], [72, 98], [124, 98], [148, 92], [62, 78], [134, 78]].map(([x, y], i) => (
-      <Blob key={i} cx={x} cy={y} rx={9} ry={4} fill={OT.plate} sw={2.4} wob={0.06} />
+    <Scribble x={50} y={170} w={26} h={7} n={6} color="#5b3e28" opacity={0.45} rot={-12} />
+    <Scribble x={120} y={172} w={26} h={7} n={6} color="#5b3e28" opacity={0.45} rot={10} />
+    {/* bulge ticks: it is SO round */}
+    <Ticks x={90} y={118} r={90} n={3} from={150} to={175} len={8} />
+    <Ticks x={90} y={118} r={92} n={2} from={8} to={24} len={8} />
+    {/* the tablecloth, a square cloth draped over the tummy, corners hanging */}
+    <Ink d="M34,84 Q44,62 78,56 Q110,52 132,62 L134,94 Q114,92 92,106 Q70,96 46,104 Q42,92 34,84Z" fill={OT.cloth} sw={3.4} />
+    {[[52, 66, 50, 96], [70, 60, 70, 92], [90, 58, 92, 100], [110, 58, 112, 90], [126, 62, 128, 88]].map(([x1, y1, x2, y2], i) => (
+      <Line key={i} pts={[[x1, y1], [x2, y2]]} sw={3.6} color={OT.check} jitter={0.3} opacity={0.6} />
     ))}
-    {/* the mountain of pasties in the middle, a teapot and a candle */}
-    <Pasty x={92} y={86} s={0.72} rot={-6} />
-    <Pasty x={104} y={80} s={0.66} rot={8} />
-    <Pasty x={96} y={70} s={0.6} rot={-2} />
-    <g transform="translate(128 74)">
-      <Blob cx={0} cy={0} rx={9} ry={8} fill="#8fd3ff" sw={2.6} />
-      <Line pts={[[8, -2], [14, -6]]} sw={3} jitter={0} />
-      <Line pts={[[-10, -4], [-13, 2], [-8, 4]]} sw={2.4} jitter={0} />
-      <Line pts={[[-3, -9], [3, -9]]} sw={3} jitter={0} />
-    </g>
-    <Poly pts={[[64, 76], [70, 76], [70, 60], [64, 60]]} fill="#fffaf0" sw={2.2} />
-    <Line pts={[[67, 60], [67, 56]]} sw={1.6} jitter={0} />
-    <Flame x={67} y={55} s={0.3} />
+    <Line pts={[[40, 80], [78, 74], [130, 76]]} sw={3.6} color={OT.check} jitter={0.3} opacity={0.6} />
+    {/* places laid, a pile of pasties, teapot and a candle */}
+    {[[56, 78], [80, 84], [110, 80]].map(([x, y], i) => (
+      <Blob key={i} cx={x} cy={y} rx={9} ry={3.8} fill={OT.plate} sw={2.4} wob={0.06} />
+    ))}
+    <Pasty x={84} y={58} s={0.7} rot={-6} />
+    <Pasty x={100} y={54} s={0.66} rot={8} />
+    <Pasty x={92} y={42} s={0.6} rot={-2} />
+    <Poly pts={[[64, 66], [70, 66], [70, 48], [64, 48]]} fill="#fffaf0" sw={2.2} />
+    <Line pts={[[67, 48], [67, 44]]} sw={1.6} jitter={0} />
+    <Flame x={67} y={43} s={0.3} />
     {/* a dinner guest: a little crab with its own fork */}
-    <g transform="translate(44 80)">
+    <g transform="translate(52 94) scale(0.9)">
       <Line pts={[[-6, 2], [-12, 10]]} sw={2.4} jitter={0} />
       <Line pts={[[6, 2], [12, 10]]} sw={2.4} jitter={0} />
       <Blob cx={0} cy={0} rx={9} ry={6.5} fill="#f6a183" sw={2.6} />
@@ -423,52 +406,55 @@ const otter2: Recipe = ({ bare }) => (
       <Line pts={[[14, -15], [16, -19]]} sw={1.4} jitter={0} />
       <Line pts={[[17, -14], [19, -18]]} sw={1.4} jitter={0} />
     </g>
-    {/* crumbs */}
-    <circle cx={116} cy={104} r={1.6} fill="#c98b2e" />
-    <circle cx={80} cy={104} r={1.6} fill="#c98b2e" />
-    <circle cx={110} cy={60} r={1.4} fill="#c98b2e" />
-    {/* stubby little arms holding knife and fork aloft */}
-    <g transform="rotate(-20 160 118)">
-      <Line pts={[[168, 100], [168, 76]]} sw={4.2} jitter={0} />
-      <Line pts={[[168, 100], [168, 76]]} sw={1.8} color="#d6dae4" jitter={0} />
-      <Line pts={[[164, 76], [164, 68]]} sw={1.8} jitter={0} />
-      <Line pts={[[168, 76], [168, 66]]} sw={1.8} jitter={0} />
-      <Line pts={[[172, 76], [172, 68]]} sw={1.8} jitter={0} />
+    <circle cx={104} cy={94} r={1.6} fill="#c98b2e" />
+    <circle cx={72} cy={100} r={1.6} fill="#c98b2e" />
+    <circle cx={120} cy={40} r={1.4} fill="#c98b2e" />
+    {/* the head, sunk into the ball: a stack of chins holds it on */}
+    <Blob cx={154} cy={126} rx={22} ry={9} fill={OT.fur} sw={3.2} rot={-8} />
+    <Blob cx={156} cy={116} rx={27} ry={10} fill={OT.fur} sw={3.2} rot={-8} />
+    <Blob cx={158} cy={106} rx={31} ry={11} fill={OT.fur} sw={3.2} rot={-8} />
+    <Blob cx={138} cy={54} rx={8} ry={7} fill={OT.fur} sw={3.2} />
+    <Blob cx={184} cy={50} rx={8} ry={7} fill={OT.fur} sw={3.2} />
+    <Ink d={blob(160, 80, 33, 28, { rot: -8, seed: 2253 })} fill={OT.fur} sketch />
+    {/* chubby cheeks bulging past its head */}
+    <Blob cx={134} cy={94} rx={14} ry={12} fill={OT.fur} sw={3.2} />
+    <Blob cx={188} cy={90} rx={13} ry={12} fill={OT.fur} sw={3.2} />
+    <Ink d={blob(161, 96, 19, 13, { seed: 2254 })} fill={OT.belly} sw={3} />
+    <Blob cx={161} cy={89} rx={6} ry={4.2} fill="#2f2c3a" sw={2.2} />
+    <Mouth x={161} y={100} w={12} kind="cat" />
+    <Line pts={[[146, 94], [124, 88]]} sw={1.6} jitter={0} />
+    <Line pts={[[146, 99], [124, 100]]} sw={1.6} jitter={0} />
+    <Line pts={[[176, 92], [198, 84]]} sw={1.6} jitter={0} />
+    <Line pts={[[176, 97], [198, 98]]} sw={1.6} jitter={0} />
+    <Eye x={148} y={74} r={7} kind="happy" />
+    <Eye x={172} y={72} r={7} kind="happy" />
+    <Blush x={136} y={90} r={5} />
+    <Blush x={188} y={86} r={5} />
+    {/* tiny paws: one waving a fork, one patting the tummy */}
+    <g transform="rotate(12 114 106)">
+      <Line pts={[[114, 106], [114, 70]]} sw={4.2} jitter={0} />
+      <Line pts={[[114, 106], [114, 70]]} sw={1.8} color="#d6dae4" jitter={0} />
+      <Line pts={[[110, 70], [110, 60]]} sw={1.8} jitter={0} />
+      <Line pts={[[114, 70], [114, 58]]} sw={1.8} jitter={0} />
+      <Line pts={[[118, 70], [118, 60]]} sw={1.8} jitter={0} />
     </g>
-    <Stub x={168} y={118} w={13} h={18} rot={-160} fill={OT.dark} />
-    {/* head, chins and all, propped on top of the ball */}
-    <Ink d={blob(162, 82, 32, 28, { rot: -10, seed: 2253 })} fill={OT.fur} sketch />
-    <Blob cx={140} cy={60} rx={8} ry={7} fill={OT.fur} sw={3.2} />
-    <Blob cx={182} cy={56} rx={8} ry={7} fill={OT.fur} sw={3.2} />
-    {/* chubby cheeks */}
-    <Blob cx={142} cy={96} rx={12} ry={10} fill={OT.fur} sw={3} />
-    <Blob cx={184} cy={92} rx={12} ry={10} fill={OT.fur} sw={3} />
-    <Line pts={[[148, 108], [162, 112], [178, 106]]} sw={2.6} jitter={0.3} />
-    <Ink d={blob(162, 92, 17, 12, { seed: 2254 })} fill={OT.belly} sw={3} />
-    <Blob cx={162} cy={86} rx={6} ry={4.2} fill="#2f2c3a" sw={2.2} />
-    <Mouth x={162} y={96} w={12} kind="cat" />
-    <Line pts={[[148, 90], [128, 84]]} sw={1.6} jitter={0} />
-    <Line pts={[[148, 95], [128, 96]]} sw={1.6} jitter={0} />
-    <Line pts={[[176, 88], [196, 80]]} sw={1.6} jitter={0} />
-    <Line pts={[[176, 93], [196, 94]]} sw={1.6} jitter={0} />
-    <Eye x={150} y={72} r={7} kind="happy" />
-    <Eye x={172} y={70} r={7} kind="happy" />
-    <Blush x={140} y={86} r={5} />
-    <Blush x={186} y={82} r={5} />
-    {/* napkin tucked under the chins */}
-    <Poly pts={[[148, 110], [176, 108], [164, 126]]} fill="#fffaf0" sw={2.8} />
-    <Line pts={[[158, 112], [166, 112]]} sw={2.4} color={OT.check} jitter={0} />
-    {/* other arm, with the fork */}
-    <g transform="rotate(30 124 112)">
-      <Line pts={[[124, 98], [124, 72]]} sw={4.2} jitter={0} />
-      <Line pts={[[124, 98], [124, 72]]} sw={1.8} color="#d6dae4" jitter={0} />
-      <Ink d="M120,72 Q124,62 128,72Z" fill="#d6dae4" sw={2} offset={false} />
-    </g>
-    <Stub x={130} y={118} w={13} h={18} rot={160} fill={OT.dark} />
+    <Stub x={116} y={112} w={12} h={15} rot={180} fill={OT.dark} />
+    <Stub x={120} y={140} w={12} h={15} rot={110} fill={OT.dark} />
+    <Ticks x={112} y={146} r={14} n={3} from={160} to={240} len={5} />
     {/* full-tummy bubbles */}
-    <Blob cx={118} cy={34} rx={6} ry={6} fill="#e6f7ff" sw={2.2} />
-    <Blob cx={128} cy={22} rx={4} ry={4} fill="#e6f7ff" sw={2} />
-    {!bare && <Drop x={190} y={140} s={0.5} rot={20} />}
+    <Blob cx={186} cy={30} rx={6} ry={6} fill="#e6f7ff" sw={2.2} />
+    <Blob cx={176} cy={20} rx={4} ry={4} fill="#e6f7ff" sw={2} />
+    {/* the sea laps round the bottom of the ball: it floats */}
+    {!bare ? (
+      <>
+        <Ink d="M-6,166 Q16,158 38,166 T82,166 T126,166 T170,166 T214,164 L206,206 L-6,206Z" fill="#8fd3ff" sw={3.4} />
+        <Line pts={[[30, 176], [46, 174]]} sw={2.4} color="#ffffff" jitter={0} />
+        <Line pts={[[130, 180], [150, 178]]} sw={2.4} color="#ffffff" jitter={0} />
+        <Ripples pts={[[96, 186], [180, 176]]} />
+      </>
+    ) : (
+      <Ripples pts={[[20, 186], [176, 186]]} />
+    )}
   </>
 );
 
@@ -476,76 +462,144 @@ const otter2: Recipe = ({ bare }) => (
 
 const LB = { shell: '#4f8ad1', dark: '#3f78bf', pale: '#7fb0e8', granite: '#bdb3a2', fleck: '#7a7062', crack: '#ff9f5a', wicker: '#d9a35a', boat: '#ff8a6b' };
 
+/** One of Granite Grip's flexed arms (left side; mirror for the right): bulging upper arm out to the elbow, forearm straight up. */
+function FlexArm({ flip }: { flip?: boolean }) {
+  return (
+    <g transform={flip ? 'translate(200 0) scale(-1 1)' : undefined}>
+      {/* upper arm out to the elbow */}
+      <Line pts={[[70, 96], [42, 110], [18, 126]]} sw={22} jitter={0} />
+      <Line pts={[[70, 96], [42, 110], [18, 126]]} sw={15} color={LB.dark} jitter={0} />
+      {/* forearm, straight up to the wrist */}
+      <Line pts={[[18, 128], [20, 114], [28, 100]]} sw={24} jitter={0} />
+      <Line pts={[[18, 128], [20, 114], [28, 100]]} sw={17} color={LB.shell} jitter={0} />
+      <Line pts={[[12, 116], [28, 116]]} sw={2.2} jitter={0.3} opacity={0.6} />
+      {/* the biceps, flexed hard */}
+      <Ink d={blob(46, 102, 17, 12, { rot: -24, wob: 0.03, seed: 2262 })} fill={LB.shell} sw={4} />
+      <Line pts={[[36, 100], [46, 93], [56, 93]]} sw={2.6} color="#ffffff" jitter={0} opacity={0.5} />
+      {/* spiky elbow */}
+      <Poly pts={[[14, 130], [2, 140], [20, 138]]} fill={LB.pale} sw={3} />
+      <Poly pts={[[10, 118], [0, 114], [10, 110]]} fill={LB.pale} sw={2.6} />
+    </g>
+  );
+}
+
+/** A colossal granite crusher claw, pointing up, fingers open round its catch. Local: palm centre at 0,0. */
+function GraniteClaw({ x, y, s = 1, rot = 0, flip, children }: { x: number; y: number; s?: number; rot?: number; flip?: boolean; children?: ReactNode }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -s : s} ${s})`}>
+      {/* moveable finger, hinged open */}
+      <Shape pts={[[2, -22], [10, -46], [22, -66], [32, -62], [30, -40], [22, -16]]} fill={LB.granite} sw={4.4} tension={0.8} />
+      {[[13, -36], [19, -48], [25, -56]].map(([dx, dy], i) => (
+        <Poly key={i} pts={[[dx, dy], [dx - 5, dy - 1], [dx - 1, dy - 5]]} fill="#efe7d8" sw={1.8} />
+      ))}
+      {/* the great palm and the fixed finger */}
+      <Shape pts={[[-24, 24], [-30, 0], [-28, -24], [-30, -48], [-22, -70], [-12, -66], [-10, -44], [-4, -26], [10, -20], [24, -12], [26, 14], [10, 32], [-10, 32]]} fill={LB.granite} sw={4.6} sketch tension={0.8} />
+      {[[-12, -36], [-15, -50], [-17, -60]].map(([dx, dy], i) => (
+        <Poly key={i} pts={[[dx, dy], [dx + 5, dy - 1], [dx + 1, dy - 5]]} fill="#efe7d8" sw={1.8} />
+      ))}
+      {/* granite speckle and a crack or two */}
+      {[[-18, -6], [6, 6], [-8, 18], [14, -6], [-20, 10], [0, -10], [-22, -36]].map(([dx, dy], i) => (
+        <circle key={i} cx={dx} cy={dy} r={2.2} fill={LB.fleck} opacity={0.7} />
+      ))}
+      <Line pts={[[-14, 22], [-8, 12], [-12, 2]]} sw={2.2} color="#6b6355" jitter={0.3} />
+      <Line pts={[[-28, -14], [-18, -18]]} sw={2.2} color="#6b6355" jitter={0.3} />
+      <Line pts={[[-24, -16], [-26, 12]]} sw={3} color="#ffffff" jitter={0} opacity={0.4} />
+      {children}
+    </g>
+  );
+}
+
 const lobster2: Recipe = ({ bare }) => (
   <>
-    {!bare && <Ground x={100} y={190} w={170} />}
-    {/* long sweeping antennae */}
-    <Line pts={[[92, 70], [76, 46], [60, 34], [44, 30]]} sw={2.6} />
-    <Line pts={[[108, 70], [124, 46], [140, 34], [156, 30]]} sw={2.6} />
-    {/* walking legs braced wide */}
+    {!bare && <Ground x={100} y={190} w={180} />}
+    {/* long whippy antennae, flung back with the effort */}
+    <Line pts={[[94, 72], [86, 44], [74, 24], [66, 14]]} sw={2.6} />
+    <Line pts={[[106, 72], [114, 44], [126, 24], [134, 14]]} sw={2.6} />
+    {/* walking legs braced wide in a power stance */}
     {[-1, 1].map((s) => [0, 1, 2].map((i) => (
-      <Line key={`${s}${i}`} pts={[[100 + s * 26, 128 + i * 9], [100 + s * 48, 136 + i * 10], [100 + s * 54, 160 + i * 8]]} sw={4.2} />
+      <g key={`${s}${i}`}>
+        <Line pts={[[100 + s * 24, 132 + i * 8], [100 + s * (50 + i * 6), 138 + i * 8], [100 + s * (56 + i * 10), 168 + i * 7]]} sw={5} smoothIt={false} jitter={0.4} />
+        <circle cx={100 + s * (50 + i * 6)} cy={138 + i * 8} r={3} fill={LB.dark} stroke="#1d1a2b" strokeWidth={2} />
+      </g>
     )))}
-    {/* big fan tail, spread on the ground */}
-    <Shape pts={[[76, 158], [60, 184], [82, 192], [100, 188], [118, 192], [140, 184], [124, 158]]} fill={LB.dark} />
-    <Line pts={[[100, 162], [100, 188]]} sw={2} jitter={0.3} opacity={0.6} />
-    <Line pts={[[84, 166], [74, 186]]} sw={2} jitter={0.3} opacity={0.6} />
-    <Line pts={[[116, 166], [126, 186]]} sw={2} jitter={0.3} opacity={0.6} />
-    {/* arms flung up: it CAN lift them now */}
-    <Ink d="M74,100 Q44,98 36,74 L50,68 Q56,86 78,88Z" fill={LB.dark} sw={4} />
-    <Ink d="M126,100 Q156,98 164,74 L150,68 Q144,86 122,88Z" fill={LB.dark} sw={4} />
-    <Blob cx={44} cy={78} rx={11} ry={10} fill={LB.shell} sw={3.4} />
-    <Blob cx={156} cy={78} rx={11} ry={10} fill={LB.shell} sw={3.4} />
-    {/* armoured body, spiky shoulders */}
-    <Poly pts={[[70, 96], [62, 84], [76, 86], [80, 72], [92, 80], [100, 66], [108, 80], [120, 72], [124, 86], [138, 84], [130, 96]]} fill={LB.shell} sw={3.6} />
-    <Ink d={blob(100, 118, 36, 46, { wob: 0.04, seed: 2261 })} fill={LB.shell} sketch />
-    <Patch d="M84,122 Q100,114 116,122 L113,154 Q100,160 87,154Z" fill={LB.pale} />
-    <Line pts={[[84, 136], [116, 136]]} sw={2.2} jitter={0.3} opacity={0.6} />
-    <Line pts={[[86, 148], [114, 148]]} sw={2.2} jitter={0.3} opacity={0.6} />
-    <Line pts={[[70, 110], [80, 100]]} sw={2.2} jitter={0.3} opacity={0.5} />
-    <Line pts={[[130, 110], [120, 100]]} sw={2.2} jitter={0.3} opacity={0.5} />
-    {/* stalky eyes, now smug */}
-    <Line pts={[[92, 82], [86, 62]]} sw={4.2} />
-    <Line pts={[[108, 82], [114, 62]]} sw={4.2} />
-    <Eye x={84} y={56} r={10} kind="googly" look={[0.2, 0.3]} brow={-4} />
-    <Eye x={116} y={56} r={10} kind="googly" look={[-0.2, 0.3]} brow={4} />
-    <Lid x={84} y={56} r={10} fill={LB.shell} low={1.1} />
-    <Lid x={116} y={56} r={10} fill={LB.shell} low={1.1} />
-    <Mouth x={100} y={104} w={20} kind="smirk" />
-    <Blush x={80} y={102} r={5} />
-    <Blush x={120} y={102} r={5} />
-    <Pincer x={38} y={66} s={0.9} rot={-14} fill={LB.granite} crack={LB.crack} fleck={LB.fleck} />
-    <Pincer x={162} y={66} s={0.9} rot={14} flip fill={LB.granite} crack={LB.crack} fleck={LB.fleck} />
-    {/* the lobster pot, crushed flat in the left claw */}
-    <g transform="rotate(-24 27 34)">
-      <Ink d="M8,36 Q10,22 27,22 Q44,22 46,36 Q27,42 8,36Z" fill={LB.wicker} sw={3} />
-      {[15, 22, 29, 36].map((x) => (
-        <Line key={x} pts={[[x, 24], [x + 2, 38]]} sw={1.6} jitter={0.4} />
-      ))}
-      <Line pts={[[10, 30], [44, 30]]} sw={1.6} jitter={0.4} />
-      <Line pts={[[46, 30], [54, 24]]} sw={2.2} jitter={0.4} />
-      <Line pts={[[8, 32], [0, 26]]} sw={2.2} jitter={0.4} />
-    </g>
-    {/* the boat, snapped clean in two in the right claw */}
-    <g transform="rotate(22 173 34)">
-      <Ink d="M150,30 L170,30 L170,44 L156,44Z" fill={LB.boat} sw={2.8} />
-      <Ink d="M176,30 L198,30 L192,44 L176,44Z" fill={LB.boat} sw={2.8} />
-      <Line pts={[[170, 30], [173, 35], [170, 39], [173, 44]]} sw={2} smoothIt={false} jitter={0} />
-      <Line pts={[[176, 30], [173, 35], [176, 39], [173, 44]]} sw={2} smoothIt={false} jitter={0} />
-      <Line pts={[[186, 30], [188, 16]]} sw={2.2} jitter={0} />
-      <Poly pts={[[188, 17], [197, 27], [187, 27]]} fill="#fffaf0" sw={2} />
-    </g>
-    {/* splinters and dust */}
+    {/* big fan tail, slammed flat on the ground */}
+    <Shape pts={[[78, 162], [56, 186], [80, 194], [100, 188], [120, 194], [144, 186], [122, 162]]} fill={LB.dark} />
+    <Line pts={[[100, 166], [100, 188]]} sw={2} jitter={0.3} opacity={0.6} />
+    <Line pts={[[86, 170], [72, 188]]} sw={2} jitter={0.3} opacity={0.6} />
+    <Line pts={[[114, 170], [128, 188]]} sw={2} jitter={0.3} opacity={0.6} />
+    {/* the flexed arms */}
+    <FlexArm />
+    <FlexArm flip />
+    {/* the big V of a body: broad spiky shoulders, narrow waist */}
+    <Poly pts={[[60, 92], [54, 80], [68, 82], [70, 66], [84, 76], [92, 60], [100, 72], [108, 60], [116, 76], [130, 66], [132, 82], [146, 80], [140, 92]]} fill={LB.shell} sw={3.8} />
+    <Ink d="M58,92 Q56,80 74,80 Q100,74 126,80 Q144,80 142,92 Q140,116 124,140 Q112,150 100,150 Q88,150 76,140 Q60,116 58,92Z" fill={LB.shell} sketch />
+    <Line pts={[[66, 100], [80, 112]]} sw={2.4} jitter={0.3} opacity={0.5} />
+    <Line pts={[[134, 100], [120, 112]]} sw={2.4} jitter={0.3} opacity={0.5} />
+    <Line pts={[[64, 90], [76, 86]]} sw={3} color="#ffffff" jitter={0} opacity={0.45} />
+    {/* armoured six-pack */}
+    <Ink d="M82,118 Q100,112 118,118 L114,160 Q100,166 86,160Z" fill={LB.pale} sw={3.2} offset={false} />
+    <Line pts={[[84, 131], [116, 131]]} sw={2.4} jitter={0.3} />
+    <Line pts={[[85, 145], [115, 145]]} sw={2.4} jitter={0.3} />
+    <Line pts={[[100, 118], [100, 160]]} sw={2.4} jitter={0.3} />
+    {/* stalky eyes glaring with effort, spike of a nose between */}
+    <Line pts={[[92, 86], [86, 64]]} sw={4.4} />
+    <Line pts={[[108, 86], [114, 64]]} sw={4.4} />
+    <Poly pts={[[96, 88], [100, 68], [104, 88]]} fill={LB.pale} sw={3} />
+    <Eye x={84} y={58} r={10} kind="googly" look={[0.3, 0.2]} brow={-5} />
+    <Eye x={116} y={58} r={10} kind="googly" look={[-0.3, 0.2]} brow={5} />
+    <Mouth x={100} y={100} w={22} kind="teeth" />
+    <Blush x={76} y={100} r={5} />
+    <Blush x={124} y={100} r={5} />
+    {/* the granite claws, raised high, crushing things */}
+    <GraniteClaw x={36} y={80} s={0.98} rot={-12}>
+      {/* the lobster pot, crushed flat between the fingers */}
+      <g transform="translate(0 -42) rotate(-4) scale(1.15)">
+        <Ink d="M-26,4 Q-22,-10 -4,-8 Q2,-2 10,-10 Q26,-8 26,4 Q10,12 0,6 Q-12,12 -26,4Z" fill={LB.wicker} sw={3.2} />
+        {[-20, -10, 0, 10].map((x) => (
+          <g key={x}>
+            <Line pts={[[x, -8], [x + 10, 6]]} sw={1.6} jitter={0.3} />
+            <Line pts={[[x + 10, -8], [x, 6]]} sw={1.6} jitter={0.3} />
+          </g>
+        ))}
+        {/* a bent hoop of the pot frame and its float on a rope */}
+        <Line pts={[[-14, -6], [-18, -20], [-6, -26], [4, -18]]} sw={2.6} color="#8a5a2b" jitter={0.3} />
+        <Line pts={[[26, -2], [36, -10], [40, -4]]} sw={2.2} jitter={0.4} />
+        <Line pts={[[-26, 2], [-36, -4]]} sw={2.2} jitter={0.4} />
+      </g>
+    </GraniteClaw>
+    <GraniteClaw x={164} y={80} s={0.98} rot={12} flip>
+      {/* the boat, snapped clean in two: bow sticking out one side, stern and mast the other */}
+      <g transform="translate(0 -42)">
+        <g transform="rotate(-22 -8 0)">
+          <Ink d="M-46,-8 L-6,-8 L-6,10 L-30,10 Q-42,4 -46,-8Z" fill={LB.boat} sw={3.2} />
+          <Line pts={[[-42, -2], [-8, -2]]} sw={2.4} color="#ffffff" jitter={0} />
+          <Line pts={[[-6, -8], [-1, -3], [-6, 2], [-1, 6], [-6, 10]]} sw={2} smoothIt={false} jitter={0} />
+          <circle cx={-26} cy={4} r={2.2} fill="#ffffff" stroke="#1d1a2b" strokeWidth={1.4} />
+        </g>
+        <g transform="rotate(20 8 0)">
+          <Ink d="M6,-8 L40,-8 L36,10 L6,10Z" fill={LB.boat} sw={3.2} />
+          <Line pts={[[8, -2], [38, -2]]} sw={2.4} color="#ffffff" jitter={0} />
+          <Line pts={[[6, -8], [1, -3], [6, 2], [1, 6], [6, 10]]} sw={2} smoothIt={false} jitter={0} />
+          <Line pts={[[24, -8], [24, -36]]} sw={2.4} jitter={0} />
+          <Poly pts={[[25, -35], [38, -12], [25, -12]]} fill="#fffaf0" sw={2.2} />
+        </g>
+      </g>
+    </GraniteClaw>
+    {/* flex lines, splinters and rock chips */}
+    <Ticks x={46} y={96} r={26} n={3} from={-150} to={-100} len={6} />
+    <Ticks x={154} y={96} r={26} n={3} from={-80} to={-30} len={6} />
+    <Poly pts={[[8, 30], [13, 26], [14, 33]]} fill={LB.granite} sw={2} />
+    <Poly pts={[[188, 34], [194, 30], [193, 38]]} fill={LB.granite} sw={2} />
+    <Line pts={[[58, 30], [64, 24]]} sw={2.2} jitter={0} />
+    <Line pts={[[140, 26], [146, 32]]} sw={2.2} jitter={0} />
     {!bare && (
       <>
-        <Line pts={[[12, 54], [6, 60]]} sw={2.4} jitter={0} />
-        <Line pts={[[194, 56], [198, 64]]} sw={2.4} jitter={0} />
-        <Pebble x={22} y={180} r={6} />
-        <Pebble x={180} y={182} r={5} />
+        <Pebble x={20} y={182} r={6} />
+        <Pebble x={182} y={184} r={5} fill={LB.granite} />
+        <Line pts={[[30, 168], [40, 174]]} sw={2.2} jitter={0} />
+        <Line pts={[[170, 168], [160, 174]]} sw={2.2} jitter={0} />
       </>
     )}
-    <Ticks x={38} y={50} r={34} n={3} from={-200} to={-150} />
-    <Ticks x={162} y={50} r={34} n={3} from={-30} to={20} />
   </>
 );
 

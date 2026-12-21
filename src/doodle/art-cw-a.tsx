@@ -55,11 +55,6 @@ function Pasty({ x, y, s = 1, rot = 0, cooked = false }: { x: number; y: number;
   );
 }
 
-/** A wobbly steam curl. */
-function Steam({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
-  return <Line pts={[[x, y], [x - 4 * s, y - 6 * s], [x + 2 * s, y - 12 * s], [x - 3 * s, y - 19 * s]]} sw={2.4} jitter={0.2} opacity={0.75} />;
-}
-
 // ───────────────────────────── 214 Chough Blast
 
 /** A fiery eye: white, a glowing orange iris, a pinprick pupil. */
@@ -107,8 +102,6 @@ const chough2: Recipe = ({ bare }) => (
     {/* head */}
     <Blob cx={112} cy={64} rx={32} ry={29} fill={CH.body} sketch />
     <Scribble x={92} y={70} w={14} h={8} n={4} color={CH.feather} opacity={0.5} rot={60} />
-    {/* the stare: heat beams down to the pasty, under the beak */}
-    <StareBeams />
     {/* the long curved beak, glowing like a coal */}
     {!bare && <Glow id="ch2-beak" cx={162} cy={88} rx={34} ry={30} color="#ffcf5a" opacity={0.7} />}
     <Shape pts={[[136, 58], [158, 62], [178, 76], [190, 98], [186, 110], [178, 96], [160, 80], [138, 76]]} fill={CH.beak} tension={0.7} sw={4.2} />
@@ -116,9 +109,14 @@ const chough2: Recipe = ({ bare }) => (
     {/* cracks in the coal */}
     <Line pts={[[156, 72], [160, 76], [158, 80]]} sw={1.6} color="#ffe9a8" jitter={0} />
     <Line pts={[[172, 84], [176, 90]]} sw={1.6} color="#ffe9a8" jitter={0} />
-    <Ember x={192} y={86} />
-    <Ember x={186} y={120} r={2} />
+    {/* heat shimmering off the coal */}
+    <Shimmer x={150} y={52} h={18} />
+    <Shimmer x={164} y={58} h={22} />
+    <Shimmer x={196} y={98} h={20} op={0.7} />
+    <Ember x={192} y={78} />
+    <Ember x={194} y={120} r={2} />
     {/* furious hot stare under heavy brows */}
+    <GlareRays />
     <HotEye x={118} y={60} r={11.5} look={[0.6, 0.6]} />
     <HotEye x={138} y={57} r={7.6} look={[0.6, 0.6]} />
     <Line pts={[[102, 44], [114, 46], [128, 52]]} sw={4} color="#c9c6d6" jitter={0.3} />
@@ -128,8 +126,11 @@ const chough2: Recipe = ({ bare }) => (
     <Pasty x={150} y={174} s={1.05} rot={-4} cooked />
     <Flame x={140} y={160} s={0.34} rot={-10} />
     <Flame x={162} y={158} s={0.3} rot={12} />
-    <Steam x={146} y={152} />
-    <Steam x={156} y={150} s={0.8} />
+    {/* ...and smoking hard */}
+    <Smoke x={158} y={142} r={7} />
+    <Smoke x={168} y={130} r={6} />
+    <Smoke x={174} y={118} r={4.6} />
+    <Shimmer x={134} y={150} h={18} op={0.6} />
     {!bare && (
       <>
         <Ember x={20} y={40} />
@@ -142,17 +143,41 @@ const chough2: Recipe = ({ bare }) => (
   </>
 );
 
-/** Two glowing beams of pure glare, eyes to pasty (they pass right under the beak). */
-function StareBeams() {
+/** Heat shimmer: a wavy vertical line rising off something hot. */
+function Shimmer({ x, y, h = 22, op = 0.8, color = "#ff7a2a" }: { x: number; y: number; h?: number; op?: number; color?: string }) {
+  const pts: P[] = [];
+  for (let i = 0; i <= 6; i++) pts.push([x + (i % 2 ? 3 : -3), y - (i * h) / 6]);
+  return <Line pts={pts} sw={2.2} color={color} jitter={0} opacity={op} />;
+}
+
+/** The glare: a hot halo round each eye with short sharp rays bursting off the rims. */
+function GlareRays() {
   const pen = usePen();
-  if (pen.redpen) return <Line pts={[[134, 84], [148, 150]]} sw={2} jitter={0} opacity={0.6} />;
+  const eyes: [number, number, number, number[]][] = [
+    [118, 60, 11.5, [150, 185, 215]],
+    [138, 57, 7.6, [-40, -10, 20]],
+  ];
   return (
-    <g opacity={0.85}>
-      <path d="M124,70 L142,152 L158,150 L146,64 Z" fill="#ffcf5a" opacity={0.45} />
-      <path d="M128,70 L144,150" stroke="#ff7a2a" strokeWidth={2.6} strokeDasharray="7 5" strokeLinecap="round" />
-      <path d="M142,64 L154,148" stroke="#ff7a2a" strokeWidth={2.6} strokeDasharray="7 5" strokeLinecap="round" />
-    </g>
+    <>
+      {!pen.redpen && eyes.map(([x, y, r], i) => <circle key={"h" + i} cx={x} cy={y} r={r + 6} fill="#ffcf5a" opacity={0.55} />)}
+      {eyes.map(([x, y, r, angs], i) =>
+        angs.map((a) => {
+          const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180);
+          return (
+            <g key={i + "-" + a}>
+              <Line pts={[[x + c * (r + 4), y + s * (r + 4)], [x + c * (r + 13), y + s * (r + 13)]]} sw={4.6} jitter={0} />
+              <Line pts={[[x + c * (r + 4), y + s * (r + 4)], [x + c * (r + 13), y + s * (r + 13)]]} sw={2.2} color="#ffcf5a" jitter={0} />
+            </g>
+          );
+        }),
+      )}
+    </>
   );
+}
+
+/** A puff of smoke. */
+function Smoke({ x, y, r }: { x: number; y: number; r: number }) {
+  return <Blob cx={x} cy={y} rx={r} ry={r * 0.8} fill="#cfc9d6" sw={2.4} />;
 }
 
 // ───────────────────────────── 215 Kernow Phoenix
@@ -266,14 +291,38 @@ function PupilPair() {
 
 // ───────────────────────────── 216 Huff 'n' Stuff
 
-/** A silvery sand eel dangling by its head. */
-function SandEel({ x, y, len = 16, rot = 0 }: { x: number; y: number; len?: number; rot?: number }) {
+/** A silver sand eel held crosswise in the beak, both ends drooping. `dir` 1 = head on the right. */
+function SandEel({ y, span, droop, dir, w = 7 }: { y: number; span: number; droop: number; dir: 1 | -1; w?: number }) {
   const pen = usePen();
+  const N = 10;
+  const c: P[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, u = 2 * t - 1;
+    c.push([100 - span + 2 * span * t, y + droop * u * u]);
+  }
+  if (dir === -1) c.reverse(); // c[0] = tail end, c[N] = head end
+  const unit = (a: P, b: P): P => {
+    const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1;
+    return [dx / l, dy / l];
+  };
+  const [tx, ty] = c[0], [ux, uy] = unit(c[0], c[1]);
+  const [hx, hy] = c[N], [vx, vy] = unit(c[N], c[N - 1]);
+  const back = c.slice(1, N).map(([x, yy]): P => [x, yy - w * 0.22]);
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <Ink d={`M-2.2,0 Q-3,${len * 0.5} 0,${len} Q3,${len * 0.5} 2.2,0Z`} fill="#cfd9e6" sw={2} offset={false} />
-      <circle cx={0} cy={2.5} r={0.9} fill={pen.ink} />
-    </g>
+    <>
+      {/* forked tail */}
+      <Poly pts={[[tx - ux * 2, ty - uy * 2], [tx + ux * 11 - uy * 8, ty + uy * 11 + ux * 8], [tx + ux * 6, ty + uy * 6], [tx + ux * 11 + uy * 8, ty + uy * 11 - ux * 8]]} fill="#b8c6d8" sw={2.2} />
+      {/* the slim silver body: an ink tube */}
+      <Line pts={c} sw={w + 4} jitter={0} />
+      <Line pts={c} sw={w} color="#e4ecf5" jitter={0} />
+      <Line pts={back} sw={1.8} color="#8096b4" jitter={0} />
+      {/* head: pointy snout, a beady eye */}
+      <Poly pts={[[hx - vy * (w / 2 + 1), hy + vx * (w / 2 + 1)], [hx + vx * 7, hy + vy * 7], [hx + vy * (w / 2 + 1), hy - vx * (w / 2 + 1)]]} fill="#e4ecf5" sw={2} />
+      {/* gill */}
+      <Line pts={[[hx - vx * 5 - vy * 3, hy - vy * 5 + vx * 3], [hx - vx * 6.5, hy - vy * 6.5], [hx - vx * 5 + vy * 3, hy - vy * 5 - vx * 3]]} sw={1.4} jitter={0} />
+      <circle cx={hx - vx * 1} cy={hy - vy * 1 - 0.5} r={2.3} fill="#fff" stroke={pen.ink} strokeWidth={1.2} />
+      <circle cx={hx - vx * 0.4} cy={hy - vy * 0.4 - 0.5} r={1.1} fill={pen.ink} />
+    </>
   );
 }
 
@@ -281,11 +330,6 @@ function SandEel({ x, y, len = 16, rot = 0 }: { x: number; y: number; len?: numb
 function EyeMark({ x, y, flip }: { x: number; y: number; flip?: boolean }) {
   const k = flip ? -1 : 1;
   return <Poly pts={[[x - 6 * k, y - 6], [x + 8 * k, y - 10], [x + 2 * k, y - 2]]} fill="#8d93a8" sw={2} />;
-}
-
-/** A gale bottled up in a cheek. */
-function CheekGale({ x, y }: { x: number; y: number }) {
-  return <Swirl x={x} y={y} s={0.34} rot={30} />;
 }
 
 const puffin2: Recipe = ({ bare }) => (
@@ -305,30 +349,44 @@ const puffin2: Recipe = ({ bare }) => (
     <Line pts={[[168, 82], [152, 102]]} sw={1.8} color={PF.feather} jitter={0} />
     <Ticks x={28} y={74} r={14} n={3} from={-170} to={-100} len={6} />
     <Ticks x={172} y={74} r={14} n={3} from={-80} to={-10} len={6} />
-    {/* head with the face disc and HUGE gale-stuffed cheeks */}
-    <Blob cx={100} cy={70} rx={40} ry={34} fill={PF.body} sketch />
-    <Blob cx={100} cy={76} rx={32} ry={25} fill={PF.face} />
-    <Blob cx={66} cy={86} rx={24} ry={22} fill={PF.face} sw={4} />
-    <Blob cx={134} cy={86} rx={24} ry={22} fill={PF.face} sw={4} />
-    <CheekGale x={60} y={88} />
-    <CheekGale x={140} y={88} />
-    <Blush x={64} y={96} r={7} />
-    <Blush x={136} y={96} r={7} />
-    <EyeMark x={86} y={66} flip />
-    <EyeMark x={114} y={66} />
-    <Eye x={88} y={70} r={8} kind="googly" look={[0.3, 0]} />
-    <Eye x={112} y={70} r={8} kind="googly" look={[-0.3, 0]} />
-    <Line pts={[[78, 56], [88, 58], [96, 62]]} sw={3} />
-    <Line pts={[[104, 62], [112, 58], [122, 56]]} sw={3} />
-    {/* big stripy beak clamped shut on a moustache of sand eels */}
-    <Shape pts={[[88, 80], [112, 80], [118, 94], [100, 106], [82, 94]]} fill={PF.beak} tension={0.6} sw={4} />
-    <Line pts={[[87, 90], [113, 90]]} sw={2.4} color="#fff3b0" jitter={0} />
-    <Line pts={[[90, 83], [110, 83]]} sw={2.6} color={PF.stripe} jitter={0} />
-    {(
-      [[82, 96, 30], [86, 99, 20], [90, 102, 10], [95, 104, 4], [100, 105, 0], [105, 104, -4], [110, 102, -10], [114, 99, -20], [118, 96, -30]] as [number, number, number][]
-    ).map(([x, y, r], i) => (
-      <SandEel key={i} x={x} y={y} rot={r} len={i % 2 ? 14 : 18} />
+    {/* head ballooned out sideways round two gale-stuffed cheeks */}
+    <Blob cx={100} cy={70} rx={52} ry={38} fill={PF.body} sketch />
+    {/* one white face disc, bulging into two tight round cheeks */}
+    <Ink
+      d="M80,52 Q100,44 120,52 Q130,58 136,64 Q156,64 158,84 Q158,106 134,106 Q118,112 100,112 Q82,112 66,106 Q42,106 42,84 Q44,64 64,64 Q70,58 80,52Z"
+      fill={PF.face}
+      sw={3.4}
+    />
+    {/* taut shine on each cheek */}
+    <Line pts={[[50, 80], [54, 72], [62, 68]]} sw={2.6} color="#ffffff" jitter={0} />
+    <Line pts={[[150, 80], [146, 72], [138, 68]]} sw={2.6} color="#ffffff" jitter={0} />
+    {/* the cheeks' round undersides, pushed out with air */}
+    <Line pts={[[50, 98], [60, 104], [72, 104]]} sw={1.8} jitter={0.3} opacity={0.5} />
+    <Line pts={[[150, 98], [140, 104], [128, 104]]} sw={1.8} jitter={0.3} opacity={0.5} />
+    {/* puff lines: about to burst */}
+    {[-1, 1].map((k) => (
+      <g key={k}>
+        <Line pts={[[100 + k * 64, 70], [100 + k * 68, 78], [100 + k * 68, 90], [100 + k * 64, 98]]} sw={6} color="#ffffff" jitter={0} opacity={0.8} />
+        <Line pts={[[100 + k * 64, 70], [100 + k * 68, 78], [100 + k * 68, 90], [100 + k * 64, 98]]} sw={2.6} jitter={0.2} />
+      </g>
     ))}
+    <Blush x={56} y={92} r={8} />
+    <Blush x={144} y={92} r={8} />
+    <EyeMark x={88} y={64} flip />
+    <EyeMark x={112} y={64} />
+    <Eye x={88} y={68} r={8} kind="googly" look={[0.3, 0]} />
+    <Eye x={112} y={68} r={8} kind="googly" look={[-0.3, 0]} />
+    <Line pts={[[78, 54], [88, 56], [96, 60]]} sw={3} />
+    <Line pts={[[104, 60], [112, 56], [122, 54]]} sw={3} />
+    {/* big stripy beak clamped shut on a bunch of sand eels, held crosswise */}
+    <Shape pts={[[88, 78], [112, 78], [118, 92], [100, 104], [82, 92]]} fill={PF.beak} tension={0.6} sw={4} />
+    <Line pts={[[90, 81], [110, 81]]} sw={2.6} color={PF.stripe} jitter={0} />
+    <SandEel y={92} span={46} droop={12} dir={1} />
+    <SandEel y={96} span={38} droop={28} dir={-1} />
+    <SandEel y={99} span={26} droop={40} dir={1} w={6.4} />
+    {/* the beak tip clamping them */}
+    <Shape pts={[[88, 96], [112, 96], [100, 108]]} fill={PF.beak} tension={0.5} sw={3.4} />
+    <Line pts={[[93, 100], [107, 100]]} sw={2} color="#fff3b0" jitter={0} />
     {/* a little gust escaping out the side of the beak */}
     <Line pts={[[120, 96], [140, 112], [160, 112], [176, 104]]} sw={2.4} opacity={0.8} />
     <Line pts={[[120, 102], [138, 122], [168, 128]]} sw={2.2} opacity={0.6} />
@@ -491,20 +549,18 @@ const chough3Rare: Scene = {
       <Line pts={[[160, 152], [184, 150], [198, 152]]} sw={2} color="#ffd27a" jitter={0} opacity={0.7} />
       {/* a far-off engine house on the next headland */}
       <Ink d="M-6,128 Q20,112 50,118 L60,136 L-6,140Z" fill="#6e7a5a" sw={2.6} />
-      <EngineHouse x={22} y={86} s={0.38} />
-      {/* the cliff top and its engine house */}
-      <Ink d="M-6,150 Q40,128 100,130 Q140,132 160,150 L170,206 L-6,206Z" fill="#7d9a5c" sw={3.4} />
-      <Tone d="M120,140 Q150,146 160,160 L166,206 L130,206Z" fill="#6a8a4e" opacity={0.8} />
-      <Ink d="M160,150 Q172,170 168,206 L150,206 Q156,176 150,156Z" fill="#8f8a7a" sw={3} />
-      <EngineHouse x={84} y={124} s={0.85} flames />
-      <Gorse x={30} y={170} />
-      <Gorse x={52} y={186} s={0.8} />
-      <Gorse x={140} y={180} s={0.9} />
-      {/* a trail of flame and smoke out of the chimney */}
-
-      <FarGull x={196} y={84} s={0.5} />
-      {/* the phoenix rising */}
-      <Mon id="chough3" x={45} y={2} s={0.62} />
+      <EngineHouse x={14} y={92} s={0.32} />
+      <FarGull x={200} y={100} s={0.45} />
+      {/* the phoenix, rising huge out of the chimney */}
+      <Glow id="ch3s-glow" cx={110} cy={92} rx={120} ry={96} color="#ffb04a" opacity={0.7} />
+      <Mon id="chough3" x={12} y={-6} s={0.98} />
+      {/* the cliff top and its engine house, low in front */}
+      <Ink d="M-6,184 Q50,174 110,178 Q160,180 190,186 L196,206 L-6,206Z" fill="#7d9a5c" sw={3.4} />
+      <Tone d="M140,182 Q176,184 188,190 L192,206 L150,206Z" fill="#6a8a4e" opacity={0.8} />
+      <Ink d="M188,184 Q202,192 200,206 L184,206 Q188,196 180,186Z" fill="#8f8a7a" sw={3} />
+      <EngineHouse x={97} y={158} s={0.5} flames />
+      <Gorse x={34} y={190} s={0.9} />
+      <Gorse x={164} y={192} s={0.8} />
     </>
   ),
 };
