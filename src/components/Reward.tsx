@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { TOKENS_PER_PACK, addTokens, getSave, setBest } from '../engine/save';
+import { TOKENS_PER_PACK, addPacks, addTokens, getSave, setBest } from '../engine/save';
+import { verdict } from '../engine/economy';
 import { sfx } from '../engine/sfx';
 import { goldConfetti } from '../engine/fx';
 import { Word } from './ComicTell';
@@ -15,6 +16,12 @@ export interface RewardInfo {
   lines?: string[];
   /** Score counts towards a high score table. */
   scored?: boolean;
+  /** Whole packs won outright (the scratch card). */
+  prize?: number;
+  /** Shown instead of the number (e.g. "3 panels"). */
+  scoreLabel?: string;
+  /** Once-a-day games can't be replayed straight away. */
+  noAgain?: boolean;
 }
 
 export function Reward({ info, onAgain, onPacks, onBack }: { info: RewardInfo; onAgain: () => void; onPacks: () => void; onBack: () => void }) {
@@ -24,6 +31,7 @@ export function Reward({ info, onAgain, onPacks, onBack }: { info: RewardInfo; o
     const before = getSave().tokens;
     const isBest = info.scored ? setBest(info.game, info.score) && info.score > 0 : false;
     addTokens(info.tokens);
+    if (info.prize) addPacks(info.prize);
     a = { start: before, best: isBest };
     APPLIED.set(info.id, a);
   }
@@ -64,7 +72,7 @@ export function Reward({ info, onAgain, onPacks, onBack }: { info: RewardInfo; o
   return (
     <div className="paper fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 px-6">
       <Word text={info.title} size={60} fill="#fff35c" tilt={-5} />
-      <div className="marker text-5xl">{info.score}</div>
+      <div className={`marker ${info.scoreLabel ? 'text-3xl' : 'text-5xl'}`}>{info.scoreLabel ?? info.score}</div>
       {best && <div className="marker animate-stamp rounded-md border-[3px] border-[#d7263d] px-3 pt-1 text-2xl text-[#d7263d]">NEW HIGH SCORE!</div>}
       {info.lines?.map((l) => (
         <div key={l} className="text-xl">
@@ -81,15 +89,23 @@ export function Reward({ info, onAgain, onPacks, onBack }: { info: RewardInfo; o
           <div className="absolute inset-0 grid place-items-center text-lg">{Math.round(meter * 100)}/100 to next pack</div>
         </div>
       </div>
+      <div className="marker -mt-2 text-xl opacity-80">{info.prize ? 'Jackpot!' : verdict(info.tokens)}</div>
+      {!!info.prize && (
+        <div className="animate-pop">
+          <Word text={`🎁 +${info.prize} PACK PRIZE!`} size={44} fill="#a8f0a0" tilt={-3} />
+        </div>
+      )}
       {packs > 0 && (
         <div key={packs} className="animate-pop">
           <Word text={`+${packs} PACK${packs > 1 ? 'S' : ''}!`} size={54} fill="#ff9fd8" tilt={4} />
         </div>
       )}
       <div className="mt-2 flex flex-wrap justify-center gap-3">
-        <button className="btn btn-green btn-big" onClick={onAgain}>
-          Again!
-        </button>
+        {!info.noAgain && (
+          <button className="btn btn-green btn-big" onClick={onAgain}>
+            Again!
+          </button>
+        )}
         {getSave().packs > 0 && (
           <button className="btn btn-pink btn-big" onClick={onPacks}>
             Rip packs ({getSave().packs})

@@ -54,7 +54,8 @@ We take the *feel* (doodle linework, pastel colours, joke names, holo rares). We
 Blaze, Splash, Sprout, Zap, Frost, Rock, Gust, Spook.
 
 - Each element has a colour family, an icon and a doodled background texture for its card.
-- The element wheel is used only by the "Element Clash" mini-game: each element beats two others and loses to two.
+- The element wheel is used only by the Element Dash mini-game: each element beats two others and loses to two.
+- **The wheel (as built):** Blaze → Frost → Sprout → Rock → Zap → Splash → Gust → Spook → (back to Blaze). Each element beats the next two round the circle: Blaze melts Frost and burns Sprout, Frost nips Sprout and cracks Rock, Sprout roots through Rock and grounds Zap, Rock earths Zap and dams Splash, Zap shocks Splash and storms through Gust, Splash rains out Gust and washes away Spook, Gust blows away Spook and blows out Blaze, Spook spooks Blaze and chills Frost.
 
 ---
 
@@ -158,6 +159,8 @@ Every mini-game is **quick, snappy and exciting**: rounds of 20–40 seconds, in
 **Also:** high scores per game, a daily seeded challenge (same game and seed for everyone) with a share grid, and streak bonuses.
 
 **Balance:** mini-games sit next to the collection, never above it. The aim is "one more go", then rip a pack.
+
+**Token payouts (as built, `src/engine/economy.ts`):** 100 tokens = 1 pack. An ordinary round pays about half a pack and a great round about a whole pack. Catch: 10 + score × 0.12. Snap!: 10 + score × 0.2. Element Dash: 10 + score × 0.18. 2-player Snap!: 75 if player 1 (the phone's owner) wins, else 50. Scratch Card: 10 per panel, plus a whole pack for a match of 3 (about 1 in 3). Plus 3 welcome packs and a free daily pack.
 
 ## 7. Binder (the album)
 

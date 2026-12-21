@@ -12,11 +12,13 @@ export interface Save {
   opened: number;
   best: Record<string, number>;
   lastDaily: string;
+  /** Day the scratch card was last played (once a day). */
+  lastScratch: string;
   /** Cards pulled for the first time but not yet looked at in the binder. */
   fresh: string[];
 }
 
-const fresh = (): Save => ({ v: 1, cards: {}, packs: 3, tokens: 0, opened: 0, best: {}, lastDaily: '', fresh: [] });
+const fresh = (): Save => ({ v: 1, cards: {}, packs: 3, tokens: 0, opened: 0, best: {}, lastDaily: '', lastScratch: '', fresh: [] });
 
 function load(): Save {
   try {
@@ -99,4 +101,10 @@ export function setBest(game: string, score: number) {
   const prev = state.best[game] ?? 0;
   if (score > prev) commit({ ...state, best: { ...state.best, [game]: score } });
   return score > prev;
+}
+
+export function spendScratch() {
+  if (state.lastScratch === today()) return false;
+  commit({ ...state, lastScratch: today() });
+  return true;
 }

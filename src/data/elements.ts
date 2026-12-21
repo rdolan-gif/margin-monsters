@@ -34,3 +34,32 @@ export function texture(pattern: string, colour: string, opacity = 0.35) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><g fill="${colour}" stroke="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}">${TEX[pattern]}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
+
+/**
+ * The element wheel (used by Element Dash). Each element beats the next two round the circle
+ * and loses to the two before it; the other three are a draw.
+ */
+export const WHEEL: Element[] = ['blaze', 'frost', 'sprout', 'rock', 'zap', 'splash', 'gust', 'spook'];
+const VERBS: Record<Element, [string, string]> = {
+  blaze: ['melts', 'burns'],
+  frost: ['nips', 'cracks'],
+  sprout: ['roots through', 'grounds'],
+  rock: ['earths', 'dams'],
+  zap: ['shocks', 'storms through'],
+  splash: ['rains out', 'washes away'],
+  gust: ['blows away', 'blows out'],
+  spook: ['spooks', 'chills'],
+};
+/** The two elements that `e` beats. */
+export const beatenBy = (e: Element): Element[] => {
+  const i = WHEEL.indexOf(e);
+  return [WHEEL[(i + 1) % 8], WHEEL[(i + 2) % 8]];
+};
+/** The two elements that beat `e`. */
+export const beaters = (e: Element): Element[] => {
+  const i = WHEEL.indexOf(e);
+  return [WHEEL[(i + 7) % 8], WHEEL[(i + 6) % 8]];
+};
+export const beats = (a: Element, b: Element) => beatenBy(a).includes(b);
+/** "Gust blows away Spook" */
+export const beatLine = (a: Element, b: Element) => `${ELEMENTS[a].name} ${VERBS[a][beatenBy(a).indexOf(b)]} ${ELEMENTS[b].name}`;

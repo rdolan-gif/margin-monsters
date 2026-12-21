@@ -222,7 +222,7 @@ button { font: inherit; color: inherit; }
   border: 2.5px solid var(--ink);
   border-radius: 6px;
   transform: rotate(-10deg);
-  animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: tagpop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 .tag-got { background: #fffdf6; color: var(--ink); font-size: 12px; }
 
@@ -236,7 +236,7 @@ button { font: inherit; color: inherit; }
   animation: risefade 0.8s ease-out forwards;
 }
 @keyframes risefade { 0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; } 25% { transform: translate(-50%, -14px) scale(1.15); } 100% { transform: translate(-50%, -60px) scale(1); opacity: 0; } }
-@keyframes pop { 0% { transform: scale(0.6) rotate(-10deg); opacity: 0; } 70% { transform: scale(1.1) rotate(-10deg); opacity: 1; } 100% { transform: scale(1) rotate(-10deg); } }
+@keyframes tagpop { 0% { transform: scale(0.6) rotate(-10deg); opacity: 0; } 70% { transform: scale(1.1) rotate(-10deg); opacity: 1; } 100% { transform: scale(1) rotate(-10deg); } }
 
 .no-select { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .safe-top { padding-top: env(safe-area-inset-top); }

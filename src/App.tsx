@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CARDS, GAME_NAME, type Card } from './data/cards';
-import { TOKENS_PER_PACK, claimDaily, getSave, openPack, today, useSave } from './engine/save';
+import { TOKENS_PER_PACK, claimDaily, getSave, openPack, spendScratch, today, useSave } from './engine/save';
 import { PACK_KINDS, makePack, type PackKind } from './engine/packs';
 import { isMuted, setMuted, sfx } from './engine/sfx';
 import { MonsterImg } from './doodle/render';
@@ -11,9 +11,12 @@ import { PackWrapper } from './components/PackWrapper';
 import { Reward, type RewardInfo } from './components/Reward';
 import { Catch } from './games/Catch';
 import { SnapDuo, SnapSolo } from './games/Snap';
+import { Dash } from './games/Dash';
+import { Scratch } from './games/Scratch';
+import { PAYOUT } from './engine/economy';
 
 type Tab = 'packs' | 'play' | 'binder';
-type Game = 'catch' | 'snap' | 'duo' | null;
+type Game = 'catch' | 'snap' | 'duo' | 'dash' | 'scratch' | null;
 
 export default function App() {
   const save = useSave();
@@ -53,6 +56,7 @@ export default function App() {
   };
 
   const play = (g: Game) => {
+    if (g === 'scratch' && !spendScratch()) return;
     sfx.unlock();
     sfx.select();
     setReward(null);
@@ -147,11 +151,11 @@ export default function App() {
           key={gameKey}
           onQuit={() => setGame(null)}
           onEnd={(score, x) =>
-            endGame({ game: 'catch', title: "TIME'S UP!", score, tokens: Math.round(12 + score * 0.22), scored: true, lines: x.bestCombo > 1 ? [`Best combo ×${Math.min(5, x.bestCombo)}`] : undefined })
+            endGame({ game: 'catch', title: "TIME'S UP!", score, tokens: PAYOUT.catch(score), scored: true, lines: x.bestCombo > 1 ? [`Best combo ×${Math.min(5, x.bestCombo)}`] : undefined })
           }
         />
       )}
-      {game === 'snap' && <SnapSolo key={gameKey} onQuit={() => setGame(null)} onEnd={(score) => endGame({ game: 'snap', title: 'SNAPPED!', score, tokens: Math.round(12 + score * 0.3), scored: true })} />}
+      {game === 'snap' && <SnapSolo key={gameKey} onQuit={() => setGame(null)} onEnd={(score) => endGame({ game: 'snap', title: 'SNAPPED!', score, tokens: PAYOUT.snap(score), scored: true })} />}
       {game === 'duo' && (
         <SnapDuo
           key={gameKey}
@@ -161,10 +165,24 @@ export default function App() {
               game: 'duo',
               title: `PLAYER ${winner} WINS!`,
               score: Math.max(...wins),
-              tokens: winner === 1 ? 90 : 60,
+              tokens: PAYOUT.duo(winner === 1),
               lines: [`Piles: ${wins[0]} – ${wins[1]}`, winner === 1 ? 'Winner bonus! (tokens go to this phone)' : 'Tokens go to this phone. Rematch?'],
             })
           }
+        />
+      )}
+      {game === 'dash' && (
+        <Dash
+          key={gameKey}
+          onQuit={() => setGame(null)}
+          onEnd={(score, x) => endGame({ game: 'dash', title: 'DASHED!', score, tokens: PAYOUT.dash(score), scored: true, lines: x.best > 1 ? [`Best streak ×${x.best}`] : undefined })}
+        />
+      )}
+      {game === 'scratch' && (
+        <Scratch
+          key={gameKey}
+          onQuit={() => setGame(null)}
+          onEnd={(won, panels) => endGame({ game: 'scratch', title: won ? 'WINNER!' : 'SO CLOSE!', score: panels, scoreLabel: won ? '3 in a row!' : 'Back tomorrow!', tokens: PAYOUT.scratch(panels), prize: won ? 1 : 0, noAgain: true })}
         />
       )}
       {reward && (
@@ -267,13 +285,15 @@ function PlayMenu({ onPlay }: { onPlay: (g: Game) => void }) {
   const games: { id: Game; title: string; blurb: string; time: string; bg: string; mon: string; best?: string }[] = [
     { id: 'catch', title: 'Pencil Case Catch', blurb: 'Catch falling monsters, dodge the ink blots. Same element in a row = combo!', time: '30 sec', bg: '#ffd0e6', mon: 'puffin', best: 'catch' },
     { id: 'snap', title: 'Snap!', blurb: 'Slam SNAP when the top two cards match. Fast!', time: '20 sec', bg: '#fff3a6', mon: 'pigeon', best: 'snap' },
+    { id: 'dash', title: 'Element Dash', blurb: 'A monster charges! Tap the element that beats it. Faster and faster…', time: '30 sec', bg: '#d4c2ff', mon: 'adder', best: 'dash' },
     { id: 'duo', title: 'Snap! 2 Players', blurb: 'Phone flat on the table. A SNAP button each. First to 3 piles wins!', time: 'Best of 5', bg: '#bfe4ff', mon: 'starling' },
   ];
   return (
     <div className="mx-auto max-w-[440px] px-4 pt-3">
       <h1 className="marker ml-6 -rotate-1 text-4xl">Mini-games</h1>
       <p className="ml-6 text-lg">Every game earns pack tokens. Great rounds earn loads.</p>
-      <div className="mt-4 flex flex-col gap-4">
+      <ScratchTile onPlay={() => onPlay('scratch')} />
+      <div className="flex flex-col gap-4 pb-6">
         {games.map((g, i) => (
           <button
             key={g.id}
@@ -294,7 +314,28 @@ function PlayMenu({ onPlay }: { onPlay: (g: Game) => void }) {
           </button>
         ))}
       </div>
-      <p className="mt-6 text-center text-base opacity-70">More games coming soon: Element Dash and Scratch Card!</p>
+
     </div>
+  );
+}
+
+function ScratchTile({ onPlay }: { onPlay: () => void }) {
+  const save = useSave();
+  const ready = save.lastScratch !== today();
+  return (
+    <button
+      className="relative mb-5 mt-4 flex w-full items-center gap-3 rounded-2xl border-[3px] border-dashed border-ink p-3 text-left"
+      style={{ background: ready ? '#fff3a6' : '#efeadc', transform: 'rotate(-0.6deg)' }}
+      onClick={ready ? onPlay : undefined}
+      disabled={!ready}
+    >
+      <div className="grid h-16 w-16 flex-none place-items-center rounded-xl border-[3px] border-ink bg-[#d9dce6] text-3xl">🎟️</div>
+      <div className="flex-1">
+        <div className="marker text-2xl leading-tight">Daily Scratch Card</div>
+        <div className="text-base leading-tight">{ready ? 'Scratch 3 panels. Match 3 to win a whole pack!' : 'Already scratched today. Back tomorrow!'}</div>
+        <div className="mt-1 text-sm opacity-80">⏱ 10 sec · once a day</div>
+      </div>
+      {ready && <div className="marker text-3xl">▶</div>}
+    </button>
   );
 }
