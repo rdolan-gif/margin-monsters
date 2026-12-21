@@ -8,6 +8,7 @@ import { MANCHESTER_A_CARDS, MANCHESTER_A_MONSTERS } from './set-manchester-a';
 import { MANCHESTER_B_CARDS, MANCHESTER_B_MONSTERS } from './set-manchester-b';
 import { FYLDE_A_CARDS, FYLDE_A_MONSTERS } from './set-fylde-a';
 import { FYLDE_B_CARDS, FYLDE_B_MONSTERS } from './set-fylde-b';
+import { FULLART_CARDS } from './set-fullarts';
 
 export const GAME_NAME = 'Margin Monsters';
 export const SET_SIZE = 120;
@@ -106,6 +107,7 @@ const BASE: [string, number, Rarity][] = [
   ...MANCHESTER_B_CARDS,
   ...FYLDE_A_CARDS,
   ...FYLDE_B_CARDS,
+  ...FULLART_CARDS,
 ];
 
 export const CARDS: Card[] = [

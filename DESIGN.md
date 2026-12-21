@@ -113,6 +113,7 @@ Every monster is still an **original doodle**: the real animal plus an element t
 | Secret: "Red Pen" | Very rare | Redrawn by the teacher's red pen, gold stamp, numbered beyond the set (121+) |
 
 - **Variants:** any monster can also appear as a **Shiny** (an alternate palette) at very low odds. Shinies get their own binder slot under the main slot.
+- **Specials (121–132):** 3 Red Pens (Snatchdaw, The Grafter, Swirly Shirley) and 9 Full Arts: Huff 'n' Puffin, Deep Fry Guy, Bin Raider, plus six added in Dec 2026 (two per region): Pinchy McCrabface "Shallows Shindig" (127), Eight Frights "Midnight Pasty Heist" (128), Sparky Coo "Free Ride to Piccadilly" (129), Pebbledash "Lights Out in Stockport" (130), Hee-Haw Haw "Seaside Rock Star" (131), Over the Moon "Miles From Shore" (132). Each is a whole new scene for a monster that already has a normal card. The 6% Full Art hit chance is shared across all nine.
 - **Duplicates** go to a swap pile, which feeds the Swap Shop.
 - **Region packs:** Cornwall, Manchester and Fleetwood/Blackpool packs (mostly that region's monsters), alongside the mixed standard booster.
 
