@@ -3,7 +3,7 @@ import { TOKENS_PER_PACK, addPacks, addTokens, getSave, setBest } from '../engin
 import { verdict } from '../engine/economy';
 import { sfx } from '../engine/sfx';
 import { goldConfetti } from '../engine/fx';
-import { Word } from './ComicTell';
+import { Title } from './Discovery';
 
 const APPLIED = new Map<number, { start: number; best: boolean }>();
 
@@ -71,7 +71,7 @@ export function Reward({ info, onAgain, onPacks, onBack }: { info: RewardInfo; o
   const meter = ((start.current + shown) % TOKENS_PER_PACK) / TOKENS_PER_PACK;
   return (
     <div className="paper fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 px-6">
-      <Word text={info.title} size={60} fill="#fff35c" tilt={-5} />
+      <Title text={info.title} size={60} fill="#fff35c" tilt={-5} />
       <div className={`marker ${info.scoreLabel ? 'text-3xl' : 'text-5xl'}`}>{info.scoreLabel ?? info.score}</div>
       {best && <div className="marker animate-stamp rounded-md border-[3px] border-[#d7263d] px-3 pt-1 text-2xl text-[#d7263d]">NEW HIGH SCORE!</div>}
       {info.lines?.map((l) => (
@@ -92,12 +92,12 @@ export function Reward({ info, onAgain, onPacks, onBack }: { info: RewardInfo; o
       <div className="marker -mt-2 text-xl opacity-80">{info.prize ? 'Jackpot!' : verdict(info.tokens)}</div>
       {!!info.prize && (
         <div className="animate-pop">
-          <Word text={`🎁 +${info.prize} PACK PRIZE!`} size={44} fill="#a8f0a0" tilt={-3} />
+          <Title text={`🎁 +${info.prize} PACK PRIZE!`} size={44} fill="#a8f0a0" tilt={-3} />
         </div>
       )}
       {packs > 0 && (
         <div key={packs} className="animate-pop">
-          <Word text={`+${packs} PACK${packs > 1 ? 'S' : ''}!`} size={54} fill="#ff9fd8" tilt={4} />
+          <Title text={`+${packs} PACK${packs > 1 ? 'S' : ''}!`} size={54} fill="#ff9fd8" tilt={4} />
         </div>
       )}
       <div className="mt-2 flex flex-wrap justify-center gap-3">

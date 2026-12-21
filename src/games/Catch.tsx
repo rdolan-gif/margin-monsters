@@ -333,7 +333,7 @@ export function Catch({ onEnd, onQuit }: { onEnd: (score: number, extra: { bestC
         ctx.translate(p.x, p.y - k * 60);
         const s = (p.big ? 1.3 : 1) * (k < 0.15 ? 0.6 + k * 3 : 1);
         ctx.scale(s, s);
-        ctx.font = `${p.big ? 30 : 24}px "Permanent Marker", cursive`;
+        ctx.font = `${p.big ? 30 : 24}px "Lilita One", sans-serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 6;
         ctx.strokeStyle = '#1d1a2b';
@@ -396,7 +396,7 @@ export function Catch({ onEnd, onQuit }: { onEnd: (score: number, extra: { bestC
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
         {count > 0 && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-            <div key={count} className="comic-word marker text-8xl" style={{ WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', color: '#fff35c' }}>
+            <div key={count} className="pop-word marker text-8xl" style={{ WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', color: '#fff35c' }}>
               {count}
             </div>
             <div className="note max-w-[280px] rotate-1 p-3 text-center text-lg">

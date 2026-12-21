@@ -8,7 +8,7 @@ import { bestOf, type PackKind } from '../engine/packs';
 import { sfx } from '../engine/sfx';
 import { burstAt, goldConfetti, rainbowConfetti, redConfetti, shakeScreen } from '../engine/fx';
 import { CardBack, CardView } from './Card';
-import { ComicTell } from './ComicTell';
+import { DiscoveryTell } from './Discovery';
 import { PackWrapper } from './PackWrapper';
 
 type Stage = 'sealed' | 'rip' | 'cards';
@@ -190,7 +190,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
       {tell &&
         createPortal(
           <div key={tell.key} className="pointer-events-none fixed inset-0 z-[90]">
-            <ComicTell rarity={tell.rarity} name="x" />
+            <DiscoveryTell rarity={tell.rarity} />
           </div>,
           document.body,
         )}

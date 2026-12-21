@@ -2,16 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ════════ Margin Monsters: cartoon adventure theme ════════
+   You're a monster explorer on an expedition across three regions. Parchment maps, chunky rounded
+   cartoon type, glossy bouncy buttons, and "discovery" moments instead of comic-book sound effects.
+   The doodle monsters and the cards keep their hand-drawn look. */
 :root {
   --ink: #1d1a2b;
-  --paper: #fdf8e8;
+  --paper: #fbf1d6;
+  --parch: #fff8e6;
+  --sea: #4cb8d8;
+  --sea-deep: #2a7fb0;
+  --grass: #7cc66b;
+  --sun: #ffd23f;
+  --coral: #ff7a6b;
+  --plum: #6a4fbf;
 }
 html,
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  font-family: 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  font-weight: 700;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   touch-action: manipulation;
@@ -19,61 +31,66 @@ body {
 body { min-height: 100dvh; }
 button { font: inherit; color: inherit; }
 
-/* exercise-book paper: blue rules and a red margin */
+/* parchment map: warm paper, faint contour lines and a dotted grid of map squares */
 .paper {
   background:
-    linear-gradient(90deg, transparent 34px, #f28b8b 34px 36px, transparent 36px),
-    repeating-linear-gradient(transparent 0 27px, #c6dcf4 27px 28px),
-    var(--paper);
+    radial-gradient(circle at 12% 18%, transparent 0 46px, rgba(160, 120, 60, 0.1) 47px 48px, transparent 49px 70px, rgba(160, 120, 60, 0.08) 71px 72px, transparent 73px),
+    radial-gradient(circle at 88% 64%, transparent 0 60px, rgba(160, 120, 60, 0.09) 61px 62px, transparent 63px 92px, rgba(160, 120, 60, 0.07) 93px 94px, transparent 95px),
+    radial-gradient(circle, rgba(160, 120, 60, 0.16) 1.2px, transparent 1.8px) 0 0 / 28px 28px,
+    linear-gradient(180deg, #fdf5df, var(--paper));
   background-attachment: local;
 }
 
-/* chunky doodle button */
+/* chunky glossy cartoon button */
 .btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4em;
-  padding: 0.55em 1.1em 0.45em;
+  padding: 0.55em 1.15em 0.5em;
   border: 3px solid var(--ink);
-  border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
+  border-radius: 18px;
   background: #fff;
-  font-family: 'Permanent Marker', cursive;
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
   font-size: 1.15rem;
+  letter-spacing: 0.01em;
   line-height: 1;
-  box-shadow: 3px 4px 0 var(--ink);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.14), inset 0 3px 0 rgba(255, 255, 255, 0.7), 0 5px 0 var(--ink);
   transition: transform 0.08s, box-shadow 0.08s;
   cursor: pointer;
   user-select: none;
 }
-.btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14), inset 0 3px 0 rgba(255, 255, 255, 0.7), 0 1px 0 var(--ink); }
 .btn:disabled { opacity: 0.45; }
-.btn-yellow { background: #fff35c; }
-.btn-pink { background: #ff9fd8; }
-.btn-blue { background: #9fe3ff; }
-.btn-green { background: #a8f0a0; }
-.btn-purple { background: #d4c2ff; }
-.btn-big { font-size: 1.5rem; padding: 0.6em 1.3em 0.5em; }
+.btn-yellow { background: #ffd84d; }
+.btn-pink { background: #ff8fc7; }
+.btn-blue { background: #7fd4f2; }
+.btn-green { background: #8ee07a; }
+.btn-purple { background: #c2adff; }
+.btn-big { font-size: 1.5rem; padding: 0.6em 1.35em 0.55em; border-radius: 22px; }
 
-.hilite { background: linear-gradient(transparent 35%, #fff35c 35% 85%, transparent 85%); padding: 0 0.15em; }
-.marker { font-family: 'Permanent Marker', cursive; }
+.hilite { background: linear-gradient(transparent 40%, #ffd84d 40% 88%, transparent 88%); padding: 0 0.15em; }
+/* headings and labels: chunky cartoon type (the class name is historical) */
+.marker { font-family: 'Lilita One', 'Trebuchet MS', sans-serif; font-weight: 400; letter-spacing: 0.01em; }
 .tape {
   position: absolute;
-  width: 70px;
+  width: 22px;
   height: 22px;
-  background: rgba(255, 243, 92, 0.55);
-  border-left: 2px dashed rgba(0, 0, 0, 0.08);
-  border-right: 2px dashed rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle at 35% 35%, #ffb3a8, var(--coral));
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
 }
+/* parchment card (speech bubbles, tips, notes) */
 .note {
-  background: #fff7a8;
-  border: 2.5px solid var(--ink);
-  border-radius: 4px 10px 6px 12px;
-  box-shadow: 3px 4px 0 rgba(29, 26, 43, 0.25);
+  background: var(--parch);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 rgba(29, 26, 43, 0.2);
 }
 
-/* ── pencil-case tabs */
+/* ── bottom navigation bar */
 .tabs {
   position: fixed;
   left: 0;
@@ -81,73 +98,74 @@ button { font: inherit; color: inherit; }
   bottom: 0;
   z-index: 40;
   display: flex;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 8px calc(8px + env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, rgba(253, 248, 232, 0.95) 30%);
-  pointer-events: none;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: #fffaf0;
+  border-top: 3px solid var(--ink);
+  box-shadow: 0 -4px 0 rgba(29, 26, 43, 0.08);
 }
 .tab {
-  pointer-events: auto;
+  position: relative;
   flex: 1;
-  max-width: 140px;
-  padding: 10px 4px 8px;
-  border: 3px solid var(--ink);
-  border-radius: 16px 16px 10px 10px;
-  font-family: 'Permanent Marker', cursive;
-  font-size: 14px;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px 3px;
+  border-radius: 14px;
+  font-family: 'Lilita One', sans-serif;
+  font-size: 12.5px;
   white-space: nowrap;
-  text-align: center;
-  box-shadow: 2px 3px 0 var(--ink);
-  transform: translateY(6px);
-  transition: transform 0.15s;
+  color: #6b6580;
+  transition: transform 0.15s, background 0.15s;
 }
-.tab[aria-selected='true'] { transform: translateY(-4px) rotate(-1.5deg); }
+.tab .ico { font-size: 22px; line-height: 1.1; transition: transform 0.2s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.tab[aria-selected='true'] { color: var(--ink); background: var(--tab-bg, #ffd84d); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.tab[aria-selected='true'] .ico { transform: translateY(-2px) scale(1.15); }
 .tab .badge {
   position: absolute;
-  top: -10px;
-  right: -6px;
-  min-width: 24px;
-  height: 24px;
+  top: -6px;
+  right: 6px;
+  min-width: 22px;
+  height: 22px;
   padding: 0 5px;
   border: 2.5px solid var(--ink);
   border-radius: 999px;
   background: #ff5a5a;
   color: #fff;
-  font-family: 'Patrick Hand', cursive;
-  font-size: 15px;
-  line-height: 19px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 17px;
 }
 
-/* ── comic tells (adapted from PackDraft's ComicTell) */
-.comic-word { will-change: transform; animation: comicpop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-@keyframes comicpop {
-  0% { transform: scale(0.2) rotate(calc(var(--tilt, -6deg) - 20deg)); opacity: 0; }
-  60% { transform: scale(1.12) rotate(var(--tilt, -6deg)); opacity: 1; }
-  100% { transform: scale(1) rotate(var(--tilt, -6deg)); opacity: 1; }
+/* ── pop-in for big words and countdowns */
+.pop-word { will-change: transform; animation: popword 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes popword {
+  0% { transform: translateY(20px) scale(0.3) rotate(var(--tilt, -3deg)); opacity: 0; }
+  60% { transform: translateY(-4px) scale(1.08) rotate(var(--tilt, -3deg)); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(var(--tilt, -3deg)); opacity: 1; }
 }
-.comic-rays { transform: translate(-50%, -50%); will-change: transform; animation: comicspin 6s linear infinite; }
-@keyframes comicspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.comic-fade { animation: comicfade 1.6s ease-out both; }
-@keyframes comicfade { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-.comic-panel-flash { animation: panelflash 0.35s steps(2, end) both; }
-@keyframes panelflash { 0% { opacity: 1; } 100% { opacity: 0; } }
-.comic-star { will-change: transform, opacity; animation: comicstar 1s cubic-bezier(0.15, 0.8, 0.3, 1) both; }
-@keyframes comicstar {
-  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--spin)); opacity: 0; }
-}
-.comic-halftone {
-  transform: translate(-50%, -50%);
-  background: radial-gradient(var(--dot) 30%, transparent 34%) 0 0 / 16px 16px;
-  animation: halftonepop 0.5s ease-out both;
-  mask-image: radial-gradient(circle, #000 40%, transparent 70%);
-  -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 70%);
-}
-@keyframes halftonepop { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-.comic-halftone-full { background: radial-gradient(rgba(29, 26, 43, 0.16) 26%, transparent 30%) 0 0 / 14px 14px; }
-.comic-scrawl { animation: scrawl 0.9s ease-out both; stroke-dasharray: 1400; stroke-dashoffset: 1400; }
-@keyframes scrawl { to { stroke-dashoffset: 0; } }
+
+/* ── discovery moments (pack reveals): glow, spotlight, rising sparkles and a ribbon banner */
+.disc-fade { animation: discfade 1.7s ease-out both; }
+@keyframes discfade { 0% { opacity: 0; } 14% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+.disc-glow { position: absolute; left: 50%; top: 50%; width: 140vmax; height: 140vmax; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--glow) 0, transparent 45%); animation: discglow 1.7s ease-out both; }
+@keyframes discglow { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.disc-beam { position: absolute; top: -10%; width: 38vw; height: 120%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: discbeam 1.7s ease-out both; }
+@keyframes discbeam { 0% { opacity: 0; } 20% { opacity: 0.8; } 100% { opacity: 0; } }
+.disc-spark { position: absolute; bottom: -10%; width: var(--s, 14px); height: var(--s, 14px); background: var(--c, #fff); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: discspark var(--d, 1.6s) ease-out both; animation-delay: var(--delay, 0s); filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9)); }
+@keyframes discspark { 0% { transform: translateY(0) rotate(0) scale(0.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-95vh) rotate(220deg) scale(1); opacity: 0; } }
+.ribbon { position: relative; animation: ribbonin 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes ribbonin { 0% { transform: scale(0.2) rotate(-8deg); opacity: 0; } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
+.medal { animation: medalin 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes medalin { 0% { transform: translateY(-40px) scale(0.2) rotate(-90deg); opacity: 0; } 100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; } }
+.wiggle { animation: wiggle 2.6s ease-in-out infinite; }
+@keyframes wiggle { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-6deg); } 94% { transform: rotate(6deg); } 97% { transform: rotate(-3deg); } }
+.float { animation: float 3.2s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 /* ── the booster wrapper */
 .pack {

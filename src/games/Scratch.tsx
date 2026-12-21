@@ -52,7 +52,7 @@ function Panel({ face, onRevealed, done }: { face: string; onRevealed: () => voi
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = 'rgba(29,26,43,0.25)';
-    ctx.font = '22px "Permanent Marker", cursive';
+    ctx.font = '22px "Lilita One", sans-serif';
     ctx.textAlign = 'center';
     for (let y = 26; y < h + 20; y += 34) for (let x = (y / 34) % 2 ? 18 : 36; x < w + 20; x += 40) ctx.fillText('?', x, y);
     ctx.globalCompositeOperation = 'destination-out';

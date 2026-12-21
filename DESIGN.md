@@ -42,10 +42,13 @@ We take the *feel* (doodle linework, pastel colours, joke names, holo rares). We
 - flavour text on the back or on inspection
 - the rare art uses PackDraft's holo, foil and shine CSS techniques, retuned to a mosaic shimmer that moves with tilt
 
-**UI:**
-- exercise-book paper with ruled lines and margins
-- pencil-case tabs for navigation
-- highlighter accents, sticky tape and doodled arrows
+**UI (rebranded to a cartoon adventure style, Dec 2026):**
+- the player is a monster explorer on an expedition across the three regions, with Snatchdaw as guide
+- a parchment-map background with faint contour lines; chunky rounded cartoon type (Lilita One) for headings and buttons, rounded Nunito for text
+- glossy, bouncy cartoon buttons and a bottom navigation bar (Home, Packs, Play, Swap, Binder)
+- pack reveals are "discovery moments": a soft glow, spotlight beams, sparkles drifting up, a medal and a ribbon banner ("Rare Find!", "Holo Treasure!", "Legendary Find!", "Secret Discovery!", "Shiny Discovery!"). No comic-book sound-effect words, halftones or spinning rays.
+- the doodle monsters and the cards keep their hand-drawn, margin-doodle look
+- **Home Screen:** Snatchdaw welcomes the player (a 4-step intro the first time, then greetings and tips that react to what's waiting), an Add to Home Screen shortcut (Chrome's real install prompt on Android; illustrated steps on iPhone), the free daily pack, four big ways in, and an expedition map showing progress per region
 
 ---
 
@@ -156,6 +159,12 @@ Every mini-game is **quick, snappy and exciting**: rounds of 20–40 seconds, in
 - **Doodle Pairs:** a fast memory grid against the clock.
 - **Trace Race:** trace a monster's outline quickly and accurately.
 
+**2-player games on one phone (as built):** phone flat on the table, each player's half faces them.
+- **Snap! Face-off:** first to slam a match wins the pile; first to 3.
+- **Quick Draw:** wait for Snatchdaw's sign to say DRAW!, fastest finger wins; tapping early or on a trick word ("DRAGON!", "DRIZZLE!") gives the point away; first to 3.
+- **Monster Tug of War:** tap like mad to drag the flag over your line; best of 3.
+- **Element Showdown:** race to tap an element that beats the monster; a wrong tap locks you out for the round; first to 5.
+
 **Also:** high scores per game, a daily seeded challenge (same game and seed for everyone) with a share grid, and streak bonuses.
 
 **Balance:** mini-games sit next to the collection, never above it. The aim is "one more go", then rip a pack.
@@ -232,7 +241,7 @@ The game is mainly for two siblings playing side by side on two phones.
 ## 12. Open questions
 
 - **Doodle Duel battle mode (on hold, possible later update):** a *light* battle mode, not a full deck-building battle game. Each player picks 3 monsters from their binder; each card gets one joke attack named in its flavour (e.g. Snatchdaw's *Chip Snatch*). The element wheel decides most fights so team choice beats owning rares; rarity adds only a small bonus and shinies are cosmetic. 2-minute best-of-3 rounds, pass-and-play on one phone or vs the computer for tokens. Use our own names and rules (no terms or look lifted from any existing battle game). Best after trade codes, and a good fit alongside the rebrand. Not started: the user said hold off for now.
-- **Rebrand to a cartoon adventure style (planned):** the user wants to move away from the comic-book look inherited from PackDraft: the "KA-POW!/RIIIP!" sound-effect words, halftone dots, spinning sunburst rays and comic stingers in the pack reveal. Replace them with a cartoon adventure feel (think treasure maps, expeditions, field journals, discovery moments), restyling the pack reveal, rarity tells, buttons and screens to match. The doodle monsters and the card art stay. To be scoped and confirmed with the user before starting; do it as its own milestone.
+- **Rebrand to a cartoon adventure style (done Dec 2026, see section 2):** the user wants to move away from the comic-book look inherited from PackDraft: the "KA-POW!/RIIIP!" sound-effect words, halftone dots, spinning sunburst rays and comic stingers in the pack reveal. Replace them with a cartoon adventure feel (think treasure maps, expeditions, field journals, discovery moments), restyling the pack reveal, rarity tells, buttons and screens to match. The doodle monsters and the card art stay. To be scoped and confirmed with the user before starting; do it as its own milestone.
 
 - **Final name:** not decided. Use *Margin Monsters* as the working title in code and UI so it's easy to rename later (one constant). Shortlist: *Margin Monsters*, *Biro Beasts*, *Scribblings*, *Inkimals*, *Sketchlings*.
 - **Set size:** 120 total, launching with 60.

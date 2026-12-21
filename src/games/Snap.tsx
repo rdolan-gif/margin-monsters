@@ -67,7 +67,7 @@ function Pile({ pile, width, flash }: { pile: PileCard[]; width: number; flash?:
       })}
       {flash && (
         <div key={flash} className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-          <div className="comic-word marker whitespace-nowrap text-5xl" style={{ color: '#fff35c', WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', ['--tilt' as string]: '-8deg' }}>
+          <div className="pop-word marker whitespace-nowrap text-5xl" style={{ color: '#fff35c', WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', ['--tilt' as string]: '-8deg' }}>
             {flash.split('|')[0]}
           </div>
         </div>
@@ -120,7 +120,7 @@ function Countdown({ onDone, hint }: { onDone: () => void; hint: string }) {
   }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-[#fdf8e8]/70">
-      <div key={n} className="comic-word marker text-8xl" style={{ WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', color: '#fff35c' }}>
+      <div key={n} className="pop-word marker text-8xl" style={{ WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', color: '#fff35c' }}>
         {n || 'GO!'}
       </div>
       <div className="note max-w-[290px] rotate-1 p-3 text-center text-lg">{hint}</div>

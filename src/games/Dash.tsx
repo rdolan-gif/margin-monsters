@@ -218,7 +218,7 @@ export function Dash({ onEnd, onQuit }: { onEnd: (score: number, extra: { best: 
 
       {count > 0 && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-[#fdf8e8]/80">
-          <div key={count} className="comic-word marker text-8xl" style={{ WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', color: '#fff35c' }}>
+          <div key={count} className="pop-word marker text-8xl" style={{ WebkitTextStroke: '6px #1d1a2b', paintOrder: 'stroke fill', color: '#fff35c' }}>
             {count}
           </div>
           <div className="note max-w-[300px] rotate-1 p-3 text-center text-lg leading-snug">
