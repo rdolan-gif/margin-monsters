@@ -7,6 +7,32 @@ import { SCENES } from '../doodle/registry';
 import { rng } from '../doodle/parts';
 
 // The holo mosaic: an 8×8 grid of glassy tiles with random brightness, behind a moving rainbow.
+/** A faint swirly, speckled foil texture laid over every card's body (like a printed shimmer card). */
+const GRAIN = (() => {
+  const r = rng(7);
+  let g = '';
+  // painterly swirls
+  const swirl = (cx: number, cy: number, rad: number, turn: number) => {
+    let d = '';
+    for (let t = 0; t <= 1.0001; t += 0.05) {
+      const a = turn * t * Math.PI * 2;
+      const rr = rad * (1 - t * 0.75);
+      d += `${t ? 'L' : 'M'}${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`;
+    }
+    return d;
+  };
+  [[30, 34, 22, 1.4], [92, 26, 18, -1.3], [70, 88, 26, 1.5], [12, 104, 16, -1.2], [118, 76, 14, 1.2]].forEach(([x, y, rad, t], i) => {
+    g += `<path d="${swirl(x, y, rad, t)}" fill="none" stroke="${i % 2 ? '#ffffff' : '#1d1a2b'}" stroke-opacity="${i % 2 ? 0.55 : 0.18}" stroke-width="7" stroke-linecap="round"/>`;
+  });
+  // mosaic speckles
+  for (let i = 0; i < 140; i++) {
+    const x = r() * 128, y = r() * 128, w = 2 + r() * 3.5;
+    const light = r() > 0.45;
+    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(w * (0.7 + r() * 0.6)).toFixed(1)}" transform="rotate(${(r() * 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${light ? '#ffffff' : '#1d1a2b'}" fill-opacity="${(light ? 0.35 + r() * 0.35 : 0.06 + r() * 0.1).toFixed(2)}"/>`;
+  }
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">${g}</svg>`)}")`;
+})();
+
 const MOSAIC = (() => {
   const r = rng(42);
   let rects = '';
@@ -59,6 +85,7 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
     '--deep': el.deep,
     '--tex': texture(el.pattern, el.ink, r === 'fullart' ? 0.3 : 0.22),
     '--mosaic': MOSAIC,
+    '--grain': GRAIN,
     ...style,
   } as CSSProperties;
 
@@ -93,6 +120,9 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
         </div>
         <div className="mm-art">
           {r === 'holo' && <div className="mm-holo" />}
+          {!scene && !card.shiny && (r === 'common' || r === 'uncommon') && SCENES['bg:' + m.element] && (
+            <img className="mm-scene mm-bg" src={sceneUri('bg:' + m.element, false, interactive)} alt="" draggable={false} />
+          )}
           {scene ? (
             <img className="mm-scene" src={sceneUri(card.id, r === 'secret', interactive)} alt={`${m.name}: ${scene.title}`} draggable={false} />
           ) : (

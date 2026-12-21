@@ -14,8 +14,13 @@ import { FYLDE_B_RECIPES, FYLDE_B_SCENES } from './art-fylde-b';
 import { FA_CORNWALL_SCENES } from './art-fa-cornwall';
 import { FA_MANCHESTER_SCENES } from './art-fa-manchester';
 import { FA_FYLDE_SCENES } from './art-fa-fylde';
+import { BACKDROPS_1 } from './art-bg-1';
+import { BACKDROPS_2 } from './art-bg-2';
 
 export const RECIPES: Record<string, Recipe> = { ...BASE_RECIPES, ...CORNWALL_RECIPES, ...MANCHESTER_RECIPES, ...FYLDE_RECIPES, ...CORNWALL_A_RECIPES, ...CORNWALL_B_RECIPES, ...MANCHESTER_A_RECIPES, ...MANCHESTER_B_RECIPES, ...FYLDE_A_RECIPES, ...FYLDE_B_RECIPES };
 export const SCENES: Record<string, Scene> = { ...BASE_SCENES, ...CORNWALL_SCENES, ...MANCHESTER_SCENES, ...FYLDE_SCENES, ...CORNWALL_A_SCENES, ...CORNWALL_B_SCENES, ...MANCHESTER_A_SCENES, ...MANCHESTER_B_SCENES, ...FYLDE_A_SCENES, ...FYLDE_B_SCENES, ...FA_CORNWALL_SCENES, ...FA_MANCHESTER_SCENES, ...FA_FYLDE_SCENES };
+/** Element backdrops for Common/Uncommon cards, keyed by element (e.g. 'rock'). */
+export const BACKDROPS: Record<string, Scene> = { ...BACKDROPS_1, ...BACKDROPS_2 };
+for (const [el, sc] of Object.entries(BACKDROPS)) SCENES['bg:' + el] = sc;
 
 setSceneRecipes(RECIPES);
