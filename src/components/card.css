@@ -361,3 +361,14 @@ html.lite .mm-holo::before { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .mm-sheen::before, .mm-spark, .mm-holo::before { animation: none; }
 }
+
+/* scene art: a whole illustration fills the art window (or the whole card on full arts) */
+.mm-art img.mm-scene {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  object-fit: cover;
+}
+.r-fullart .mm-art img.mm-scene { width: 100%; height: 100%; top: 0; }

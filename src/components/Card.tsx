@@ -2,7 +2,8 @@ import { useRef, type CSSProperties, type PointerEvent } from 'react';
 import './card.css';
 import { CARD, MONSTER, RARITY, cardNumber, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS, texture } from '../data/elements';
-import { MonsterImg } from '../doodle/render';
+import { MonsterImg, sceneUri } from '../doodle/render';
+import { SCENES } from '../doodle/scenes';
 import { rng } from '../doodle/parts';
 
 // The holo mosaic: an 8×8 grid of glassy tiles with random brightness, behind a moving rainbow.
@@ -49,6 +50,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
   const ref = useRef<HTMLDivElement>(null);
   const r = card.rarity;
   const rareUp = RARITY[r].rank >= 2;
+  const scene = SCENES[card.id];
 
   const vars = {
     fontSize: width / 25,
@@ -90,7 +92,11 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
         </div>
         <div className="mm-art">
           {r === 'holo' && <div className="mm-holo" />}
-          <MonsterImg id={m.id} redpen={r === 'secret'} />
+          {scene ? (
+            <img className="mm-scene" src={sceneUri(card.id, r === 'secret')} alt={`${m.name}: ${scene.title}`} draggable={false} />
+          ) : (
+            <MonsterImg id={m.id} redpen={r === 'secret'} />
+          )}
         </div>
         <div className="mm-info">
           <span className="mm-animal">{m.animal}</span>
@@ -110,7 +116,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
       {r === 'secret' && (
         <>
           <div className="mm-goldstar">A+</div>
-          <div className="mm-tick">✓✓ See me!</div>
+          {!scene && <div className="mm-tick">✓✓ See me!</div>}
         </>
       )}
       {(r === 'rare' || r === 'holo' || r === 'secret') &&

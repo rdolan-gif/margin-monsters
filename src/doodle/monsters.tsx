@@ -5,7 +5,7 @@ import {
   Blob, BirdLeg, Blush, Bolt, Drop, Eye, Flame, Ground, Icicle, Ink, Leaf, Line, Mouth, Pebble, Poly, Scribble, Shape, Snowflake, Sparkle, Stub, Swirl, Ticks, Wing, Wisp, blob, usePen,
 } from './parts';
 
-type Recipe = () => ReactNode;
+type Recipe = (p: { bare?: boolean }) => ReactNode;
 
 // ───────────────────────────── 001 JACKDAW (the flagship)
 
@@ -17,82 +17,162 @@ function Belly(p: { cx: number; cy: number; rx: number; ry: number; fill: string
 
 const JD = { body: '#4a4759', wing: '#3d3a4c', nape: '#b9bdcc', beak: '#3a3746', leg: '#35323f' };
 
-const jackdaw: Recipe = () => (
-  <>
-    <Ground x={98} y={189} w={84} />
-    {/* tail */}
-    <Shape pts={[[62, 138], [30, 166], [38, 176], [52, 172], [72, 156]]} fill={JD.wing} />
-    <Line pts={[[40, 168], [58, 152]]} sw={1.8} color="#8d8aa3" jitter={0} />
-    {/* keyring wing (behind) */}
-    <g>
-      <Line pts={[[54, 146], [50, 156]]} sw={2.4} />
-      <circle cx={49} cy={160} r={5.5} fill="none" stroke="#1d1a2b" strokeWidth={2.6} />
-      <g transform="rotate(18 46 166)">
-        <Ink d="M42,164 h8 v14 h-3 v-3 h-2 v3 h-3 Z" fill="#ffd34d" sw={2.2} offset={false} />
-        <circle cx={46} cy={163} r={4.6} fill="#ffd34d" stroke="#1d1a2b" strokeWidth={2.2} />
-        <circle cx={46} cy={163} r={1.5} fill="#1d1a2b" />
-      </g>
-      <g transform="rotate(-24 54 166)">
-        <Ink d="M51,165 h6 v12 h-2.5 v-2.5 h-1.5 v2.5 h-2 Z" fill="#dfe3ee" sw={2.2} offset={false} />
-        <circle cx={54} cy={164} r={4} fill="#dfe3ee" stroke="#1d1a2b" strokeWidth={2.2} />
-      </g>
-    </g>
-    <Wing cx={60} cy={120} rx={13} ry={27} rot={14} fill={JD.wing} feathers={2} featherColor="#8d8aa3" />
-    {/* legs */}
-    <BirdLeg x={84} y={164} len={17} fill={JD.leg} toe={7} lean={-2} />
-    <BirdLeg x={110} y={164} len={17} fill={JD.leg} toe={7} lean={2} />
-    {/* body */}
-    <Blob cx={97} cy={124} rx={43} ry={46} fill={JD.body} sketch pinch={0.25} />
-    <Belly cx={102} cy={136} rx={24} ry={26} fill="#5a576c" />
-    <Scribble x={90} y={128} w={24} h={9} n={6} color="#9d9ab4" opacity={0.6} />
-    <Scribble x={74} y={100} w={14} h={7} n={4} color="#9d9ab4" opacity={0.45} rot={30} />
-    {/* a whole tray of stolen chips, tucked under the wing */}
-    <g transform="rotate(-10 156 140)">
-      {[[140, 118, -12], [148, 114, -4], [156, 116, 6], [163, 118, 14], [152, 120, 0]].map(([x, y, r], i) => (
-        <g key={i} transform={`rotate(${r} ${x} ${y})`}>
-          <Ink d={`M${x - 3.5},${y - 14} h7 v22 h-7 Z`} fill="#ffd66b" sw={2.6} offset={false} />
+export interface JackdawPose {
+  /** What's tucked under the front wing. */
+  hold?: 'tray' | 'stars' | 'none';
+  /** Wings cocked on the hips, or flung up in a ta-da. */
+  wings?: 'hip' | 'up';
+  /** What's clamped in the beak. */
+  beak?: 'chip' | 'key' | 'pen' | 'none';
+  /** Smug side-eye, or wide-eyed glee. */
+  eyes?: 'shifty' | 'glee';
+  keyring?: boolean;
+  /** Ground shadow, wisps and sparkles (off when a scene supplies its own). */
+  extras?: boolean;
+}
+
+/** Snatchdaw, poseable. Same bird on every card: grey nape, black cap, pale eyes, stubby beak. */
+export function Jackdaw({ hold = 'tray', wings = 'hip', beak = 'chip', eyes = 'shifty', keyring = true, extras = true }: JackdawPose) {
+  return (
+    <>
+      {extras && <Ground x={98} y={189} w={84} />}
+      {/* tail */}
+      <Shape pts={[[62, 138], [30, 166], [38, 176], [52, 172], [72, 156]]} fill={JD.wing} />
+      <Line pts={[[40, 168], [58, 152]]} sw={1.8} color="#8d8aa3" jitter={0} />
+      {keyring && wings === 'hip' && (
+        <g>
+          <Line pts={[[54, 146], [50, 156]]} sw={2.4} />
+          <circle cx={49} cy={160} r={5.5} fill="none" stroke="#1d1a2b" strokeWidth={2.6} />
+          <g transform="rotate(18 46 166)">
+            <Ink d="M42,164 h8 v14 h-3 v-3 h-2 v3 h-3 Z" fill="#ffd34d" sw={2.2} offset={false} />
+            <circle cx={46} cy={163} r={4.6} fill="#ffd34d" stroke="#1d1a2b" strokeWidth={2.2} />
+            <circle cx={46} cy={163} r={1.5} fill="#1d1a2b" />
+          </g>
+          <g transform="rotate(-24 54 166)">
+            <Ink d="M51,165 h6 v12 h-2.5 v-2.5 h-1.5 v2.5 h-2 Z" fill="#dfe3ee" sw={2.2} offset={false} />
+            <circle cx={54} cy={164} r={4} fill="#dfe3ee" stroke="#1d1a2b" strokeWidth={2.2} />
+          </g>
         </g>
-      ))}
-      <Shape pts={[[132, 126], [176, 124], [170, 158], [138, 160]]} fill="#fffaf0" tension={0.3} />
-      <Line pts={[[142, 128], [146, 158]]} sw={3.4} color="#ff6b6b" jitter={0} />
-      <Line pts={[[154, 127], [155, 159]]} sw={3.4} color="#ff6b6b" jitter={0} />
-      <Line pts={[[166, 126], [163, 158]]} sw={3.4} color="#ff6b6b" jitter={0} />
-    </g>
-    <Line pts={[[168, 100], [164, 92], [169, 85], [165, 78]]} sw={2} jitter={0.4} opacity={0.5} />
-    <Line pts={[[178, 104], [175, 97], [179, 91]]} sw={1.8} jitter={0.4} opacity={0.45} />
-    {/* front wing, cocked on the hip like it owns the harbour */}
-    <Wing cx={130} cy={126} rx={12} ry={25} rot={-36} fill={JD.wing} feathers={2} featherColor="#8d8aa3" />
-    {/* head: silver-grey nape, black cap and face */}
-    <Blob cx={102} cy={64} rx={37} ry={34} fill={JD.nape} sketch />
-    <Scribble x={74} y={66} w={14} h={8} n={4} color="#7f8496" opacity={0.5} rot={60} />
-    <Shape
-      pts={[[86, 40], [104, 30], [124, 34], [138, 48], [141, 66], [136, 84], [122, 95], [110, 94], [112, 80], [108, 64], [98, 52], [84, 48]]}
-      fill={JD.body}
-      sw={4.2}
-    />
-    {/* silver brows: the cheeky one is up */}
-    <Line pts={[[100, 43], [109, 39], [118, 42]]} sw={3} color={JD.nape} jitter={0.3} />
-    <Line pts={[[126, 44], [133, 41], [138, 45]]} sw={2.6} color={JD.nape} jitter={0.3} />
-    {/* those famous pale eyes, side-eyeing your chips */}
-    <Eye x={110} y={58} r={12.5} kind="shifty" pale look={[0.75, 0.2]} lid={JD.body} />
-    <Eye x={132} y={57} r={8} kind="shifty" pale look={[0.75, 0.2]} lid={JD.body} />
-    <Blush x={88} y={78} r={6.5} />
-    {/* beak, with a nicked chip clamped in it */}
-    <Poly pts={[[134, 66], [160, 73], [135, 81]]} fill={JD.beak} sw={4} />
-    <Line pts={[[138, 72], [152, 73]]} sw={1.6} color="#8d8aa3" jitter={0} />
-    <g transform="rotate(-8 162 74)">
-      <Ink d="M146,66 L176,66 Q178,72 176,78 L146,80 Z" fill="#ffd66b" sw={3.4} />
-      <path d="M176,66 q-4,2 -2,5 q3,2 0,5" fill="#fdf8e8" stroke="#1d1a2b" strokeWidth={2.4} />
-      <Line pts={[[152, 71], [166, 70]]} sw={1.6} color="#e0a83c" jitter={0} />
-    </g>
-    <Line pts={[[129, 84], [134, 86], [139, 83]]} sw={2.4} color={JD.nape} jitter={0.2} />
-    {/* spooky little accomplices */}
-    <Wisp x={36} y={64} s={0.95} rot={-12} />
-    <Wisp x={174} y={136} s={0.7} rot={14} />
-    <Sparkle x={63} y={176} s={0.55} />
-    <Sparkle x={26} y={36} s={0.45} fill="#e3d6ff" />
-  </>
-);
+      )}
+      {wings === 'hip' ? (
+        <Wing cx={60} cy={120} rx={13} ry={27} rot={14} fill={JD.wing} feathers={2} featherColor="#8d8aa3" />
+      ) : (
+        <Wing cx={46} cy={94} rx={12} ry={30} rot={58} fill={JD.wing} feathers={3} featherColor="#8d8aa3" />
+      )}
+      {/* legs */}
+      <BirdLeg x={84} y={164} len={17} fill={JD.leg} toe={7} lean={-2} />
+      <BirdLeg x={110} y={164} len={17} fill={JD.leg} toe={7} lean={2} />
+      {/* body */}
+      <Blob cx={97} cy={124} rx={43} ry={46} fill={JD.body} sketch pinch={0.25} />
+      <Belly cx={102} cy={136} rx={24} ry={26} fill="#5a576c" />
+      <Scribble x={90} y={128} w={24} h={9} n={6} color="#9d9ab4" opacity={0.6} />
+      <Scribble x={74} y={100} w={14} h={7} n={4} color="#9d9ab4" opacity={0.45} rot={30} />
+      {hold === 'tray' && (
+        <>
+          {/* a whole tray of stolen chips, tucked under the wing */}
+          <g transform="rotate(-10 156 140)">
+            {[[140, 118, -12], [148, 114, -4], [156, 116, 6], [163, 118, 14], [152, 120, 0]].map(([x, y, r], i) => (
+              <g key={i} transform={`rotate(${r} ${x} ${y})`}>
+                <Ink d={`M${x - 3.5},${y - 14} h7 v22 h-7 Z`} fill="#ffd66b" sw={2.6} offset={false} />
+              </g>
+            ))}
+            <Shape pts={[[132, 126], [176, 124], [170, 158], [138, 160]]} fill="#fffaf0" tension={0.3} />
+            <Line pts={[[142, 128], [146, 158]]} sw={3.4} color="#ff6b6b" jitter={0} />
+            <Line pts={[[154, 127], [155, 159]]} sw={3.4} color="#ff6b6b" jitter={0} />
+            <Line pts={[[166, 126], [163, 158]]} sw={3.4} color="#ff6b6b" jitter={0} />
+          </g>
+          {extras && (
+            <>
+              <Line pts={[[168, 100], [164, 92], [169, 85], [165, 78]]} sw={2} jitter={0.4} opacity={0.5} />
+              <Line pts={[[178, 104], [175, 97], [179, 91]]} sw={1.8} jitter={0.4} opacity={0.45} />
+            </>
+          )}
+        </>
+      )}
+      {hold === 'stars' && (
+        <g transform="rotate(-12 154 140)">
+          {/* the teacher's sheet of gold star stickers */}
+          <Shape pts={[[132, 118], [176, 116], [178, 162], [134, 164]]} fill="#fffaf0" tension={0.2} />
+          {[[144, 128], [160, 127], [145, 144], [161, 143], [146, 157]].map(([x, y], i) => (
+            <Sparkle key={i} x={x} y={y} s={0.55} fill="#ffd34d" />
+          ))}
+          <Line pts={[[156, 152], [170, 158]]} sw={1.6} jitter={0.4} opacity={0.5} />
+        </g>
+      )}
+      {wings === 'hip' ? (
+        <Wing cx={130} cy={126} rx={12} ry={25} rot={-36} fill={JD.wing} feathers={2} featherColor="#8d8aa3" />
+      ) : (
+        <Wing cx={150} cy={100} rx={12} ry={30} rot={-58} fill={JD.wing} feathers={3} featherColor="#8d8aa3" />
+      )}
+      {/* head: silver-grey nape, black cap and face */}
+      <Blob cx={102} cy={64} rx={37} ry={34} fill={JD.nape} sketch />
+      <Scribble x={74} y={66} w={14} h={8} n={4} color="#7f8496" opacity={0.5} rot={60} />
+      <Shape
+        pts={[[86, 40], [104, 30], [124, 34], [138, 48], [141, 66], [136, 84], [122, 95], [110, 94], [112, 80], [108, 64], [98, 52], [84, 48]]}
+        fill={JD.body}
+        sw={4.2}
+      />
+      {eyes === 'shifty' ? (
+        <>
+          {/* silver brows: the cheeky one is up */}
+          <Line pts={[[100, 43], [109, 39], [118, 42]]} sw={3} color={JD.nape} jitter={0.3} />
+          <Line pts={[[126, 44], [133, 41], [138, 45]]} sw={2.6} color={JD.nape} jitter={0.3} />
+          {/* those famous pale eyes, side-eyeing your chips */}
+          <Eye x={110} y={58} r={12.5} kind="shifty" pale look={[0.75, 0.2]} lid={JD.body} />
+          <Eye x={132} y={57} r={8} kind="shifty" pale look={[0.75, 0.2]} lid={JD.body} />
+        </>
+      ) : (
+        <>
+          {/* both brows up: it's found something SHINY */}
+          <Line pts={[[98, 40], [108, 33], [119, 37]]} sw={3} color={JD.nape} jitter={0.3} />
+          <Line pts={[[125, 38], [133, 33], [140, 39]]} sw={2.6} color={JD.nape} jitter={0.3} />
+          <Eye x={110} y={56} r={13} kind="wide" pale look={[0.3, -0.35]} />
+          <Eye x={132} y={55} r={8.5} kind="wide" pale look={[0.3, -0.35]} />
+          <Sparkle x={118} y={50} s={0.28} fill="#fff" />
+        </>
+      )}
+      <Blush x={88} y={78} r={6.5} />
+      {/* beak */}
+      <Poly pts={[[134, 66], [160, 73], [135, 81]]} fill={JD.beak} sw={4} />
+      <Line pts={[[138, 72], [152, 73]]} sw={1.6} color="#8d8aa3" jitter={0} />
+      {beak === 'chip' && (
+        <g transform="rotate(-8 162 74)">
+          <Ink d="M146,66 L176,66 Q178,72 176,78 L146,80 Z" fill="#ffd66b" sw={3.4} />
+          <path d="M176,66 q-4,2 -2,5 q3,2 0,5" fill="#fdf8e8" stroke="#1d1a2b" strokeWidth={2.4} />
+          <Line pts={[[152, 71], [166, 70]]} sw={1.6} color="#e0a83c" jitter={0} />
+        </g>
+      )}
+      {beak === 'key' && (
+        <g transform="rotate(-14 162 74)">
+          <Ink d="M150,70 h26 v4 h-3 v5 h-3 v-5 h-3 v4 h-3 v-4 h-14 Z" fill="#ffd34d" sw={2.6} offset={false} />
+          <circle cx={183} cy={72} r={7.5} fill="#ffd34d" stroke="#1d1a2b" strokeWidth={2.8} />
+          <circle cx={183} cy={72} r={2.6} fill="#1d1a2b" />
+          <Sparkle x={190} y={60} s={0.45} fill="#fff" />
+        </g>
+      )}
+      {beak === 'pen' && (
+        <g transform="rotate(-18 160 74)">
+          {/* the teacher's own red biro */}
+          <Ink d="M146,69 L192,69 L192,77 L146,77 Z" fill="#ff5a5a" sw={2.8} />
+          <Ink d="M192,69 L202,73 L192,77 Z" fill="#fffaf0" sw={2.4} offset={false} />
+          <Ink d="M156,66 L170,66 L170,69 L156,69 Z" fill="#ff5a5a" sw={2} offset={false} />
+        </g>
+      )}
+      <Line pts={[[129, 84], [134, 86], [139, 83]]} sw={2.4} color={JD.nape} jitter={0.2} />
+      {extras && (
+        <>
+          {/* spooky little accomplices */}
+          <Wisp x={36} y={64} s={0.95} rot={-12} />
+          <Wisp x={174} y={136} s={0.7} rot={14} />
+          <Sparkle x={63} y={176} s={0.55} />
+          <Sparkle x={26} y={36} s={0.45} fill="#e3d6ff" />
+        </>
+      )}
+    </>
+  );
+}
+
+const jackdaw: Recipe = () => <Jackdaw />;
 
 // ───────────────────────────── Cornwall
 
@@ -119,9 +199,9 @@ const chough: Recipe = () => (
   </>
 );
 
-const puffin: Recipe = () => (
+const puffin: Recipe = ({ bare }) => (
   <>
-    <Ground x={100} y={188} w={70} />
+    {!bare && <Ground x={100} y={188} w={70} />}
     <Stub x={86} y={166} w={12} h={10} fill="#ff8a3d" foot="#ff8a3d" />
     <Stub x={114} y={166} w={12} h={10} fill="#ff8a3d" foot="#ff8a3d" />
     <Blob cx={100} cy={126} rx={44} ry={46} fill="#3b3848" sketch pinch={0.15} />
@@ -183,10 +263,9 @@ const seal: Recipe = () => (
   </>
 );
 
-const shark: Recipe = () => (
+const shark: Recipe = ({ bare }) => (
   <>
-    {/* waves */}
-    <Ink d="M0,170 Q20,160 40,170 T80,170 T120,170 T160,170 T200,170 L200,200 L0,200Z" fill="#8fd3ff" sw={3.6} />
+    {!bare && <Ink d="M0,170 Q20,160 40,170 T80,170 T120,170 T160,170 T200,170 L200,200 L0,200Z" fill="#8fd3ff" sw={3.6} />}
     {/* tail */}
     <Shape pts={[[36, 128], [8, 100], [14, 130], [6, 160], [40, 140]]} fill="#8d95ad" />
     {/* massive body */}
@@ -209,9 +288,13 @@ const shark: Recipe = () => (
     </g>
     <Eye x={136} y={96} r={10} kind="wide" look={[0.5, -0.3]} />
     <Blush x={126} y={110} />
-    <Drop x={84} y={36} s={0.9} rot={-10} />
-    <Drop x={118} y={26} s={0.65} rot={14} />
-    <Drop x={30} y={70} s={0.6} />
+    {!bare && (
+      <>
+        <Drop x={84} y={36} s={0.9} rot={-10} />
+        <Drop x={118} y={26} s={0.65} rot={14} />
+        <Drop x={30} y={70} s={0.6} />
+      </>
+    )}
     <Ticks x={160} y={92} r={18} n={3} from={-120} to={-40} />
   </>
 );
@@ -286,9 +369,9 @@ const adder: Recipe = () => {
 
 // ───────────────────────────── Manchester
 
-const bee: Recipe = () => (
+const bee: Recipe = ({ bare }) => (
   <>
-    <Ground x={100} y={190} w={70} />
+    {!bare && <Ground x={100} y={190} w={70} />}
     {/* wings */}
     <Blob cx={66} cy={62} rx={26} ry={18} rot={-30} fill="#e9f7ff" />
     <Blob cx={134} cy={62} rx={26} ry={18} rot={30} fill="#e9f7ff" />
@@ -321,11 +404,19 @@ const bee: Recipe = () => (
     <Ink d="M176,104 q8,0 8,7 q0,7 -8,7" fill="none" sw={3} />
     <Line pts={[[162, 92], [160, 84], [164, 78]]} sw={1.8} opacity={0.55} jitter={0.3} />
     <Line pts={[[170, 92], [168, 84], [172, 78]]} sw={1.8} opacity={0.55} jitter={0.3} />
-    <Leaf x={36} y={140} s={1.1} rot={-30} />
-    <Leaf x={26} y={110} s={0.8} rot={10} />
+    {!bare && (
+      <>
+        <Leaf x={36} y={140} s={1.1} rot={-30} />
+        <Leaf x={26} y={110} s={0.8} rot={10} />
+      </>
+    )}
     {/* raindrops: it is Manchester */}
-    <Drop x={168} y={36} s={0.55} />
-    <Drop x={30} y={40} s={0.5} />
+    {!bare && (
+      <>
+        <Drop x={168} y={36} s={0.55} />
+        <Drop x={30} y={40} s={0.5} />
+      </>
+    )}
   </>
 );
 
@@ -450,10 +541,10 @@ const squirrel: Recipe = () => (
   </>
 );
 
-const peregrine: Recipe = () => (
+const peregrine: Recipe = ({ bare }) => (
   <>
     {/* diving! speed lines */}
-    {[30, 50, 70, 150, 170].map((x, i) => (
+    {!bare && [30, 50, 70, 150, 170].map((x, i) => (
       <Line key={i} pts={[[x, 10 + i * 6], [x - 6, 60 + i * 6]]} sw={2.6} opacity={0.5} />
     ))}
     {/* swept wings */}
@@ -475,9 +566,13 @@ const peregrine: Recipe = () => (
     <Eye x={92} y={158} r={7} kind="angry" look={[0, 0.6]} brow={-2} />
     <Eye x={108} y={158} r={7} kind="angry" look={[0, 0.6]} brow={2} />
     <Poly pts={[[94, 170], [106, 170], [100, 184]]} fill="#ffd34d" sw={3} />
-    <Pebble x={52} y={170} r={9} />
-    <Pebble x={150} y={176} r={7} />
-    <Pebble x={170} y={150} r={5} />
+    {!bare && (
+      <>
+        <Pebble x={52} y={170} r={9} />
+        <Pebble x={150} y={176} r={7} />
+        <Pebble x={170} y={150} r={5} />
+      </>
+    )}
   </>
 );
 
@@ -509,7 +604,7 @@ const spider: Recipe = () => (
 
 // ───────────────────────────── Fleetwood & Blackpool
 
-const starling: Recipe = () => {
+const starling: Recipe = ({ bare }) => {
   // a body that is half bird, half murmuration
   const dots: [number, number, number][] = [];
   for (let i = 0; i < 46; i++) {
@@ -519,11 +614,11 @@ const starling: Recipe = () => {
   }
   return (
     <>
-      {dots.map(([x, y, r], i) => (
+      {!bare && dots.map(([x, y, r], i) => (
         <path key={i} d={`M${x - r * 1.6},${y} q${r * 0.8},${-r * 1.2} ${r * 1.6},0 q${r * 0.8},${-r * 1.2} ${r * 1.6},0`} fill="none" stroke="#1d1a2b" strokeWidth={1.8} strokeLinecap="round" opacity={0.85} />
       ))}
-      <Swirl x={34} y={150} s={0.9} rot={20} />
-      <Swirl x={160} y={36} s={0.7} rot={-160} />
+      {!bare && <Swirl x={34} y={150} s={0.9} rot={20} />}
+      {!bare && <Swirl x={160} y={36} s={0.7} rot={-160} />}
       <BirdLeg x={92} y={150} len={14} fill="#ff9fb5" />
       <BirdLeg x={110} y={150} len={14} fill="#ff9fb5" />
       <Blob cx={100} cy={118} rx={36} ry={36} fill="#3f4a6b" sketch />
@@ -543,9 +638,9 @@ const starling: Recipe = () => {
   );
 };
 
-const gull: Recipe = () => (
+const gull: Recipe = ({ bare }) => (
   <>
-    <Ground x={100} y={188} w={80} />
+    {!bare && <Ground x={100} y={188} w={80} />}
     <Shape pts={[[56, 120], [22, 112], [30, 132], [60, 138]]} fill="#3b3848" />
     <BirdLeg x={86} y={164} len={16} fill="#ffb3a3" toe={8} />
     <BirdLeg x={112} y={164} len={16} fill="#ffb3a3" toe={8} />
@@ -570,9 +665,13 @@ const gull: Recipe = () => (
       <Poly pts={[[146, 96], [138, 88], [138, 106]]} fill="#ffcf73" sw={3} />
       <Scribble x={156} y={92} w={26} h={6} n={6} color="#c97a1e" opacity={0.7} />
     </g>
-    <Flame x={74} y={186} s={0.7} />
-    <Flame x={128} y={186} s={0.55} />
-    <Flame x={36} y={60} s={0.8} rot={-14} />
+    {!bare && (
+      <>
+        <Flame x={74} y={186} s={0.7} />
+        <Flame x={128} y={186} s={0.55} />
+        <Flame x={36} y={60} s={0.8} rot={-14} />
+      </>
+    )}
   </>
 );
 

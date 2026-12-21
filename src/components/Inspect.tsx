@@ -3,6 +3,7 @@ import { MONSTER, RARITY, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS } from '../data/elements';
 import { useSave } from '../engine/save';
 import { CardView, tiltTo } from './Card';
+import { SCENES } from '../doodle/scenes';
 
 /** Big card view: drag (or tilt the phone) to move the shine, with the flavour text underneath. */
 export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) {
@@ -33,6 +34,7 @@ export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) 
         <div className="marker text-xl">
           {m.name} <span className="text-base opacity-70">the {m.animal}</span>
         </div>
+        {SCENES[card.id] && <div className="mt-0.5 text-base italic opacity-80">Card art: “{SCENES[card.id].title}”</div>}
         <div className="mt-1">“{m.flavour}”</div>
         <div className="mt-2 flex flex-wrap gap-x-3 text-base opacity-80">
           <span>
