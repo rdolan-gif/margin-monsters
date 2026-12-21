@@ -1,7 +1,7 @@
 // Scene kit: scenery parts for card illustrations (skies, water, buildings, flowers, the Tower...)
 // plus <Mon> to drop any monster recipe into a scene. All drawn with the doodle parts and the pen.
 import type { ReactNode } from 'react';
-import { RECIPES } from './registry';
+import type { Recipe } from './monsters';
 import { Blob, Ink, Line, Poly, usePen } from './parts';
 
 export interface Scene {
@@ -13,6 +13,13 @@ export interface Scene {
 }
 
 export type P = [number, number];
+
+// The registry hands its recipes over when it loads, so this kit never imports the registry
+// (that import made a loop: registry → art files → scene kit → registry).
+let RECIPES: Record<string, Recipe> = {};
+export function setSceneRecipes(r: Record<string, Recipe>) {
+  RECIPES = r;
+}
 
 // ───────────────────────────── scenery parts
 
