@@ -35,31 +35,28 @@ export function texture(pattern: string, colour: string, opacity = 0.35) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+/** All eight elements, in the order the chart is shown. */
+export const WHEEL: Element[] = ['blaze', 'splash', 'sprout', 'rock', 'zap', 'gust', 'frost', 'spook'];
+
 /**
- * The element wheel (used by Element Dash). Each element beats the next two round the circle
- * and loses to the two before it; the other three are a draw.
+ * The element chart: common-sense matchups (water puts out fire, fire burns plants...).
+ * Every element beats exactly two and is beaten by exactly two. Spook beats Spook: it takes a
+ * ghost to catch a ghost.
  */
-export const WHEEL: Element[] = ['blaze', 'frost', 'sprout', 'rock', 'zap', 'splash', 'gust', 'spook'];
-const VERBS: Record<Element, [string, string]> = {
-  blaze: ['melts', 'burns'],
-  frost: ['nips', 'cracks'],
-  sprout: ['roots through', 'grounds'],
-  rock: ['earths', 'dams'],
-  zap: ['shocks', 'storms through'],
-  splash: ['rains out', 'washes away'],
-  gust: ['blows away', 'blows out'],
-  spook: ['spooks', 'chills'],
+export const CHART: Record<Element, [Element, string][]> = {
+  blaze: [['sprout', 'burns'], ['frost', 'melts']],
+  splash: [['blaze', 'puts out'], ['rock', 'wears down']],
+  sprout: [['splash', 'drinks up'], ['rock', 'cracks']],
+  rock: [['zap', 'grounds'], ['frost', 'smashes']],
+  zap: [['splash', 'shocks'], ['gust', 'strikes']],
+  gust: [['blaze', 'blows out'], ['spook', 'blows away']],
+  frost: [['sprout', 'nips'], ['gust', 'freezes']],
+  spook: [['spook', 'scares'], ['zap', 'haunts']],
 };
 /** The two elements that `e` beats. */
-export const beatenBy = (e: Element): Element[] => {
-  const i = WHEEL.indexOf(e);
-  return [WHEEL[(i + 1) % 8], WHEEL[(i + 2) % 8]];
-};
-/** The two elements that beat `e`. */
-export const beaters = (e: Element): Element[] => {
-  const i = WHEEL.indexOf(e);
-  return [WHEEL[(i + 7) % 8], WHEEL[(i + 6) % 8]];
-};
-export const beats = (a: Element, b: Element) => beatenBy(a).includes(b);
-/** "Gust blows away Spook" */
-export const beatLine = (a: Element, b: Element) => `${ELEMENTS[a].name} ${VERBS[a][beatenBy(a).indexOf(b)]} ${ELEMENTS[b].name}`;
+export const strongAgainst = (e: Element): Element[] => CHART[e].map(([t]) => t);
+/** The elements that beat `e`. */
+export const beaters = (e: Element): Element[] => WHEEL.filter((a) => strongAgainst(a).includes(e));
+export const beats = (a: Element, b: Element) => strongAgainst(a).includes(b);
+/** "Splash puts out Blaze" */
+export const beatLine = (a: Element, b: Element) => `${ELEMENTS[a].name} ${CHART[a].find(([t]) => t === b)?.[1] ?? 'beats'} ${ELEMENTS[b].name}`;

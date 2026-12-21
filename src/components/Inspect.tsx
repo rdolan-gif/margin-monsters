@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MONSTER, RARITY, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS } from '../data/elements';
+import { Matchups } from './ElementChart';
 import { useSave } from '../engine/save';
 import { CardView, tiltTo } from './Card';
 import { sfx } from '../engine/sfx';
@@ -50,6 +51,7 @@ export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) 
           {card.shiny && <span>✨ Shiny colour variant</span>}
           <span>You've got ×{save.cards[card.id] ?? 0}</span>
         </div>
+        <Matchups e={m.element} />
       </div>
       <button className="btn mt-4" onClick={onClose}>
         Close

@@ -1,9 +1,10 @@
 // ELEMENT DASH (30 s, 3 lives): a monster charges down the page. Tap the element that beats it
 // before it reaches you. Every right answer makes the next one charge faster. Wrong answers show
-// the rule, so the element wheel teaches itself.
+// the rule, so the element chart teaches itself.
 import { useEffect, useRef, useState } from 'react';
 import { MONSTERS, type Monster } from '../data/cards';
-import { ELEMENTS, WHEEL, beatLine, beaters, beatenBy, type Element } from '../data/elements';
+import { ElementChart } from '../components/ElementChart';
+import { ELEMENTS, WHEEL, beatLine, beaters, strongAgainst, type Element } from '../data/elements';
 import { MonsterImg } from '../doodle/render';
 import { sfx } from '../engine/sfx';
 import { burstAt, shakeScreen } from '../engine/fx';
@@ -29,9 +30,11 @@ function newRound(prev: Round | null, charge: number): Round {
   const winners = beaters(mon.element);
   const answer = winners[Math.floor(Math.random() * 2)];
   // decoys: mostly elements that LOSE to it (the tempting wrong answers), never the other winner
-  const losers = shuffle(beatenBy(mon.element));
-  const others = shuffle(WHEEL.filter((e) => e !== mon.element && !winners.includes(e) && !losers.includes(e)));
-  const decoys = [losers[0], Math.random() < 0.5 ? losers[1] : others[0]];
+  const losers = shuffle(strongAgainst(mon.element).filter((e) => !winners.includes(e)));
+  const others = shuffle(WHEEL.filter((e) => !winners.includes(e) && !losers.includes(e)));
+  const d1 = losers[0] ?? others[0];
+  const d2 = Math.random() < 0.5 && losers[1] ? losers[1] : others.find((e) => e !== d1)!;
+  const decoys = [d1, d2];
   return { key: Date.now() + Math.random(), mon, answer, options: shuffle([answer, ...decoys]), charge };
 }
 
@@ -83,8 +86,7 @@ export function Dash({ onEnd, onQuit }: { onEnd: (score: number, extra: { best: 
     shakeScreen('heavy');
     navigator.vibrate?.([40, 30, 40]);
     setHit({ key: Date.now(), good: false });
-    const w = beaters(r.mon.element);
-    setHint({ text: `${why === 'late' ? 'Too slow! ' : ''}${ELEMENTS[w[0]].icon} ${beatLine(w[0], r.mon.element)}, and ${ELEMENTS[w[1]].icon} ${ELEMENTS[w[1]].name} works too`, key: Date.now() });
+    setHint({ text: `${why === 'late' ? 'Too slow! ' : ''}${ELEMENTS[r.answer].icon} ${beatLine(r.answer, r.mon.element)}!`, key: Date.now() });
     st.current.paused = performance.now() + 1300;
     if (st.current.lives <= 0) {
       st.current.round = null;
@@ -222,15 +224,8 @@ export function Dash({ onEnd, onQuit }: { onEnd: (score: number, extra: { best: 
             {count}
           </div>
           <div className="note max-w-[300px] rotate-1 p-3 text-center text-lg leading-snug">
-            A monster's charging! Tap an element that beats it before it reaches you. Each element beats the next two round the wheel:
-            <div className="mt-2 flex flex-wrap justify-center gap-x-1 text-2xl">
-              {WHEEL.map((e, i) => (
-                <span key={e}>
-                  {ELEMENTS[e].icon}
-                  {i < WHEEL.length - 1 ? <span className="text-base">→</span> : <span className="text-base">↩</span>}
-                </span>
-              ))}
-            </div>
+            A monster's charging! Tap an element that beats it before it reaches you.
+            <ElementChart compact />
           </div>
         </div>
       )}

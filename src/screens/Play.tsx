@@ -1,5 +1,7 @@
 // The games menu: the daily scratch card, solo games, and 2-player games for one phone.
+import { useState } from 'react';
 import { MonsterImg } from '../doodle/render';
+import { ElementChart } from '../components/ElementChart';
 import { today, useSave } from '../engine/save';
 
 export type Game = 'catch' | 'pairs' | 'duo' | 'dash' | 'scratch' | 'quickdraw' | 'tug' | 'showdown' | null;
@@ -51,6 +53,7 @@ function Row({ g, onPlay, best }: { g: Entry; onPlay: (g: Game) => void; best?: 
 export function Play({ onPlay }: { onPlay: (g: Game) => void }) {
   const save = useSave();
   const ready = save.lastScratch !== today();
+  const [chart, setChart] = useState(false);
   return (
     <div className="mx-auto max-w-[440px] px-4 pb-6 pt-2">
       <h1 className="marker text-center text-4xl">Games</h1>
@@ -69,6 +72,21 @@ export function Play({ onPlay }: { onPlay: (g: Game) => void }) {
         </div>
         {ready && <div className="marker grid h-11 w-11 place-items-center rounded-full border-[3px] border-ink bg-white text-xl">▶</div>}
       </button>
+
+      <button className="btn btn-blue mt-4 w-full !py-2 !text-lg" onClick={() => setChart(true)}>
+        📖 Element chart: what beats what?
+      </button>
+      {chart && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#1d1a2b]/75 p-4" onClick={() => setChart(false)}>
+          <div className="note my-auto w-full max-w-[360px] p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="marker mb-2 text-center text-2xl">Element chart</div>
+            <ElementChart />
+            <button className="btn btn-yellow mt-3 w-full" onClick={() => setChart(false)}>
+              Got it!
+            </button>
+          </div>
+        </div>
+      )}
 
       <h2 className="marker mb-2 mt-6 text-2xl">🎮 Solo</h2>
       <div className="flex flex-col gap-4">

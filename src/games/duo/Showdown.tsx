@@ -2,7 +2,7 @@
 // locks you out for that round. First to 5.
 import { useEffect, useRef, useState } from 'react';
 import { MONSTERS, type Monster } from '../../data/cards';
-import { ELEMENTS, WHEEL, beatLine, beaters, beatenBy, type Element } from '../../data/elements';
+import { ELEMENTS, WHEEL, beatLine, beaters, strongAgainst, type Element } from '../../data/elements';
 import { MonsterImg } from '../../doodle/render';
 import { sfx } from '../../engine/sfx';
 import { shakeScreen } from '../../engine/fx';
@@ -20,10 +20,13 @@ function newRound(prev?: Monster): Round {
   let mon: Monster;
   do mon = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
   while (prev && mon.element === prev.element);
-  const win = beaters(mon.element)[Math.floor(Math.random() * 2)];
-  const losers = beatenBy(mon.element);
-  const others = WHEEL.filter((e) => e !== mon.element && !beaters(mon.element).includes(e) && !losers.includes(e));
-  const set = [win, losers[Math.floor(Math.random() * 2)], others[Math.floor(Math.random() * others.length)]];
+  const winners = beaters(mon.element);
+  const win = winners[Math.floor(Math.random() * winners.length)];
+  const losers = strongAgainst(mon.element).filter((e) => !winners.includes(e));
+  const others = WHEEL.filter((e) => !winners.includes(e) && !losers.includes(e));
+  const decoy1 = losers.length ? losers[Math.floor(Math.random() * losers.length)] : others[0];
+  const rest = others.filter((e) => e !== decoy1);
+  const set = [win, decoy1, rest[Math.floor(Math.random() * rest.length)]];
   // same three choices, in a different order at each end
   return { mon, options: { 1: shuffle(set), 2: shuffle(set) } };
 }
@@ -65,7 +68,8 @@ export function Showdown({ onEnd, onQuit }: { onEnd: (w: Who, wins: [number, num
       setLocked(lockRef.current);
       if (lockRef.current[1] && lockRef.current[2]) {
         done.current = true;
-        setResult({ who: null, text: `${ELEMENTS[w[0]].icon} ${beatLine(w[0], round.mon.element)}` });
+        const a = round.options[1].find((x) => w.includes(x)) ?? w[0];
+        setResult({ who: null, text: `${ELEMENTS[a].icon} ${beatLine(a, round.mon.element)}` });
         timer.current = window.setTimeout(next, 2000);
       }
     }

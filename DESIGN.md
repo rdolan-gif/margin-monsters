@@ -57,8 +57,16 @@ We take the *feel* (doodle linework, pastel colours, joke names, holo rares). We
 Blaze, Splash, Sprout, Zap, Frost, Rock, Gust, Spook.
 
 - Each element has a colour family, an icon and a doodled background texture for its card.
-- The element wheel is used only by the Element Dash mini-game: each element beats two others and loses to two.
-- **The wheel (as built):** Blaze → Frost → Sprout → Rock → Zap → Splash → Gust → Spook → (back to Blaze). Each element beats the next two round the circle: Blaze melts Frost and burns Sprout, Frost nips Sprout and cracks Rock, Sprout roots through Rock and grounds Zap, Rock earths Zap and dams Splash, Zap shocks Splash and storms through Gust, Splash rains out Gust and washes away Spook, Gust blows away Spook and blows out Blaze, Spook spooks Blaze and chills Frost.
+- **The element chart (Dec 2026, replaced the old wheel, which players found confusing):** common-sense matchups. Every element beats exactly two and is beaten by exactly two.
+  - 🔥 Blaze burns Sprout, melts Frost
+  - 💧 Splash puts out Blaze, wears down Rock
+  - 🌱 Sprout drinks up Splash, cracks Rock
+  - 🪨 Rock grounds Zap, smashes Frost
+  - ⚡ Zap shocks Splash, strikes Gust
+  - 🌀 Gust blows out Blaze, blows away Spook
+  - ❄️ Frost nips Sprout, freezes Gust
+  - 👻 Spook scares Spook (it takes a ghost to catch a ghost), haunts Zap
+- Used by Element Dash and Element Showdown. The chart is on the Games screen ("Element chart" button), in the Element Dash intro, and every card's Inspect panel shows *Strong vs* and *Weak vs*.
 
 ---
 
@@ -151,7 +159,7 @@ Every mini-game is **quick, snappy and exciting**: rounds of 20–40 seconds, in
 3. **Element Dash** (30 s):
    - A monster charges in. Tap the element that beats it (one of 3 buttons) before it reaches you.
    - The timer shrinks with every correct answer. 3 lives.
-   - Teaches the element wheel without ever explaining it.
+   - Teaches the element chart; a wrong answer shows the rule ("Zap strikes Gust!").
 4. **Scratch Card** (10 s, once per day):
    - Scratch three panels with your finger. Match 3 to win a pack, and every scratch pays some tokens.
    - A quick daily hit of excitement.
@@ -244,7 +252,7 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ## 12. Open questions
 
-- **Doodle Duel battle mode (on hold, possible later update):** a *light* battle mode, not a full deck-building battle game. Each player picks 3 monsters from their binder; each card gets one joke attack named in its flavour (e.g. Snatchdaw's *Chip Snatch*). The element wheel decides most fights so team choice beats owning rares; rarity adds only a small bonus and shinies are cosmetic. 2-minute best-of-3 rounds, pass-and-play on one phone or vs the computer for tokens. Use our own names and rules (no terms or look lifted from any existing battle game). Best after trade codes, and a good fit alongside the rebrand. Not started: the user said hold off for now.
+- **Doodle Duel battle mode (on hold, possible later update):** a *light* battle mode, not a full deck-building battle game. Each player picks 3 monsters from their binder; each card gets one joke attack named in its flavour (e.g. Snatchdaw's *Chip Snatch*). The element chart decides most fights so team choice beats owning rares; rarity adds only a small bonus and shinies are cosmetic. 2-minute best-of-3 rounds, pass-and-play on one phone or vs the computer for tokens. Use our own names and rules (no terms or look lifted from any existing battle game). Best after trade codes, and a good fit alongside the rebrand. Not started: the user said hold off for now.
 - **Rebrand to a cartoon adventure style (done Dec 2026, see section 2):** the user wants to move away from the comic-book look inherited from PackDraft: the "KA-POW!/RIIIP!" sound-effect words, halftone dots, spinning sunburst rays and comic stingers in the pack reveal. Replace them with a cartoon adventure feel (think treasure maps, expeditions, field journals, discovery moments), restyling the pack reveal, rarity tells, buttons and screens to match. The doodle monsters and the card art stay. To be scoped and confirmed with the user before starting; do it as its own milestone.
 
 - **Final name:** not decided. Use *Margin Monsters* as the working title in code and UI so it's easy to rename later (one constant). Shortlist: *Margin Monsters*, *Biro Beasts*, *Scribblings*, *Inkimals*, *Sketchlings*.
