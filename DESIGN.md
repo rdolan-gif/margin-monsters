@@ -210,6 +210,8 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ## 11. Build plan
 
+**Status (Dec 2026):** milestones 1–5 are built and released: all 120 Set 1 monsters (40 per region, 15 per element), unique scene art for every Rare, Holo, Full Art and Red Pen card, shinies, region packs, five mini-games, trading, Swap Shop, trophies and the binder cover. Next candidates: the cartoon adventure rebrand and the Doodle Duel battle mode (both in section 12).
+
 **Urgent:** the players are on holiday in Cornwall **right now**, so get a playable build onto their phones as fast as possible, then improve it daily. Every milestone must end with a release to GitHub Pages they can play.
 
 1. **Playable fast (first priority, aim for the first day):**

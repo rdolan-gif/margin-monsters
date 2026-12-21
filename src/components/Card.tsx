@@ -94,9 +94,9 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
         <div className="mm-art">
           {r === 'holo' && <div className="mm-holo" />}
           {scene ? (
-            <img className="mm-scene" src={sceneUri(card.id, r === 'secret')} alt={`${m.name}: ${scene.title}`} draggable={false} />
+            <img className="mm-scene" src={sceneUri(card.id, r === 'secret', interactive)} alt={`${m.name}: ${scene.title}`} draggable={false} />
           ) : (
-            <MonsterImg id={m.id} redpen={r === 'secret'} shiny={card.shiny} />
+            <MonsterImg id={m.id} redpen={r === 'secret'} shiny={card.shiny} crisp={interactive} />
           )}
         </div>
         <div className="mm-info">

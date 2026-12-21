@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CARDS, GAME_NAME, type Card } from './data/cards';
+import { CARDS, GAME_NAME, MONSTERS, type Card } from './data/cards';
 import { TOKENS_PER_PACK, addPacks, bump, bumpMax, claimDaily, getSave, openPack, spendScratch, today, useSave } from './engine/save';
 import type { SwapDeal } from './engine/swapshop';
 import { Swap } from './components/Swap';
@@ -7,7 +7,8 @@ import { TrophyWatcher } from './components/Trophies';
 import { InstallHint, Welcome } from './components/Welcome';
 import { PACK_KINDS, makePack, type PackKind } from './engine/packs';
 import { isMuted, setMuted, sfx } from './engine/sfx';
-import { MonsterImg } from './doodle/render';
+import { MonsterImg, warmUp } from './doodle/render';
+import { SCENES } from './doodle/registry';
 import { Binder } from './components/Binder';
 import { Inspect } from './components/Inspect';
 import { PackOpener } from './components/PackOpener';
@@ -21,6 +22,9 @@ import { PAYOUT } from './engine/economy';
 
 type Tab = 'packs' | 'play' | 'swap' | 'binder';
 type Game = 'catch' | 'snap' | 'duo' | 'dash' | 'scratch' | null;
+
+// draw every monster in the background shortly after start-up
+setTimeout(() => warmUp([...MONSTERS.map((m) => m.id), ...Object.keys(SCENES).map((id) => 'scene:' + id)]), 2500);
 
 export default function App() {
   const save = useSave();

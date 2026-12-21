@@ -48,6 +48,18 @@ export const TROPHIES: Trophy[] = [
   { id: 'ten', title: 'Getting Started', desc: 'Collect 10 different cards', sticker: 'puffin', reward: 1, progress: (s) => [Math.min(10, owned(s).length), 10] },
   { id: 'thirty', title: 'Proper Collector', desc: 'Collect 30 different cards', sticker: 'seal', reward: 2, unlocks: 'Proper Collector', progress: (s) => [Math.min(30, owned(s).length), 30] },
   { id: 'sixty', title: 'Binder Boss', desc: 'Collect 60 different cards', sticker: 'starling', reward: 3, unlocks: 'Binder Boss', progress: (s) => [Math.min(60, owned(s).length), 60] },
+  {
+    id: 'set1',
+    title: 'Margin Master',
+    desc: 'Complete Set 1: all 120 monsters',
+    sticker: '👑',
+    reward: 5,
+    unlocks: 'Margin Master',
+    progress: (s) => {
+      const base = CARDS.filter((c) => !c.variant && c.num <= 120);
+      return [base.filter((c) => s.cards[c.id]).length, base.length];
+    },
+  },
   { id: 'cornwall', title: 'Cornish Legend', desc: 'Complete the Cornwall section', sticker: 'chough', reward: 3, unlocks: 'Cornish Legend', progress: (s) => regionDone(s, 'cornwall') },
   { id: 'manchester', title: 'Proper Mancunian', desc: 'Complete the Manchester section', sticker: 'bee', reward: 3, unlocks: 'Proper Mancunian', progress: (s) => regionDone(s, 'manchester') },
   { id: 'fylde', title: 'Prom Royalty', desc: 'Complete the Fleetwood & Blackpool section', sticker: 'gull', reward: 3, unlocks: 'Prom Royalty', progress: (s) => regionDone(s, 'fylde') },

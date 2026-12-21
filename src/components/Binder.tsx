@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CARDS, MONSTER, RARITY, SHINIES, cardNumber, shinyOf, type Card } from '../data/cards';
 import { REGIONS, type Region } from '../data/elements';
 import { markSeen, useSave } from '../engine/save';
@@ -28,7 +28,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
   const w = Math.min(118, Math.floor((window.innerWidth - 64) / 3));
 
   return (
-    <div className="mx-auto max-w-[440px] px-3 pb-32 pt-3">
+    <div className="binder mx-auto max-w-[440px] px-3 pb-32 pt-3">
       <BinderCover pct={pct} />
       <div className="relative ml-4 mt-3">
         <div className="text-lg leading-snug">
@@ -36,7 +36,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
         </div>
       </div>
 
-      {SECTIONS.map((s) => {
+      {SECTIONS.map((s, si) => {
         const list = CARDS.filter((c) => (s.key === 'special' ? isSpecial(c) : !isSpecial(c) && MONSTER[c.monster].region === s.key)).sort((a, b) => a.num - b.num);
         const got = list.filter((c) => save.cards[c.id]).length;
         const pages: Card[][] = [];
@@ -57,6 +57,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
                 {[18, 50, 82].map((t) => (
                   <div key={t} className="absolute left-1.5 h-4 w-4 rounded-full border-[3px] border-ink bg-[#fdf8e8]" style={{ top: `${t}%` }} />
                 ))}
+                <LazyPage minHeight={Math.ceil(page.length / 3) * ((w * 35) / 25 + 34)} eager={si === 0 && pi === 0}>
                 <div className="grid grid-cols-3 justify-items-center gap-2">
                   {page.map((c) => {
                     const n = save.cards[c.id] ?? 0;
@@ -101,6 +102,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
                     );
                   })}
                 </div>
+                </LazyPage>
               </div>
             ))}
           </section>
@@ -108,4 +110,17 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
       })}
     </div>
   );
+}
+
+/** Renders a binder page only once it scrolls near the screen, so a full binder opens instantly. */
+function LazyPage({ children, minHeight, eager }: { children: ReactNode; minHeight: number; eager?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(!!eager);
+  useEffect(() => {
+    if (show || !ref.current) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setShow(true), { rootMargin: '700px 0px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [show]);
+  return show ? <>{children}</> : <div ref={ref} style={{ minHeight }} />;
 }

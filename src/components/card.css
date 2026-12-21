@@ -395,3 +395,7 @@ html.lite .mm-holo::before { animation: none; }
   padding: 0.15em 0.5em 0;
   transform: rotate(-7deg);
 }
+
+/* In the binder, dozens of cards are on screen: keep the holo shimmer, drop the extra sparkle and sheen loops. */
+.binder .mm-sheen,
+.binder .mm-spark { display: none; }

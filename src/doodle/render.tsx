@@ -1,7 +1,9 @@
 // Monsters are rendered once to SVG markup (with their own wobble filter inside) and shown as <img>.
 // The browser rasterises each image once, so binders, packs and mini-games stay smooth on phones.
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MONSTER } from '../data/cards';
+import { CARD, MONSTER } from '../data/cards';
+
+const CARD_RARITY = (id: string) => CARD[id]?.rarity;
 import { RECIPES, SCENES } from './registry';
 import patrickHand from '@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2?inline';
 import permanentMarker from '@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2?inline';
@@ -83,7 +85,15 @@ export function monsterSvg(id: string, opts: { redpen?: boolean; size?: number; 
 }
 
 const cache = new Map<string, string>();
-export function monsterUri(id: string, redpen = false, shiny = false) {
+export function monsterUri(id: string, redpen = false, shiny = false, crisp = false) {
+  if (!redpen && !shiny && !crisp) {
+    const png = baked.get(id);
+    if (png) return png;
+  }
+  return svgUri(id, redpen, shiny);
+}
+
+function svgUri(id: string, redpen: boolean, shiny: boolean) {
   const key = id + (redpen ? ':red' : '') + (shiny ? ':shiny' : '');
   let uri = cache.get(key);
   if (!uri) {
@@ -93,9 +103,10 @@ export function monsterUri(id: string, redpen = false, shiny = false) {
   return uri;
 }
 
-export function MonsterImg({ id, redpen, shiny, className, style }: { id: string; redpen?: boolean; shiny?: boolean; className?: string; style?: React.CSSProperties }) {
+/** `crisp` skips the baked bitmap and uses the vector drawing (for the big close-up view). */
+export function MonsterImg({ id, redpen, shiny, crisp, className, style }: { id: string; redpen?: boolean; shiny?: boolean; crisp?: boolean; className?: string; style?: React.CSSProperties }) {
   const m = MONSTER[id];
-  return <img src={monsterUri(id, redpen, shiny)} alt={m ? `${m.name} the ${m.animal}` : id} className={className} style={style} draggable={false} />;
+  return <img src={monsterUri(id, redpen, shiny, crisp)} alt={m ? `${m.name} the ${m.animal}` : id} className={className} style={style} draggable={false} />;
 }
 
 /** Scene art for a special card (see scenes.tsx), as an image. */
@@ -120,7 +131,9 @@ export function sceneSvg(cardId: string, redpen = false) {
   ));
 }
 
-export function sceneUri(cardId: string, redpen = false) {
+export function sceneUri(cardId: string, redpen = false, crisp = false) {
+  const png = crisp ? undefined : baked.get('scene:' + cardId);
+  if (png) return png;
   const key = 'scene:' + cardId;
   let uri = cache.get(key);
   if (!uri) {
@@ -128,4 +141,49 @@ export function sceneUri(cardId: string, redpen = false) {
     cache.set(key, uri);
   }
   return uri;
+}
+
+/** Pre-baked bitmaps of the monster drawings (the SVG wobble filter is costly to redraw at every size). */
+const baked = new Map<string, string>();
+const BAKE_SIZE = 480;
+
+/** Bake one drawing into a PNG once; afterwards monsterUri/sceneUri hand out the bitmap.
+ *  Ids are monster ids, or 'scene:<cardId>' for card scenes. */
+function bake(id: string): Promise<void> {
+  const scene = id.startsWith('scene:') ? SCENES[id.slice(6)] : null;
+  const w = scene ? scene.w * 2.4 : BAKE_SIZE;
+  const h = scene ? scene.h * 2.4 : BAKE_SIZE;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        cv.getContext('2d')!.drawImage(img, 0, 0, w, h);
+        cv.toBlob((b) => {
+          if (b) baked.set(id, URL.createObjectURL(b));
+          resolve();
+        }, 'image/png');
+      } catch {
+        resolve();
+      }
+    };
+    img.onerror = () => resolve();
+    // the Red Pen scenes are drawn in red ink, the rest normally
+    img.src = scene ? sceneUri(id.slice(6), CARD_RARITY(id.slice(6)) === 'secret') : svgUri(id, false, false);
+  });
+}
+
+/** Quietly bakes every monster in idle moments, so binders and packs never wait on drawing. */
+export function warmUp(ids: string[]) {
+  const queue = [...ids];
+  const idle: (cb: () => void) => void =
+    'requestIdleCallback' in window ? (cb) => (window as unknown as { requestIdleCallback: (cb: () => void, o?: object) => void }).requestIdleCallback(cb, { timeout: 3000 }) : (cb) => setTimeout(cb, 80);
+  const step = () => {
+    const id = queue.shift();
+    if (!id) return;
+    bake(id).then(() => idle(step));
+  };
+  idle(step);
 }
