@@ -7,8 +7,8 @@ export const TOKENS_PER_PANEL = 10;
 export const PAYOUT = {
   /** typical score ~300 → 46, great ~700 → 94 */
   catch: (score: number) => Math.round(10 + score * 0.12),
-  /** typical ~200 → 50, great ~450 → 100 */
-  snap: (score: number) => Math.round(10 + score * 0.2),
+  /** typical ~250 (one board and a bit) → 50, great ~550 → 98 */
+  pairs: (score: number) => Math.min(120, Math.round(10 + score * 0.16)),
   /** typical ~250 (12 right) → 55, great ~550 → 109 */
   dash: (score: number) => Math.round(10 + score * 0.18),
   /** one phone, so it all goes to this phone's binder; a win for the phone's owner (player 1) pays more */

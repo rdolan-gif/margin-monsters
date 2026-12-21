@@ -2,7 +2,7 @@
 import { MonsterImg } from '../doodle/render';
 import { today, useSave } from '../engine/save';
 
-export type Game = 'catch' | 'snap' | 'duo' | 'dash' | 'scratch' | 'quickdraw' | 'tug' | 'showdown' | null;
+export type Game = 'catch' | 'pairs' | 'duo' | 'dash' | 'scratch' | 'quickdraw' | 'tug' | 'showdown' | null;
 
 interface Entry {
   id: Game;
@@ -16,7 +16,7 @@ interface Entry {
 
 const SOLO: Entry[] = [
   { id: 'catch', title: 'Pencil Case Catch', blurb: 'Catch falling monsters, dodge the ink blots. Same element in a row = combo!', time: '30 sec', bg: '#ffc2df', mon: 'puffin', best: 'catch' },
-  { id: 'snap', title: 'Snap!', blurb: 'Slam SNAP when the top two cards match. Fast!', time: '20 sec', bg: '#ffe680', mon: 'pigeon', best: 'snap' },
+  { id: 'pairs', title: 'Peek Pairs', blurb: 'Peek at the monsters, then find the pairs from memory. Clear the board for a bonus!', time: '45 sec', bg: '#ffe680', mon: 'pigeon', best: 'pairs' },
   { id: 'dash', title: 'Element Dash', blurb: 'A monster charges! Tap the element that beats it. Faster and faster…', time: '30 sec', bg: '#d6c8ff', mon: 'adder', best: 'dash' },
 ];
 

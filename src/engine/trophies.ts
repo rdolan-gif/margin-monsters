@@ -72,7 +72,7 @@ export const TROPHIES: Trophy[] = [
   { id: 'packs25', title: 'Pack Rat', desc: 'Open 25 packs', sticker: 'rat', reward: 1, progress: (s) => [Math.min(25, s.opened), 25] },
   { id: 'catch', title: 'Mega Combo', desc: 'Hit a ×5 combo in Pencil Case Catch', sticker: '✏️', reward: 0, tokens: 40, progress: (s) => stat(s, 'catchCombo', 5) },
   { id: 'dash', title: 'Element Expert', desc: 'Get a 10 streak in Element Dash', sticker: '⚡', reward: 0, tokens: 40, unlocks: 'Element Expert', progress: (s) => stat(s, 'dashStreak', 10) },
-  { id: 'snap', title: 'Snappy', desc: 'Score 300 in solo Snap!', sticker: '👏', reward: 0, tokens: 40, progress: (s) => [Math.min(300, s.best.snap ?? 0), 300] },
+  { id: 'pairs', title: 'Sharp Memory', desc: 'Score 300 in Peek Pairs', sticker: '🧠', reward: 0, tokens: 40, progress: (s) => [Math.min(300, s.best.pairs ?? 0), 300] },
   { id: 'duo', title: 'Sibling Rivalry', desc: 'Play a 2-player game', sticker: 'pigeon', reward: 0, tokens: 40, progress: (s) => stat(s, 'duoGames', 1) },
   { id: 'scratch', title: 'Jackpot!', desc: 'Win a pack on the Daily Scratch Card', sticker: '🎟️', reward: 0, tokens: 30, progress: (s) => stat(s, 'scratchWins', 1) },
 ];

@@ -13,7 +13,8 @@ import { Inspect } from './components/Inspect';
 import { PackOpener } from './components/PackOpener';
 import { Reward, type RewardInfo } from './components/Reward';
 import { Catch } from './games/Catch';
-import { SnapDuo, SnapSolo } from './games/Snap';
+import { SnapDuo } from './games/Snap';
+import { Pairs } from './games/Pairs';
 import { Dash } from './games/Dash';
 import { Scratch } from './games/Scratch';
 import { PAYOUT } from './engine/economy';
@@ -198,7 +199,13 @@ export default function App() {
           }
         />
       )}
-      {game === 'snap' && <SnapSolo key={gameKey} onQuit={() => setGame(null)} onEnd={(score) => endGame({ game: 'snap', title: 'SNAPPED!', score, tokens: PAYOUT.snap(score), scored: true })} />}
+      {game === 'pairs' && (
+        <Pairs
+          key={gameKey}
+          onQuit={() => setGame(null)}
+          onEnd={(score, x) => endGame({ game: 'pairs', title: "TIME'S UP!", score, tokens: PAYOUT.pairs(score), scored: true, lines: x.boards ? [`${x.boards} board${x.boards === 1 ? '' : 's'} cleared`] : undefined })}
+        />
+      )}
       {game === 'duo' && <SnapDuo key={gameKey} onQuit={() => setGame(null)} onEnd={endDuo('duo', 'piles')} />}
       {game === 'quickdraw' && <QuickDraw key={gameKey} onQuit={() => setGame(null)} onEnd={endDuo('quickdraw', 'draws')} />}
       {game === 'tug' && <Tug key={gameKey} onQuit={() => setGame(null)} onEnd={endDuo('tug', 'tugs')} />}

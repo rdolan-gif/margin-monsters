@@ -143,9 +143,10 @@ Every mini-game is **quick, snappy and exciting**: rounds of 20–40 seconds, in
    - Catching the same element in a row builds a combo multiplier.
    - Golden monsters are worth 5×.
    - The speed ramps up throughout the round.
-2. **Snap!** (20 s per round):
-   - Cards flip onto a pile at speed. Slam SNAP the instant two in a row match: same monster for big points, same element for small points. A wrong snap costs a life.
-   - **2-player on one phone:** each player gets a SNAP button at their end of the screen, phone flat on the table. First to slam wins the pile. Best of 5 piles. Both players earn tokens, and the winner gets a bonus.
+2. **Peek Pairs** (45 s), which replaced solo Snap! in December 2026:
+   - A memory game. Each board is dealt face up for a 1.6 s peek, then flips face down. Flip two at a time to find pairs.
+   - A pair scores 20, plus 5 per pair in a row (up to +30). Clearing the board scores 50 + 10 per board and deals a bigger one (6, then 8, then 10 pairs).
+   - **Snap! (2-player only now)** on one phone: each player gets a SNAP button at their end of the screen, phone flat on the table. First to slam wins the pile. Best of 5 piles. Both players earn tokens, and the winner gets a bonus.
 3. **Element Dash** (30 s):
    - A monster charges in. Tap the element that beats it (one of 3 buttons) before it reaches you.
    - The timer shrinks with every correct answer. 3 lives.
@@ -169,7 +170,7 @@ Every mini-game is **quick, snappy and exciting**: rounds of 20–40 seconds, in
 
 **Balance:** mini-games sit next to the collection, never above it. The aim is "one more go", then rip a pack.
 
-**Token payouts (as built, `src/engine/economy.ts`):** 100 tokens = 1 pack. An ordinary round pays about half a pack and a great round about a whole pack. Catch: 10 + score × 0.12. Snap!: 10 + score × 0.2. Element Dash: 10 + score × 0.18. 2-player Snap!: 75 if player 1 (the phone's owner) wins, else 50. Scratch Card: 10 per panel, plus a whole pack for a match of 3 (about 1 in 3). Plus 3 welcome packs and a free daily pack.
+**Token payouts (as built, `src/engine/economy.ts`):** 100 tokens = 1 pack. An ordinary round pays about half a pack and a great round about a whole pack. Catch: 10 + score × 0.12. Peek Pairs: 10 + score × 0.16, capped at 120. Element Dash: 10 + score × 0.18. 2-player Snap!: 75 if player 1 (the phone's owner) wins, else 50. Scratch Card: 10 per panel, plus a whole pack for a match of 3 (about 1 in 3). Plus 3 welcome packs and a free daily pack.
 
 ## 7. Binder (the album)
 
