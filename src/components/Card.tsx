@@ -120,7 +120,7 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
         </div>
         <div className="mm-art">
           {r === 'holo' && <div className="mm-holo" />}
-          {!scene && !card.shiny && (r === 'common' || r === 'uncommon') && SCENES['bg:' + m.element] && (
+          {!scene && !card.shiny && r !== 'secret' && r !== 'holo' && r !== 'fullart' && SCENES['bg:' + m.element] && (
             <img className="mm-scene mm-bg" src={sceneUri('bg:' + m.element, false, interactive)} alt="" draggable={false} />
           )}
           {scene ? (

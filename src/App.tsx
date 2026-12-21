@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MONSTERS, type Card } from './data/cards';
+import { EVOLUTIONS, MONSTERS, type Card } from './data/cards';
 import { TOKENS_PER_PACK, addPacks, bump, bumpMax, getSave, openPack, spendScratch, useSave } from './engine/save';
 import { reportChallenge } from './engine/challenge';
 import { ChallengeWatcher } from './components/Challenge';
@@ -33,7 +33,7 @@ type Tab = 'home' | 'packs' | 'play' | 'swap' | 'binder';
 const DUO_NAMES: Record<string, string> = { duo: 'Snap! Face-off', quickdraw: 'Quick Draw', tug: 'Tug of War', showdown: 'Element Showdown' };
 
 // draw every monster in the background shortly after start-up
-setTimeout(() => warmUp([...MONSTERS.map((m) => m.id), ...Object.keys(SCENES).map((id) => 'scene:' + id)]), 2500);
+setTimeout(() => warmUp([...MONSTERS.map((m) => m.id), ...EVOLUTIONS.map((m) => m.id), ...Object.keys(SCENES).map((id) => 'scene:' + id)]), 2500);
 
 export default function App() {
   const save = useSave();
@@ -194,7 +194,7 @@ export default function App() {
 
       <TrophyWatcher />
       <ChallengeWatcher hidden={!!game || (!!pack && tab === 'packs')} />
-      {inspect && <Inspect card={inspect} onClose={() => setInspect(null)} />}
+      {inspect && <Inspect key={inspect.id} card={inspect} onClose={() => setInspect(null)} onSwap={setInspect} />}
 
       {game === 'catch' && (
         <Catch

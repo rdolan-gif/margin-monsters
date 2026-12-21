@@ -2,7 +2,7 @@
 // monster, and a snapshot of their album (what they own, and what they have spares of). Scanning a
 // friend's card adds them, or refreshes their snapshot if they're already a friend.
 import { CARD, CARDS, MONSTER, type Card } from '../data/cards';
-import { ALL_ORDERED, decode, encode, randomBytes } from './codes';
+import { ALL_ORDERED, SET_STAMP, decode, encode, randomBytes, sameSet } from './codes';
 import { getSave, patch, type Friend } from './save';
 
 const FRIEND = 4;
@@ -55,7 +55,7 @@ export function friendCode() {
     if (k > 1) spares[i >> 3] |= 1 << (i & 7);
   });
   const id = p.id.match(/../g)!.map((h) => parseInt(h, 16));
-  return encode([FRIEND, n, ...id, p.avatar, name.length, ...name, ...squash([...owned, ...spares])]);
+  return encode([FRIEND, ...SET_STAMP, ...id, p.avatar, name.length, ...name, ...squash([...owned, ...spares])]);
 }
 
 export type Added = { ok: true; friend: Friend; updated: boolean } | { ok: false; error: string };
@@ -65,14 +65,14 @@ export function addFriend(code: string): Added {
   const b = decode(code);
   if (!b) return { ok: false, error: "That code doesn't look right. Try scanning the QR code instead." };
   if (b[0] !== FRIEND) return { ok: false, error: "That's not a friend card. Ask them to show their friend card (Swap → Friends)." };
-  if (b[1] !== ALL_ORDERED.length) return { ok: false, error: 'Your games are different versions. Open the game on both phones with signal so they update, then try again.' };
-  const id = hex(b.slice(2, 6));
+  if (!sameSet(b, 1)) return { ok: false, error: 'Your games are different versions. Open the game on both phones with signal so they update, then try again.' };
+  const id = hex(b.slice(3, 7));
   if (id === ensureProfile().id) return { ok: false, error: "That's your own friend card! Scan theirs instead." };
-  const avatar = b[6];
-  const nl = b[7];
-  const name = new TextDecoder().decode(new Uint8Array(b.slice(8, 8 + nl))) || 'Friend';
+  const avatar = b[7];
+  const nl = b[8];
+  const name = new TextDecoder().decode(new Uint8Array(b.slice(9, 9 + nl))) || 'Friend';
   const bytes = Math.ceil(ALL_ORDERED.length / 8);
-  const bits = unsquash(b.slice(8 + nl), bytes * 2);
+  const bits = unsquash(b.slice(9 + nl), bytes * 2);
   const ownedBits = bits.slice(0, bytes);
   const spareBits = bits.slice(bytes);
   const owned: string[] = [];

@@ -9,7 +9,7 @@ import { burstAt, shakeScreen } from '../engine/fx';
 import { CardView } from '../components/Card';
 
 const DURATION = 20;
-const BASE = CARDS.filter((c) => RARITY[c.rarity].rank <= 2 && !c.variant);
+const BASE = CARDS.filter((c) => RARITY[c.rarity].rank <= 2 && !c.variant && c.num <= 200);
 
 interface PileCard {
   card: Card;

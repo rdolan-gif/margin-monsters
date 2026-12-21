@@ -253,6 +253,14 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ---
 
+## 11b. Set 2: Evolutions (pilot built Dec 2026)
+
+- **The plan:** at least three quarters of each region's monsters (about 30 per region) get a bolder, more stylised **stage 2**; fan favourites (Snatchdaw, Bin Raider…) also get an extravagant **stage 3**. Wacky and powerful-looking is the brief, but always original and clearly the same character.
+- **How you get them:** evolve in the binder. Tap a monster you own → *Evolves into ???* → power it up with **spare cards of the same element** (5 for stage 2, 8 for stage 3). You keep the monster you evolved from. Evolutions aren't in packs yet (Set 2 packs could add them later).
+- **Rarity roll:** stage 2 cards are Uncommons (the new drawing on its element backdrop), stage 3 cards are Rares with their own scene. Every evolution also has a **Holo printing**: evolving gives the Holo 15% of the time at stage 2 and 30% at stage 3.
+- **Numbering:** evolutions are numbered EVO 01+ (set numbers 201+), with their own *Evolved* binder section. Friend and binder codes carry a 2-byte stamp of the card list instead of a card count, so the set can grow past 255 cards.
+- **Pilot (6 designs):** Snatchdaw → Grabdaw (master thief) → Chip Tyrant (Jackdaw King, scene "The Throne of Trays"); Bin Raider → Bin Baron → Wheelie Warlord (scene "Midnight Bin Run"); Sparky Coo → Thunder Coo; Pinchy McCrabface → Crabmageddon.
+
 ## 12. Open questions
 
 - **Doodle Duel battle mode (on hold, possible later update):** a *light* battle mode, not a full deck-building battle game. Each player picks 3 monsters from their binder; each card gets one joke attack named in its flavour (e.g. Snatchdaw's *Chip Snatch*). The element chart decides most fights so team choice beats owning rares; rarity adds only a small bonus and shinies are cosmetic. 2-minute best-of-3 rounds, pass-and-play on one phone or vs the computer for tokens. Use our own names and rules (no terms or look lifted from any existing battle game). Best after trade codes, and a good fit alongside the rebrand. Not started: the user said hold off for now.

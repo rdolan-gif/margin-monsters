@@ -40,7 +40,7 @@ export function makePack(opts: { first?: boolean; kind?: PackKind; hitFloor?: Ra
   const kind = opts.kind ?? 'standard';
   const out: Card[] = [];
   const pool = (r: Rarity) => {
-    const all = CARDS.filter((c) => c.rarity === r);
+    const all = CARDS.filter((c) => c.rarity === r && c.num <= 200); // evolutions come from evolving, not packs
     if (kind === 'standard' || Math.random() > REGION_BIAS) return all;
     const local = all.filter((c) => regionOf(c) === kind);
     return local.length ? local : all;

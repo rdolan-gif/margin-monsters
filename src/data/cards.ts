@@ -9,6 +9,7 @@ import { MANCHESTER_B_CARDS, MANCHESTER_B_MONSTERS } from './set-manchester-b';
 import { FYLDE_A_CARDS, FYLDE_A_MONSTERS } from './set-fylde-a';
 import { FYLDE_B_CARDS, FYLDE_B_MONSTERS } from './set-fylde-b';
 import { FULLART_CARDS } from './set-fullarts';
+import { EVO_CARDS, EVO_MONSTERS } from './set-evo';
 
 export const GAME_NAME = 'Margin Monsters';
 export const SET_SIZE = 120;
@@ -22,6 +23,9 @@ export interface Monster {
   region: Region;
   element: Element;
   flavour: string;
+  /** Evolutions: the monster this one evolves from, and its stage (2 or 3). */
+  evolvesFrom?: string;
+  stage?: 2 | 3;
 }
 
 export interface Card {
@@ -74,7 +78,9 @@ export const MONSTERS: Monster[] = [
 
 MONSTERS.push(...CORNWALL_MONSTERS, ...MANCHESTER_MONSTERS, ...FYLDE_MONSTERS, ...CORNWALL_A_MONSTERS, ...CORNWALL_B_MONSTERS, ...MANCHESTER_A_MONSTERS, ...MANCHESTER_B_MONSTERS, ...FYLDE_A_MONSTERS, ...FYLDE_B_MONSTERS);
 
-export const MONSTER: Record<string, Monster> = Object.fromEntries(MONSTERS.map((m) => [m.id, m]));
+/** Evolved monsters live apart from MONSTERS (the 120 Set 1 base monsters the games pick from). */
+export const EVOLUTIONS: Monster[] = EVO_MONSTERS;
+export const MONSTER: Record<string, Monster> = Object.fromEntries([...MONSTERS, ...EVO_MONSTERS].map((m) => [m.id, m]));
 
 const BASE: [string, number, Rarity][] = [
   ['jackdaw', 1, 'rare'],
@@ -108,6 +114,7 @@ const BASE: [string, number, Rarity][] = [
   ...FYLDE_A_CARDS,
   ...FYLDE_B_CARDS,
   ...FULLART_CARDS,
+  ...EVO_CARDS,
 ];
 
 export const CARDS: Card[] = [
@@ -119,6 +126,8 @@ export const CARDS: Card[] = [
   { id: 'gull-123', monster: 'gull', num: 123, rarity: 'fullart' },
   { id: 'bee-124', monster: 'bee', num: 124, rarity: 'secret' },
   { id: 'starling-125', monster: 'starling', num: 125, rarity: 'secret' },
+  // every evolution also comes as a Holo printing
+  ...EVO_CARDS.map(([monster, num]) => ({ id: `${monster}-holo`, monster, num, rarity: 'holo' as Rarity, variant: 'holo' as const })),
 ];
 
 /** Every main-set card (001–120, not the specials) also exists as a Shiny. */
@@ -129,4 +138,4 @@ export const shinyOf = (c: Card) => SHINIES.find((s) => s.id === `${c.id}-shiny`
 export const CARD: Record<string, Card> = Object.fromEntries([...CARDS, ...SHINIES].map((c) => [c.id, c]));
 
 export const cardNumber = (c: Card) =>
-  c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;
+  c.num > 200 ? `EVO ${String(c.num - 200).padStart(2, '0')}${c.variant ? '★' : ''}` : c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;

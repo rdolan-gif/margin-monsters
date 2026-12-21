@@ -62,6 +62,13 @@ export const cardByKey = (k: number) => BY_KEY.get(k);
 
 /** Every collectable card in a fixed order, for binder bitsets. */
 export const ALL_ORDERED = [...CARDS, ...SHINIES].sort((a, b) => cardKey(a) - cardKey(b));
+/** Two bytes that change whenever the card list changes, so codes from different game versions are spotted. */
+export const SET_STAMP: [number, number] = (() => {
+  let a = 0x2468;
+  for (const c of ALL_ORDERED) for (const ch of c.id) a = ((a * 33) ^ ch.charCodeAt(0)) & 0xffff;
+  return [a >> 8, a & 0xff];
+})();
+export const sameSet = (b: number[], at: number) => b[at] === SET_STAMP[0] && b[at + 1] === SET_STAMP[1];
 export const cardIdsToKeys = (ids: string[]) => ids.map((id) => cardKey(CARD[id]));
 
 export function randomBytes(n: number) {

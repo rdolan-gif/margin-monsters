@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { EvolvePanel, EvolveScene } from './Evolve';
 import { MONSTER, RARITY, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS } from '../data/elements';
 import { Matchups } from './ElementChart';
@@ -8,7 +9,8 @@ import { sfx } from '../engine/sfx';
 import { SCENES } from '../doodle/registry';
 
 /** Big card view: drag (or tilt the phone) to move the shine, with the flavour text underneath. */
-export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) {
+export function Inspect({ card, onClose, onSwap }: { card: Card; onClose: () => void; onSwap?: (c: Card) => void }) {
+  const [evolving, setEvolving] = useState(false);
   const save = useSave();
   const m = MONSTER[card.monster];
   const wrap = useRef<HTMLDivElement>(null);
@@ -52,10 +54,12 @@ export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) 
           <span>You've got ×{save.cards[card.id] ?? 0}</span>
         </div>
         <Matchups e={m.element} />
+        <EvolvePanel card={card} onEvolve={() => setEvolving(true)} />
       </div>
       <button className="btn mt-4" onClick={onClose}>
         Close
       </button>
+      {evolving && <EvolveScene from={card} onDone={(c) => (setEvolving(false), c && onSwap?.(c))} />}
     </div>
   );
 }

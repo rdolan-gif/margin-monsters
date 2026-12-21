@@ -6,7 +6,7 @@
 // their cards back (only do that if the other phone never took them!).
 // Binder compare: a code holding a bitset of everything you own, to see who has what.
 import { CARD, MONSTER, type Card } from '../data/cards';
-import { ALL_ORDERED, cardByKey, cardKey, decode, encode, randomBytes } from './codes';
+import { ALL_ORDERED, SET_STAMP, cardByKey, cardKey, decode, encode, randomBytes, sameSet } from './codes';
 import { addCards, bump, getSave, patch, removeCards } from './save';
 
 const OFFER = 1;
@@ -91,7 +91,7 @@ export function binderCode() {
   ALL_ORDERED.forEach((c, i) => {
     if (owned[c.id]) bits[i >> 3] |= 1 << (i & 7);
   });
-  return encode([BINDER, ALL_ORDERED.length, ...bits]);
+  return encode([BINDER, ...SET_STAMP, ...bits]);
 }
 
 export type Compared = { ok: true; theyHave: Card[]; youHave: Card[]; both: number } | { ok: false; error: string };
@@ -100,10 +100,10 @@ export function compareBinder(code: string): Compared {
   const b = decode(code);
   if (!b) return { ok: false, error: "That code doesn't look right. Check each letter and try again." };
   if (b[0] !== BINDER) return { ok: false, error: b[0] === OFFER ? "That's a trade code. Use it in Receive cards." : "That isn't a binder code." };
-  if (b[1] !== ALL_ORDERED.length) return { ok: false, error: 'Your games are different versions. Update the game on both phones (open it with signal).' };
+  if (!sameSet(b, 1)) return { ok: false, error: 'Your games are different versions. Update the game on both phones (open it with signal).' };
   const theirs = new Set<string>();
   ALL_ORDERED.forEach((c, i) => {
-    if (b[2 + (i >> 3)] & (1 << (i & 7))) theirs.add(c.id);
+    if (b[3 + (i >> 3)] & (1 << (i & 7))) theirs.add(c.id);
   });
   const mine = getSave().cards;
   const byNum = (a: Card, c: Card) => a.num - c.num || Number(!!a.shiny) - Number(!!c.shiny);
