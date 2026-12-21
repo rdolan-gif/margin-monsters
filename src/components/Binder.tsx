@@ -52,7 +52,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
               </span>
             </div>
             {pages.map((page, pi) => (
-              <div key={pi} className="relative mb-4 rounded-2xl border-[3px] border-ink bg-[#f4efe2] p-3 pl-7" style={{ boxShadow: '4px 5px 0 rgba(29,26,43,.25)' }}>
+              <div key={pi} className="relative mb-4 rounded-2xl border-[3px] border-ink bg-[#f4efe2] p-3 pl-7" style={{ boxShadow: '4px 5px 0 rgba(29,26,43,.25)', contentVisibility: 'auto', containIntrinsicSize: `auto ${Math.round(w * 4.6 + 80)}px` }}>
                 {/* ring holes */}
                 {[18, 50, 82].map((t) => (
                   <div key={t} className="absolute left-1.5 h-4 w-4 rounded-full border-[3px] border-ink bg-[#fdf8e8]" style={{ top: `${t}%` }} />
@@ -64,7 +64,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
                     const sh = shinyOf(c);
                     const sn = sh ? save.cards[sh.id] ?? 0 : 0;
                     const pocket = n ? (
-                      <button key={c.id} className="relative" style={{ width: w, height: h }} onClick={() => onInspect(c)}>
+                      <button key={c.id} className="relative transition-transform active:scale-95" style={{ width: w, height: h }} onClick={() => onInspect(c)}>
                         <CardView card={c} width={w} />
                         {n > 1 && <span className="absolute -right-1 -top-2 z-10 rounded-full border-[2.5px] border-ink bg-[#fff35c] px-1.5 text-sm leading-5">×{n}</span>}
                         {fresh.has(c.id) && <span className="tag-new" style={{ fontSize: 11 }}>NEW!</span>}

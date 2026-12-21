@@ -4,6 +4,7 @@ import { TOKENS_PER_PACK, addPacks, bump, bumpMax, claimDaily, getSave, openPack
 import type { SwapDeal } from './engine/swapshop';
 import { Swap } from './components/Swap';
 import { TrophyWatcher } from './components/Trophies';
+import { InstallHint, Welcome } from './components/Welcome';
 import { PACK_KINDS, makePack, type PackKind } from './engine/packs';
 import { isMuted, setMuted, sfx } from './engine/sfx';
 import { MonsterImg } from './doodle/render';
@@ -77,11 +78,11 @@ export default function App() {
       {/* top bar */}
       <div className="safe-top sticky top-0 z-30 flex items-center justify-between gap-2 bg-[#fdf8e8]/90 px-3 py-2 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <div className="marker flex items-center gap-1 rounded-lg border-[3px] border-ink bg-[#ff9fd8] px-2 pt-1 text-lg" title="Unopened packs">
+          <div key={save.packs} className="marker flex animate-pop items-center gap-1 rounded-lg border-[3px] border-ink bg-[#ff9fd8] px-2 pt-1 text-lg" title="Unopened packs">
             🎴 {save.packs}
           </div>
           <div className="relative h-7 w-24 overflow-hidden rounded-lg border-[3px] border-ink bg-white" title="Tokens to the next pack">
-            <div className="h-full bg-[#fff35c]" style={{ width: `${(save.tokens / TOKENS_PER_PACK) * 100}%` }} />
+            <div className="h-full bg-[#fff35c] transition-[width] duration-700 ease-out" style={{ width: `${(save.tokens / TOKENS_PER_PACK) * 100}%` }} />
             <div className="absolute inset-0 grid place-items-center text-sm leading-none">{save.tokens}/100</div>
           </div>
         </div>
@@ -159,6 +160,7 @@ export default function App() {
       </nav>
 
       <TrophyWatcher />
+      {!save.seenIntro && <Welcome />}
       {inspect && <Inspect card={inspect} onClose={() => setInspect(null)} />}
 
       {game === 'catch' && (
@@ -292,6 +294,7 @@ function Home({ onOpen, onPlay, kind, setKind }: { onOpen: () => void; onPlay: (
           🎁 Free daily pack!
         </button>
       )}
+      <InstallHint />
     </div>
   );
 }

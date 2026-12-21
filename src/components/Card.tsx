@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type PointerEvent } from 'react';
+import { memo, useRef, type CSSProperties, type PointerEvent } from 'react';
 import './card.css';
 import { CARD, MONSTER, RARITY, cardNumber, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS, texture } from '../data/elements';
@@ -42,7 +42,8 @@ export interface CardViewProps {
   onClick?: () => void;
 }
 
-export function CardView({ card: c, width, interactive, flavour, className = '', style, onClick }: CardViewProps) {
+/** A card. Memoised: the binder can hold nearly 200 of these. */
+export const CardView = memo(function CardView({ card: c, width, interactive, flavour, className = '', style, onClick }: CardViewProps) {
   const card = typeof c === 'string' ? CARD[c] : c;
   const m = MONSTER[card.monster];
   const el = ELEMENTS[m.element];
@@ -126,7 +127,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
       {interactive && <div className="mm-glare" />}
     </div>
   );
-}
+});
 
 /** Tilt a card element towards a point (0..1, 0..1). */
 export function tiltTo(el: HTMLElement, px: number, py: number, reset = false) {

@@ -267,6 +267,18 @@ export const sfx = {
   count() {
     tone({ freq: 523, type: 'square', dur: 0.1, vol: 0.07, filter: 2500 });
   },
+  trophy() {
+    chord([523, 659, 784, 1046], { type: 'triangle', dur: 2.2, vol: 0.08, attack: 0.05 });
+    [1568, 2093, 2637, 3136].forEach((f, i) => tone({ freq: f, type: 'sine', start: 0.2 + i * 0.12, dur: 0.6, vol: 0.05 }));
+  },
+  /** Card lifted up to look at. */
+  whoosh() {
+    noise({ dur: 0.25, vol: 0.12, freq: 400, freqTo: 2400, q: 0.7, color: 'pink' });
+  },
+  /** A little "boing" for buttons and stickers. */
+  boing() {
+    tone({ freq: 300, type: 'triangle', dur: 0.18, vol: 0.12, slideTo: 620 });
+  },
   whistle() {
     tone({ freq: 2800, type: 'sine', dur: 0.6, vol: 0.12 });
     tone({ freq: 2950, type: 'sine', dur: 0.6, vol: 0.08 });

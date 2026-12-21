@@ -26,6 +26,8 @@ export interface Save {
   redeemed: string[];
   /** Binder cover look. */
   cover: { colour: string; title: string };
+  /** Has seen Snatchdaw's welcome. */
+  seenIntro: boolean;
 }
 
 export interface Offer {
@@ -50,6 +52,7 @@ const fresh = (): Save => ({
   outbox: [],
   redeemed: [],
   cover: { colour: '#5b7fe0', title: '' },
+  seenIntro: false,
 });
 
 function load(): Save {
@@ -57,7 +60,8 @@ function load(): Save {
     const raw = localStorage.getItem(KEY);
     if (!raw) return fresh();
     const s = JSON.parse(raw);
-    if (s?.v === 1) return { ...fresh(), ...s };
+    // older saves predate the welcome, so don't show it to players who've already started
+    if (s?.v === 1) return { ...fresh(), seenIntro: (s.opened ?? 0) > 0, ...s };
   } catch {
     /* corrupted or blocked storage: start fresh */
   }

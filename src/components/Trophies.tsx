@@ -29,7 +29,7 @@ export function TrophyWatcher() {
   const t = queue[0];
   useEffect(() => {
     if (!t) return;
-    sfx.fanfare();
+    sfx.trophy();
     goldConfetti(0.6);
     const id = window.setTimeout(() => setQueue((q) => q.slice(1)), 2800);
     return () => clearTimeout(id);

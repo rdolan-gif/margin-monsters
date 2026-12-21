@@ -3,6 +3,7 @@ import { MONSTER, RARITY, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS } from '../data/elements';
 import { useSave } from '../engine/save';
 import { CardView, tiltTo } from './Card';
+import { sfx } from '../engine/sfx';
 import { SCENES } from '../doodle/registry';
 
 /** Big card view: drag (or tilt the phone) to move the shine, with the flavour text underneath. */
@@ -11,6 +12,8 @@ export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) 
   const m = MONSTER[card.monster];
   const wrap = useRef<HTMLDivElement>(null);
   const w = Math.min(320, window.innerWidth - 56, (window.innerHeight - 260) * (25 / 35));
+
+  useEffect(() => sfx.whoosh(), []);
 
   useEffect(() => {
     const onTilt = (e: DeviceOrientationEvent) => {
