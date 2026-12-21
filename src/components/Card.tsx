@@ -3,7 +3,7 @@ import './card.css';
 import { CARD, MONSTER, RARITY, cardNumber, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS, texture } from '../data/elements';
 import { MonsterImg, sceneUri } from '../doodle/render';
-import { SCENES } from '../doodle/scenes';
+import { SCENES } from '../doodle/registry';
 import { rng } from '../doodle/parts';
 
 // The holo mosaic: an 8×8 grid of glassy tiles with random brightness, behind a moving rainbow.

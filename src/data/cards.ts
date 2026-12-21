@@ -1,4 +1,7 @@
 import type { Element, Region } from './elements';
+import { CORNWALL_CARDS, CORNWALL_MONSTERS } from './set-cornwall';
+import { MANCHESTER_CARDS, MANCHESTER_MONSTERS } from './set-manchester';
+import { FYLDE_CARDS, FYLDE_MONSTERS } from './set-fylde';
 
 export const GAME_NAME = 'Margin Monsters';
 export const SET_SIZE = 120;
@@ -60,6 +63,8 @@ export const MONSTERS: Monster[] = [
   { id: 'jelly', name: 'Over the Moon', animal: 'Moon Jellyfish', region: 'fylde', element: 'spook', flavour: 'Washed up when the tide went out. Is still waiting for it to come back. Miles away.' },
 ];
 
+MONSTERS.push(...CORNWALL_MONSTERS, ...MANCHESTER_MONSTERS, ...FYLDE_MONSTERS);
+
 export const MONSTER: Record<string, Monster> = Object.fromEntries(MONSTERS.map((m) => [m.id, m]));
 
 const BASE: [string, number, Rarity][] = [
@@ -84,6 +89,9 @@ const BASE: [string, number, Rarity][] = [
   ['shrimp', 85, 'common'],
   ['goose', 86, 'common'],
   ['jelly', 87, 'uncommon'],
+  ...CORNWALL_CARDS,
+  ...MANCHESTER_CARDS,
+  ...FYLDE_CARDS,
 ];
 
 export const CARDS: Card[] = [

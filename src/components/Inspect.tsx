@@ -3,7 +3,7 @@ import { MONSTER, RARITY, type Card } from '../data/cards';
 import { ELEMENTS, REGIONS } from '../data/elements';
 import { useSave } from '../engine/save';
 import { CardView, tiltTo } from './Card';
-import { SCENES } from '../doodle/scenes';
+import { SCENES } from '../doodle/registry';
 
 /** Big card view: drag (or tilt the phone) to move the shine, with the flavour text underneath. */
 export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) {

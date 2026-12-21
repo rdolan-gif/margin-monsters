@@ -2,8 +2,7 @@
 // The browser rasterises each image once, so binders, packs and mini-games stay smooth on phones.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MONSTER } from '../data/cards';
-import { RECIPES } from './monsters';
-import { SCENES } from './scenes';
+import { RECIPES, SCENES } from './registry';
 import patrickHand from '@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2?inline';
 import permanentMarker from '@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2?inline';
 

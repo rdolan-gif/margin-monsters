@@ -5,7 +5,7 @@ import {
   Blob, BirdLeg, Blush, Bolt, Drop, Eye, Flame, Ground, Icicle, Ink, Leaf, Line, Mouth, Pebble, Poly, Scribble, Shape, Snowflake, Sparkle, Stub, Swirl, Ticks, Wing, Wisp, blob, usePen,
 } from './parts';
 
-type Recipe = (p: { bare?: boolean }) => ReactNode;
+export type Recipe = (p: { bare?: boolean }) => ReactNode;
 
 // ───────────────────────────── 001 JACKDAW (the flagship)
 
