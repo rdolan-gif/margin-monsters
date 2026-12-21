@@ -24,7 +24,7 @@ Built on PackDraft's proven collection mechanics: pack opening, rarity reveals, 
 We take the *feel* (doodle linework, pastel colours, joke names, holo rares). We create our own monsters, card layout, logo and name. No monster may be a doodle of a creature from an existing franchise: every one is an original design based on a real animal plus an element.
 
 **The monsters:**
-- each one is based on a real animal, from the everyday (cat, frog, pigeon, snail) to the odd (axolotl, tapir, blobfish, mantis shrimp)
+- each one is based on a real animal from one of **three home regions**: Cornwall, Manchester, and Fleetwood/Blackpool (see section 3b)
 - plus an element twist, such as a toad with a lava backpack, a pigeon made of storm cloud, or a sleepy sloth with an icicle beard
 - one-line joke names and a one-line flavour text, for example *"Gym Rat: has never skipped leg day. Has never had a leg day."*
 
@@ -58,9 +58,46 @@ Blaze, Splash, Sprout, Zap, Frost, Rock, Gust, Spook.
 
 ---
 
+## 3b. Regions: where the monsters live
+
+The players live in Manchester and Fleetwood/Blackpool and holiday in Cornwall, so every monster is based on an animal from one of those three places. Local in-jokes in names and flavour text are encouraged.
+
+Each region is a binder section with its own pack design. The elements are spread across all three regions.
+
+**🌊 Cornwall:** coast, cliffs, moors and harbours.
+- **Jackdaw: the flagship monster.** Card **No. 001**, the first in the binder. It gets the best Holo and Red Pen secret art in the set and appears on the title screen and the pack art. Jackdaws in Cornwall are cheeky, clever, pale-eyed and always nicking chips, so lean into that.
+- **Other animals:**
+  - birds: chough (the red-billed Cornish crow), puffin, gannet, cormorant
+  - sea creatures: grey seal, basking shark, common dolphin, mackerel, pilchard (sardine), cuttlefish, spider crab, lobster, rockpool anemone, compass jellyfish
+  - land animals: adder, slow worm, badger, Exmoor-style moor pony, rabbit on the cliffs
+
+**🐝 Manchester:** city, canals, rain and parks.
+- **Worker bee: the city's symbol.** It should be the region's flagship holo.
+- **Other animals:**
+  - birds: feral pigeon, canal heron, magpie, peregrine falcon (they nest on city buildings), mallard on the canal, crow
+  - mammals: urban fox, grey squirrel, rat, canal-boat cat, pipistrelle bat
+  - small creatures: garden slug (it's always raining), moth, spider in the bath, ladybird
+- **Local jokes:** the rain, trams, a "brew", "our kid", the canals, and red-brick mills.
+
+**🎢 Fleetwood / Blackpool:** promenade, piers, sands and the Fylde.
+- **Starling: the region's flagship holo.** Murmurations over the piers are famous, so the card could show the starling as a swirling flock-shaped monster.
+- **Other animals:**
+  - seaside staples: beach donkey, herring gull (the chip thief), oystercatcher, eider duck
+  - the Fylde: pink-footed goose (huge flocks), natterjack toad (Fylde dunes)
+  - the shore: brown shrimp (the famous bay shrimps), cockle, shore crab, mussel, lugworm, moon jellyfish, harbour seal
+- **Local jokes:** the Tower, illuminations, rock (the sweet), the trams, the tide going out miles, Fisherman's Friends lozenges in Fleetwood (as a joke reference only, no logos).
+
+Every monster is still an **original doodle**: the real animal plus an element twist plus a joke. For example:
+- a herring gull with a Blaze chip-shop fryer belly
+- a Zap pigeon that rides the tram roof
+- a Frost slug that only comes out in drizzle
+- a Spook jackdaw that collects shiny keys
+
+---
+
 ## 4. Cards and rarity
 
-**Set 1:** 120 monsters, 15 per element.
+**Set 1:** 120 monsters: 40 per region and 15 per element. **Launch with 60** (20 per region) so it's playable fast, then add the rest in updates.
 
 | Rarity | Pull feel | Look |
 |---|---|---|
@@ -73,7 +110,7 @@ Blaze, Splash, Sprout, Zap, Frost, Rock, Gust, Spook.
 
 - **Variants:** any monster can also appear as a **Shiny** (an alternate palette) at very low odds. Shinies get their own binder slot under the main slot.
 - **Duplicates** go to a swap pile, which feeds the Swap Shop.
-- **Seaside promo set:** a small bonus set of seaside monsters, such as a chip-stealing seagull, a crab in a bucket hat, a surfing seal and a pasty-hoarding badger. They're earned from a "Beach Day" event, a nod to playing it on a seaside holiday.
+- **Region packs:** Cornwall, Manchester and Fleetwood/Blackpool packs (mostly that region's monsters), alongside the mixed standard booster.
 
 ---
 
@@ -169,21 +206,24 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ## 11. Build plan
 
-1. **Doodle engine and card:**
-   - the SVG parts library and wobble filter
-   - 8 sample monsters, one per element
-   - card layout for every rarity, including the holo mosaic
-   - a gallery page to review the art
-   - *The art must make people smile before anything else is built.*
-2. **Pack opening and binder:** packs with rarity odds, the reveal flow, the binder with pages and completion.
-3. **Set 1 content:** all 120 monsters (recipes, names, flavour text), shinies and secret rares.
-4. **Mini-games:** Pencil Case Catch, Snap! (including 2-player), Element Dash and Scratch Card, plus the token economy.
-5. **Two players and meta:** trade codes, binder compare, daily pack, Swap Shop, trophies, daily challenge with share grid, binder cover.
-6. **Polish:** sounds, juice pass, onboarding, performance on phones, offline PWA and home-screen install.
+**Urgent:** the players are on holiday in Cornwall **right now**, so get a playable build onto their phones as fast as possible, then improve it daily. Every milestone must end with a release to GitHub Pages they can play.
+
+1. **Playable fast (first priority, aim for the first day):**
+   - the doodle engine (SVG parts and wobble filter)
+   - the first ~20 monsters, Jackdaw included
+   - cards in every rarity, including the holo mosaic
+   - pack opening with the reveal flow
+   - the binder
+   - Pencil Case Catch and 2-player Snap! to earn packs
+   - offline PWA
+2. **Fill out the set:** the launch 60 monsters (20 per region) with names and flavour text, region packs, shinies and Red Pen secrets.
+3. **More games:** Element Dash and Scratch Card, plus token economy tuning.
+4. **Two players and meta:** trade codes, binder compare, daily pack, Swap Shop, trophies, binder cover.
+5. **Complete Set 1 and polish:** the full 120, sounds, juice pass, onboarding, performance.
 
 ---
 
 ## 12. Open questions
 
 - **Final name:** not decided. Use *Margin Monsters* as the working title in code and UI so it's easy to rename later (one constant). Shortlist: *Margin Monsters*, *Biro Beasts*, *Scribblings*, *Inkimals*, *Sketchlings*.
-- **Set size:** 120 suggested; it could launch with 60 and grow.
+- **Set size:** 120 total, launching with 60.
