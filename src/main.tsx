@@ -4,9 +4,10 @@ import '@fontsource/permanent-marker';
 import '@fontsource/patrick-hand';
 import './index.css';
 import App from './App';
+import { Gallery } from './Gallery';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {location.hash.startsWith('#gallery') ? <Gallery /> : <App />}
   </StrictMode>,
 );

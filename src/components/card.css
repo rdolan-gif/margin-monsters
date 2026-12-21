@@ -285,14 +285,16 @@
 .r-secret .mm-el { border-color: #d7263d; }
 .r-secret .mm-art { border-color: #d7263d; border-style: dashed; background: transparent; }
 .r-secret .mm-animal { border-color: #d7263d; }
-.r-secret .mm-info, .r-secret .mm-foot { padding-left: 1.3em; }
+.r-secret .mm-info, .r-secret .mm-foot, .r-secret .mm-flav { padding-left: 1.3em; }
+.r-secret .mm-rar { visibility: hidden; }
+.r-secret .mm-flav { padding-right: 4.6em; }
 .mm-goldstar {
   position: absolute;
   z-index: 4;
-  right: 0.6em;
-  bottom: 4.6em;
-  width: 6em;
-  height: 6em;
+  right: 0.5em;
+  bottom: 0.5em;
+  width: 5.6em;
+  height: 5.6em;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, #fff3a0, #f5c518 45%, #c8930c 60%, #ffe27a);

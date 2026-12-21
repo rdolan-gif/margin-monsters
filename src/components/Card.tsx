@@ -98,7 +98,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
             {reg.icon} {reg.short}
           </span>
         </div>
-        {flavour && <div className="mm-flav">{m.flavour}</div>}
+        {(flavour ?? width >= 160) && r !== 'fullart' && <div className="mm-flav">{m.flavour}</div>}
         <div className="mm-foot">
           <span className="mm-num">{cardNumber(card)}</span>
           <span className="mm-rar" title={RARITY[r].name}>
