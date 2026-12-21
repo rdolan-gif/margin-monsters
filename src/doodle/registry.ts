@@ -5,8 +5,14 @@ import { setSceneRecipes, type Scene } from './scenekit';
 import { CORNWALL_RECIPES, CORNWALL_SCENES } from './art-cornwall';
 import { MANCHESTER_RECIPES, MANCHESTER_SCENES } from './art-manchester';
 import { FYLDE_RECIPES, FYLDE_SCENES } from './art-fylde';
+import { CORNWALL_A_RECIPES, CORNWALL_A_SCENES } from './art-cornwall-a';
+import { CORNWALL_B_RECIPES, CORNWALL_B_SCENES } from './art-cornwall-b';
+import { MANCHESTER_A_RECIPES, MANCHESTER_A_SCENES } from './art-manchester-a';
+import { MANCHESTER_B_RECIPES, MANCHESTER_B_SCENES } from './art-manchester-b';
+import { FYLDE_A_RECIPES, FYLDE_A_SCENES } from './art-fylde-a';
+import { FYLDE_B_RECIPES, FYLDE_B_SCENES } from './art-fylde-b';
 
-export const RECIPES: Record<string, Recipe> = { ...BASE_RECIPES, ...CORNWALL_RECIPES, ...MANCHESTER_RECIPES, ...FYLDE_RECIPES };
-export const SCENES: Record<string, Scene> = { ...BASE_SCENES, ...CORNWALL_SCENES, ...MANCHESTER_SCENES, ...FYLDE_SCENES };
+export const RECIPES: Record<string, Recipe> = { ...BASE_RECIPES, ...CORNWALL_RECIPES, ...MANCHESTER_RECIPES, ...FYLDE_RECIPES, ...CORNWALL_A_RECIPES, ...CORNWALL_B_RECIPES, ...MANCHESTER_A_RECIPES, ...MANCHESTER_B_RECIPES, ...FYLDE_A_RECIPES, ...FYLDE_B_RECIPES };
+export const SCENES: Record<string, Scene> = { ...BASE_SCENES, ...CORNWALL_SCENES, ...MANCHESTER_SCENES, ...FYLDE_SCENES, ...CORNWALL_A_SCENES, ...CORNWALL_B_SCENES, ...MANCHESTER_A_SCENES, ...MANCHESTER_B_SCENES, ...FYLDE_A_SCENES, ...FYLDE_B_SCENES };
 
 setSceneRecipes(RECIPES);

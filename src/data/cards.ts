@@ -2,6 +2,12 @@ import type { Element, Region } from './elements';
 import { CORNWALL_CARDS, CORNWALL_MONSTERS } from './set-cornwall';
 import { MANCHESTER_CARDS, MANCHESTER_MONSTERS } from './set-manchester';
 import { FYLDE_CARDS, FYLDE_MONSTERS } from './set-fylde';
+import { CORNWALL_A_CARDS, CORNWALL_A_MONSTERS } from './set-cornwall-a';
+import { CORNWALL_B_CARDS, CORNWALL_B_MONSTERS } from './set-cornwall-b';
+import { MANCHESTER_A_CARDS, MANCHESTER_A_MONSTERS } from './set-manchester-a';
+import { MANCHESTER_B_CARDS, MANCHESTER_B_MONSTERS } from './set-manchester-b';
+import { FYLDE_A_CARDS, FYLDE_A_MONSTERS } from './set-fylde-a';
+import { FYLDE_B_CARDS, FYLDE_B_MONSTERS } from './set-fylde-b';
 
 export const GAME_NAME = 'Margin Monsters';
 export const SET_SIZE = 120;
@@ -65,7 +71,7 @@ export const MONSTERS: Monster[] = [
   { id: 'jelly', name: 'Over the Moon', animal: 'Moon Jellyfish', region: 'fylde', element: 'spook', flavour: 'Washed up when the tide went out. Is still waiting for it to come back. Miles away.' },
 ];
 
-MONSTERS.push(...CORNWALL_MONSTERS, ...MANCHESTER_MONSTERS, ...FYLDE_MONSTERS);
+MONSTERS.push(...CORNWALL_MONSTERS, ...MANCHESTER_MONSTERS, ...FYLDE_MONSTERS, ...CORNWALL_A_MONSTERS, ...CORNWALL_B_MONSTERS, ...MANCHESTER_A_MONSTERS, ...MANCHESTER_B_MONSTERS, ...FYLDE_A_MONSTERS, ...FYLDE_B_MONSTERS);
 
 export const MONSTER: Record<string, Monster> = Object.fromEntries(MONSTERS.map((m) => [m.id, m]));
 
@@ -94,6 +100,12 @@ const BASE: [string, number, Rarity][] = [
   ...CORNWALL_CARDS,
   ...MANCHESTER_CARDS,
   ...FYLDE_CARDS,
+  ...CORNWALL_A_CARDS,
+  ...CORNWALL_B_CARDS,
+  ...MANCHESTER_A_CARDS,
+  ...MANCHESTER_B_CARDS,
+  ...FYLDE_A_CARDS,
+  ...FYLDE_B_CARDS,
 ];
 
 export const CARDS: Card[] = [
