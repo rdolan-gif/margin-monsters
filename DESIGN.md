@@ -73,10 +73,7 @@ Blaze, Splash, Sprout, Zap, Frost, Rock, Gust, Spook.
 
 - **Variants:** any monster can also appear as a **Shiny** (an alternate palette) at very low odds. Shinies get their own binder slot under the main slot.
 - **Duplicates** go to a swap pile, which feeds the Swap Shop.
-
----
-
-**Seaside promo set:** a small bonus set of seaside monsters, such as a chip-stealing seagull, a crab in a bucket hat, a surfing seal and a pasty-hoarding badger. They're earned from a "Beach Day" event, a nod to playing it on a seaside holiday.
+- **Seaside promo set:** a small bonus set of seaside monsters, such as a chip-stealing seagull, a crab in a bucket hat, a surfing seal and a pasty-hoarding badger. They're earned from a "Beach Day" event, a nod to playing it on a seaside holiday.
 
 ---
 
