@@ -1,0 +1,92 @@
+import { useEffect, useMemo } from 'react';
+import { CARDS, MONSTER, RARITY, cardNumber, type Card } from '../data/cards';
+import { REGIONS, type Region } from '../data/elements';
+import { markSeen, useSave } from '../engine/save';
+import { monsterUri } from '../doodle/render';
+import { CardView } from './Card';
+
+const SECTIONS: { key: Region | 'special'; title: string; icon: string; colour: string }[] = [
+  { key: 'cornwall', title: REGIONS.cornwall.name, icon: REGIONS.cornwall.icon, colour: '#bfe4ff' },
+  { key: 'manchester', title: REGIONS.manchester.name, icon: REGIONS.manchester.icon, colour: '#fff3a6' },
+  { key: 'fylde', title: REGIONS.fylde.name, icon: REGIONS.fylde.icon, colour: '#ffd0e6' },
+  { key: 'special', title: 'Holos, Full Arts & Secrets', icon: '✨', colour: '#e3d6ff' },
+];
+
+const isSpecial = (c: Card) => c.variant === 'holo' || c.num > 120;
+
+export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
+  const save = useSave();
+  const fresh = useMemo(() => new Set(save.fresh), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => markSeen(), []);
+
+  const owned = CARDS.filter((c) => save.cards[c.id]).length;
+  const pct = Math.round((owned / CARDS.length) * 100);
+  const holos = CARDS.filter((c) => RARITY[c.rarity].rank >= 3 && save.cards[c.id]).length;
+  const dupes = Object.values(save.cards).reduce((a, n) => a + Math.max(0, n - 1), 0);
+  const w = Math.min(118, Math.floor((window.innerWidth - 64) / 3));
+
+  return (
+    <div className="mx-auto max-w-[440px] px-3 pb-32 pt-3">
+      <div className="relative ml-6 mt-2 -rotate-1">
+        <h1 className="marker text-4xl">My Binder</h1>
+        <div className="mt-2 flex items-center gap-3">
+          <div className="relative h-6 flex-1 overflow-hidden rounded-full border-[3px] border-ink bg-white">
+            <div className="h-full bg-[#a8f0a0]" style={{ width: `${pct}%`, backgroundImage: 'repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255,255,255,.5) 6px 12px)' }} />
+          </div>
+          <div className="marker text-xl">{pct}%</div>
+        </div>
+        <div className="mt-1 text-lg">
+          {owned}/{CARDS.length} cards · {holos} shiny ones · {dupes} spares
+        </div>
+      </div>
+
+      {SECTIONS.map((s) => {
+        const list = CARDS.filter((c) => (s.key === 'special' ? isSpecial(c) : !isSpecial(c) && MONSTER[c.monster].region === s.key)).sort((a, b) => a.num - b.num);
+        const got = list.filter((c) => save.cards[c.id]).length;
+        const pages: Card[][] = [];
+        for (let i = 0; i < list.length; i += 9) pages.push(list.slice(i, i + 9));
+        return (
+          <section key={s.key} className="mt-7">
+            <div className="relative mb-3 ml-4 inline-block -rotate-1 border-[3px] border-ink px-3 pb-0.5 pt-1.5" style={{ background: s.colour, boxShadow: '3px 3px 0 #1d1a2b', borderRadius: '6px 12px 8px 10px' }}>
+              <span className="marker text-xl">
+                {s.icon} {s.title}
+              </span>
+              <span className="ml-2 text-lg">
+                {got}/{list.length}
+              </span>
+            </div>
+            {pages.map((page, pi) => (
+              <div key={pi} className="relative mb-4 rounded-2xl border-[3px] border-ink bg-[#f4efe2] p-3 pl-7" style={{ boxShadow: '4px 5px 0 rgba(29,26,43,.25)' }}>
+                {/* ring holes */}
+                {[18, 50, 82].map((t) => (
+                  <div key={t} className="absolute left-1.5 h-4 w-4 rounded-full border-[3px] border-ink bg-[#fdf8e8]" style={{ top: `${t}%` }} />
+                ))}
+                <div className="grid grid-cols-3 justify-items-center gap-2">
+                  {page.map((c) => {
+                    const n = save.cards[c.id] ?? 0;
+                    const h = (w * 35) / 25;
+                    return n ? (
+                      <button key={c.id} className="relative" style={{ width: w, height: h }} onClick={() => onInspect(c)}>
+                        <CardView card={c} width={w} />
+                        {n > 1 && <span className="absolute -right-1 -top-2 z-10 rounded-full border-[2.5px] border-ink bg-[#fff35c] px-1.5 text-sm leading-5">×{n}</span>}
+                        {fresh.has(c.id) && <span className="tag-new" style={{ fontSize: 11 }}>NEW!</span>}
+                      </button>
+                    ) : (
+                      <div key={c.id} className="relative grid place-items-center rounded-xl border-[2.5px] border-dashed border-[#9b94b0] bg-white/40" style={{ width: w, height: h }}>
+                        <img src={monsterUri(c.monster)} alt="" className="absolute w-[85%] opacity-[0.09]" style={{ filter: 'brightness(0)' }} />
+                        <div className="relative text-center text-[#7d7694]">
+                          <div className="marker text-lg">{cardNumber(c).split('/')[0]}</div>
+                          <div className="text-xs">{RARITY[c.rarity].name}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
