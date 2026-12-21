@@ -28,6 +28,22 @@ export interface Save {
   cover: { colour: string; title: string };
   /** Has seen Snatchdaw's welcome. */
   seenIntro: boolean;
+  /** Who you are on your friend card. */
+  profile: { id: string; name: string; avatar: number };
+  /** Friends added by scanning their friend card (a snapshot of their album at that moment). */
+  friends: Friend[];
+}
+
+export interface Friend {
+  /** The player id from their friend card, so re-scanning updates them instead of adding twice. */
+  id: string;
+  name: string;
+  /** Set number of their favourite monster. */
+  avatar: number;
+  /** Cards they own, and cards they have spares of (more than one), as of `at`. */
+  owned: string[];
+  spares: string[];
+  at: number;
 }
 
 export interface Offer {
@@ -53,6 +69,8 @@ const fresh = (): Save => ({
   redeemed: [],
   cover: { colour: '#5b7fe0', title: '' },
   seenIntro: false,
+  profile: { id: '', name: '', avatar: 1 },
+  friends: [],
 });
 
 function load(): Save {

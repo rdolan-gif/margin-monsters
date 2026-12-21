@@ -9,8 +9,10 @@ import { sfx } from '../engine/sfx';
 import { goldConfetti, rainbowConfetti } from '../engine/fx';
 import { CardView } from './Card';
 import { QrCode, QrScanner } from './Qr';
+import { FriendPage, FriendsPanel } from './Friends';
+import type { Friend } from '../engine/save';
 
-type View = 'menu' | 'give' | 'offer' | 'receive' | 'compare';
+type View = 'menu' | 'give' | 'offer' | 'receive' | 'compare' | 'friend';
 
 const ORDER = [...CARDS, ...SHINIES];
 
@@ -92,8 +94,28 @@ export function Swap({ onInspect, onSwapPack }: { onInspect: (c: Card) => void; 
   const save = useSave();
   const [view, setView] = useState<View>('menu');
   const [offer, setOffer] = useState<{ id: string; code: string } | null>(null);
+  const [friendId, setFriendId] = useState('');
+  const [giveTo, setGiveTo] = useState<{ ids: string[]; back: View } | null>(null);
+  const friend = save.friends.find((f) => f.id === friendId);
+  const openFriend = (f: Friend) => (sfx.click(), setFriendId(f.id), setView('friend'), window.scrollTo(0, 0));
 
-  if (view === 'give') return <Give onBack={() => setView('menu')} onMade={(o) => (setOffer(o), setView('offer'))} />;
+  if (view === 'friend' && friend)
+    return (
+      <FriendPage
+        friend={friend}
+        onBack={() => setView('menu')}
+        onInspect={onInspect}
+        onGive={(ids) => (setGiveTo({ ids, back: 'friend' }), setView('give'), window.scrollTo(0, 0))}
+      />
+    );
+  if (view === 'give')
+    return (
+      <Give
+        initial={giveTo?.ids}
+        onBack={() => (setView(giveTo?.back ?? 'menu'), setGiveTo(null))}
+        onMade={(o) => (setGiveTo(null), setOffer(o), setView('offer'))}
+      />
+    );
   if (view === 'offer' && offer) return <OfferView offer={offer} onDone={() => setView('menu')} />;
   if (view === 'receive') return <Receive onBack={() => setView('menu')} onInspect={onInspect} />;
   if (view === 'compare') return <Compare onBack={() => setView('menu')} onInspect={onInspect} />;
@@ -103,6 +125,10 @@ export function Swap({ onInspect, onSwapPack }: { onInspect: (c: Card) => void; 
     <div className="mx-auto max-w-[440px] px-4 pb-32 pt-3">
       <h1 className="marker ml-6 -rotate-1 text-4xl">Swapsies</h1>
       <p className="mb-4 ml-6 text-lg leading-snug">Trade cards between your phones with a code. Works with no signal!</p>
+
+      <Section title="👯 Friends" colour="#d9f7c8" rot={0.4}>
+        <FriendsPanel onOpen={openFriend} />
+      </Section>
 
       <Section title="🤝 Trade cards" colour="#ffd0e6">
         <div className="grid grid-cols-2 gap-3">
@@ -156,9 +182,9 @@ export function Swap({ onInspect, onSwapPack }: { onInspect: (c: Card) => void; 
 
 // ───────────────────────── giving
 
-function Give({ onBack, onMade }: { onBack: () => void; onMade: (o: { id: string; code: string }) => void }) {
+function Give({ onBack, onMade, initial }: { onBack: () => void; onMade: (o: { id: string; code: string }) => void; initial?: string[] }) {
   const save = useSave();
-  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [picked, setPicked] = useState<Record<string, number>>(() => Object.fromEntries((initial ?? []).slice(0, MAX_TRADE).map((id) => [id, 1])));
   const [sparesOnly, setSparesOnly] = useState(true);
   const [error, setError] = useState('');
   const [sure, setSure] = useState(false);

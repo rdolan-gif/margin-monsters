@@ -4,7 +4,9 @@
 import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { CARDS, MONSTER, RARITY, SHINIES, cardNumber, shinyOf, type Card } from '../data/cards';
 import { REGIONS, type Region } from '../data/elements';
-import { markSeen, useSave, type Save } from '../engine/save';
+import { markSeen, useSave, type Friend, type Save } from '../engine/save';
+import { ago, avatarMonster, friendCards } from '../engine/friends';
+import { MonsterImg } from '../doodle/render';
 import { monsterUri } from '../doodle/render';
 import { sfx } from '../engine/sfx';
 import { CardView } from './Card';
@@ -49,18 +51,21 @@ interface Turn {
 
 const TURN_MS = 420;
 
-export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
-  const save = useSave();
-  const fresh = useMemo(() => new Set(save.fresh), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => markSeen(), []);
+/** Your own binder, or (with `friend`) a read-only look through a friend's album. */
+export function Binder({ onInspect, friend }: { onInspect: (c: Card) => void; friend?: Friend }) {
+  const mySave = useSave();
+  // when browsing a friend, the book shows their cards; `mine` is still yours, for "You need!" tags
+  const save = useMemo(() => (friend ? { ...mySave, cards: friendCards(friend) } : mySave), [mySave, friend]);
+  const fresh = useMemo(() => new Set(friend ? [] : mySave.fresh), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => void (friend || markSeen()), []); // eslint-disable-line react-hooks/exhaustive-deps
   const pages = useMemo(() => buildPages(save), [save]);
-  const [page, setPage] = useState(() => Math.min(lastPage, pages.length - 1));
+  const [page, setPage] = useState(() => (friend ? 0 : Math.min(lastPage, pages.length - 1)));
   const [turn, setTurn] = useState<Turn | null>(null);
   const drag = useRef<{ x: number; t: number; moved: boolean } | null>(null);
   const timer = useRef(0);
   useEffect(() => {
-    lastPage = page;
-  }, [page]);
+    if (!friend) lastPage = page;
+  }, [page, friend]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // size the book to the screen
@@ -139,7 +144,9 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
     return () => window.removeEventListener('keydown', k);
   });
 
-  const render = (i: number) => <PageView page={pages[i]} W={W} H={H} cardW={cardW} save={save} fresh={fresh} onInspect={onInspect} pct={pct} onOpen={() => flipTo(1)} />;
+  const render = (i: number) => (
+    <PageView page={pages[i]} W={W} H={H} cardW={cardW} save={save} mine={mySave.cards} friend={friend} friends={mySave.friends} fresh={fresh} onInspect={onInspect} pct={pct} onOpen={() => flipTo(1)} />
+  );
 
   // what's on screen: the page underneath, and the leaf that's turning over the top of it
   const base = turn ? (turn.dir === 1 ? turn.to : turn.from) : page;
@@ -237,6 +244,10 @@ interface PageViewProps {
   H: number;
   cardW: number;
   save: Save;
+  /** My own cards (differs from save.cards when browsing a friend). */
+  mine: Record<string, number>;
+  friend?: Friend;
+  friends: Friend[];
   fresh: Set<string>;
   onInspect: (c: Card) => void;
   pct: number;
@@ -244,8 +255,8 @@ interface PageViewProps {
 }
 
 /** One page of the book. Memoised, so dragging only moves pages instead of redrawing them. */
-const PageView = memo(function PageView({ page, W, H, cardW, save, fresh, onInspect, pct, onOpen }: PageViewProps) {
-  if (page.kind === 'cover') return <CoverPage W={W} H={H} save={save} pct={pct} onOpen={onOpen} />;
+const PageView = memo(function PageView({ page, W, H, cardW, save, mine, friend, friends, fresh, onInspect, pct, onOpen }: PageViewProps) {
+  if (page.kind === 'cover') return friend ? <FriendCover W={W} H={H} friend={friend} save={save} onOpen={onOpen} /> : <CoverPage W={W} H={H} save={save} pct={pct} onOpen={onOpen} />;
   const { section } = page;
   return (
     <div
@@ -266,14 +277,24 @@ const PageView = memo(function PageView({ page, W, H, cardW, save, fresh, onInsp
       </div>
       <div className="ml-8 mr-3 mt-2 grid flex-1 grid-cols-3 content-start justify-items-center gap-x-2 gap-y-1.5">
         {page.cards.map((c) => (
-          <Pocket key={c.id} c={c} w={cardW} n={save.cards[c.id] ?? 0} save={save} fresh={fresh} onInspect={onInspect} />
+          <Pocket
+            key={c.id}
+            c={c}
+            w={cardW}
+            n={save.cards[c.id] ?? 0}
+            save={save}
+            fresh={fresh}
+            onInspect={onInspect}
+            need={!!friend && (save.cards[c.id] ?? 0) > 1 && !mine[c.id]}
+            helpers={friend ? [] : friends.filter((f) => f.spares.includes(c.id)).map((f) => f.name)}
+          />
         ))}
       </div>
     </div>
   );
 });
 
-function Pocket({ c, w, n, save, fresh, onInspect }: { c: Card; w: number; n: number; save: Save; fresh: Set<string>; onInspect: (c: Card) => void }) {
+function Pocket({ c, w, n, save, fresh, onInspect, need, helpers = [] }: { c: Card; w: number; n: number; save: Save; fresh: Set<string>; onInspect: (c: Card) => void; need?: boolean; helpers?: string[] }) {
   const h = (w * 35) / 25;
   const sh = shinyOf(c);
   const sn = sh ? save.cards[sh.id] ?? 0 : 0;
@@ -284,6 +305,12 @@ function Pocket({ c, w, n, save, fresh, onInspect }: { c: Card; w: number; n: nu
           <CardView card={c} width={w} />
           {n > 1 && <span className="absolute -right-1 -top-2 z-10 rounded-full border-[2.5px] border-ink bg-[#ffd84d] px-1.5 text-xs font-black leading-5">×{n}</span>}
           {fresh.has(c.id) && <span className="tag-new" style={{ fontSize: 10 }}>NEW!</span>}
+          {/* browsing a friend: they've a spare of something you haven't got */}
+          {need && (
+            <span className="marker absolute inset-x-0 -bottom-1 z-10 mx-auto w-fit rounded-full border-[2.5px] border-ink bg-[#8ee07a] px-2 pt-0.5 text-[11px] leading-4">
+              You need!
+            </span>
+          )}
         </button>
       ) : (
         <div className="relative grid place-items-center rounded-xl border-[2.5px] border-dashed border-[#a89f86] bg-white/40" style={{ width: w, height: h }}>
@@ -292,6 +319,13 @@ function Pocket({ c, w, n, save, fresh, onInspect }: { c: Card; w: number; n: nu
             <div className="marker text-base">{cardNumber(c).split('/')[0]}</div>
             <div className="text-[10px] leading-tight">{RARITY[c.rarity].name}</div>
           </div>
+          {/* a friend has a spare of this one */}
+          {helpers.length > 0 && (
+            <span className="absolute inset-x-1 bottom-1 rounded-lg border-2 border-ink bg-[#8ee07a] px-0.5 py-px text-center text-[10px] font-black leading-[11px]">
+              <span className="block truncate">{helpers[0]}{helpers.length > 1 ? ` +${helpers.length - 1}` : ''}</span>
+              has a spare
+            </span>
+          )}
         </div>
       )}
       {sh &&
@@ -338,6 +372,33 @@ function CoverPage({ W, H, save, pct, onOpen }: { W: number; H: number; save: Sa
       </div>
       <button className="btn btn-yellow mx-auto mt-3" onClick={onOpen}>
         Open the binder ▶
+      </button>
+    </div>
+  );
+}
+
+function FriendCover({ W, H, friend, save, onOpen }: { W: number; H: number; friend: Friend; save: Save; onOpen: () => void }) {
+  const owned = CARDS.filter((c) => save.cards[c.id]).length;
+  const shinies = SHINIES.filter((c) => save.cards[c.id]).length;
+  return (
+    <div className="flex h-full flex-col items-center overflow-y-auto" style={{ width: W }}>
+      <div
+        className="relative flex w-full flex-col items-center rounded-[10px_22px_22px_10px] border-[3px] border-ink p-4"
+        style={{ height: Math.max(240, H - 170), background: 'linear-gradient(135deg, rgba(255,255,255,.2), rgba(0,0,0,.1)), #ef6f9b', outline: '2.5px dashed rgba(255,255,255,.5)', outlineOffset: -12 }}
+      >
+        <MonsterImg id={avatarMonster(friend.avatar)} className="float w-[58%]" />
+        <div className="marker -mt-2 rounded-xl border-[3px] border-ink bg-[#fff8e6] px-4 pt-1 text-center text-2xl">{friend.name}'s Binder</div>
+        <div className="mt-2 text-sm font-black text-white" style={{ textShadow: '0 1px 0 #1d1a2b' }}>
+          Synced {ago(friend.at)} · scan their card again to update
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <div className="rounded-xl border-[2.5px] border-ink bg-[#fff8e6] px-3 py-1 marker text-lg">📒 {owned}/{CARDS.length}</div>
+        <div className="rounded-xl border-[2.5px] border-ink bg-[#fff8e6] px-3 py-1 marker text-lg">✨ {shinies}</div>
+        <div className="rounded-xl border-[2.5px] border-ink bg-[#fff8e6] px-3 py-1 marker text-lg">🔁 {friend.spares.length}</div>
+      </div>
+      <button className="btn btn-yellow mt-3" onClick={onOpen}>
+        Look inside ▶
       </button>
     </div>
   );

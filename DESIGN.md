@@ -192,6 +192,7 @@ The game is mainly for two siblings playing side by side on two phones.
   - A confirm code sent back completes the swap, so cards aren't duplicated by accident.
 - **Binder compare:** show a "what I've got that you haven't" list, again via a code.
 - **As built (milestone 4):** the Swap tab. Codes are Crockford base32 (no I/L/O/U) in groups of four with a checksum, so typos are caught; every code also shows as a QR code, and the other phone can scan it with the camera. Giving takes the cards out of your binder and puts them on hold in *Pending trades*; the receiver's phone adds them and shows a short confirm code; typing that on the giver's phone clears the hold. A code works once per phone. An unconfirmed offer can be cancelled to get the cards back (with a warning, since that would duplicate them if the other phone already took them). Cards are identified by set number plus holo/shiny flags, so codes keep working across updates.
+- **Friends (Maizy's idea):** the top of the Swap tab. You make a friend card (a name of up to 14 letters and a monster from your binder), then each of you scans the other's friend card QR code. There's no server: the card holds your name, monster, a random player id and a snapshot of your album (which cards you own, and which you have spares of, squashed so a new album gives a short code). Scanning a friend again refreshes their snapshot. Each friend shows "N spares you need, M they need". Their page lists both, has a *Give them to {name}* button that opens Give with those cards already picked, and has their album as the same flip-through book, where their spares you're missing carry a *You need!* tag. In your own binder, an empty pocket shows *{name} has a spare* when a friend can fill it.
 
 ## 9. Economy and meta
 
@@ -220,7 +221,7 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ## 11. Build plan
 
-**Status (Dec 2026):** milestones 1–5 are built and released: all 120 Set 1 monsters (40 per region, 15 per element), unique scene art for every Rare, Holo, Full Art and Red Pen card, shinies, region packs, five mini-games, trading, Swap Shop, trophies and the binder cover. Next candidates: the cartoon adventure rebrand and the Doodle Duel battle mode (both in section 12).
+**Status (Dec 2026):** milestones 1–5 are built and released: all 120 Set 1 monsters (40 per region, 15 per element), unique scene art for every Rare, Holo, Full Art and Red Pen card, shinies, region packs, five mini-games, trading, Swap Shop, trophies and the binder cover. Since then: the rebrand, the Home Screen, 2-player games, the flip-through binder and friends (section 8). Next candidates: the cartoon adventure rebrand and the Doodle Duel battle mode (both in section 12).
 
 **Urgent:** the players are on holiday in Cornwall **right now**, so get a playable build onto their phones as fast as possible, then improve it daily. Every milestone must end with a release to GitHub Pages they can play.
 
