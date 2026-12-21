@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MONSTER } from '../data/cards';
 import { MonsterImg } from '../doodle/render';
-import { TROPHIES, awardTrophies, isDone, titlesFor, type Trophy } from '../engine/trophies';
+import { TROPHIES, awardTrophies, isDone, rewardLabel, titlesFor, type Trophy } from '../engine/trophies';
 import { getSave, patch, useSave } from '../engine/save';
 import { sfx } from '../engine/sfx';
 import { goldConfetti } from '../engine/fx';
@@ -43,7 +43,7 @@ export function TrophyWatcher() {
         <div className="marker text-lg leading-tight">🏆 Trophy: {t.title}!</div>
         <div className="text-base leading-tight">{t.desc}</div>
         <div className="marker text-base text-[#d7263d]">
-          +{t.reward} pack{t.reward > 1 ? 's' : ''}
+          {rewardLabel(t)}
           {t.unlocks ? ` · new title: ${t.unlocks}` : ''} · sticker unlocked
         </div>
       </div>
@@ -83,7 +83,7 @@ export function TrophyList({ onClose }: { onClose: () => void }) {
                   )}
                 </div>
                 <div className="text-right text-sm leading-tight">
-                  +{t.reward} 🎴
+                  {t.reward ? `+${t.reward} 🎴` : `+${t.tokens} 🪙`}
                   {t.unlocks && <div className="opacity-70">+ title</div>}
                 </div>
               </div>
