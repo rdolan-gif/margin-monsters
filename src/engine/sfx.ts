@@ -272,6 +272,11 @@ export const sfx = {
     [1568, 2093, 2637, 3136].forEach((f, i) => tone({ freq: f, type: 'sine', start: 0.2 + i * 0.12, dur: 0.6, vol: 0.05 }));
   },
   /** Card lifted up to look at. */
+  /** A page of the binder turning over. */
+  pageTurn() {
+    noise({ dur: 0.32, vol: 0.16, freq: 900, freqTo: 3200, q: 0.6, color: 'pink', attack: 0.04 });
+    noise({ start: 0.18, dur: 0.12, vol: 0.12, freq: 500, q: 0.8, color: 'brown' });
+  },
   whoosh() {
     noise({ dur: 0.25, vol: 0.12, freq: 400, freqTo: 2400, q: 0.7, color: 'pink' });
   },

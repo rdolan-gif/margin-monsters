@@ -101,7 +101,7 @@ export function TrophyList({ onClose }: { onClose: () => void }) {
 const COLOURS = ['#5b7fe0', '#ef6f9b', '#3f9a6a', '#f2a03d', '#8a6ad8', '#3b3848'];
 
 /** The binder's exercise-book cover: colour, title and every trophy sticker earned. */
-export function BinderCover({ pct }: { pct: number }) {
+export function BinderCover({ pct, height = 200 }: { pct: number; height?: number }) {
   const save = useSave();
   const [edit, setEdit] = useState(false);
   const [list, setList] = useState(false);
@@ -116,10 +116,23 @@ export function BinderCover({ pct }: { pct: number }) {
   return (
     <div className="mx-2 mt-2">
       <div
-        className="relative h-[200px] overflow-hidden rounded-[10px_18px_18px_10px] border-[3px] border-ink"
-        style={{ background: `radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.6px) 0 0 / 10px 10px, ${save.cover.colour}`, boxShadow: '5px 6px 0 rgba(29,26,43,.3)' }}
+        className="relative overflow-hidden rounded-[10px_22px_22px_10px] border-[3px] border-ink"
+        style={{
+          height,
+          // an explorer's journal: textured cover, stitched edge, brass corners
+          background: `radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.6px) 0 0 / 10px 10px, linear-gradient(135deg, rgba(255,255,255,.18), rgba(0,0,0,.12)), ${save.cover.colour}`,
+          boxShadow: 'inset 0 -6px 0 rgba(0,0,0,.15), 0 6px 0 rgba(29,26,43,.3)',
+          outline: '2.5px dashed rgba(255,255,255,.5)',
+          outlineOffset: -12,
+        }}
       >
         <div className="absolute inset-y-0 left-0 w-4 border-r-[3px] border-ink bg-black/20" />
+        {[
+          'right-0 top-0 rounded-bl-[14px]',
+          'right-0 bottom-0 rounded-tl-[14px]',
+        ].map((c) => (
+          <div key={c} className={`absolute h-7 w-7 border-[3px] border-ink bg-[#ffcf3a] ${c}`} style={{ margin: -3 }} />
+        ))}
         {earned.map((t, i) => {
           const [x, y, r] = spots[i % spots.length];
           return (

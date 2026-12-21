@@ -173,7 +173,8 @@ Every mini-game is **quick, snappy and exciting**: rounds of 20–40 seconds, in
 
 ## 7. Binder (the album)
 
-- A ring binder of 9-pocket pages, grouped by element. Empty pockets show a faint pencil outline and the number.
+- **As built: a book you flick through.** It opens on its cover (colour, title, trophy stickers, stats); after that, one 9-pocket sleeve per page. Drag a page and it follows your finger, curling over at the rings with shading; let go and it turns, or falls back if it wasn't dragged far. Arrow buttons and arrow keys turn pages too, with a page-turn sound. Coloured divider tabs on the right jump to Cornwall, Manchester, Fleetwood & Blackpool and the Specials. Only the visible pages are drawn.
+- A ring binder of 9-pocket pages, grouped by region (originally planned by element). Empty pockets show a faint pencil outline and the number.
 - Filled pockets show the card. Tap to inspect it big, with a tilt shine, flavour text, rarity and how many you own.
 - **Page and element completion bonuses:** a free pack, a binder sticker, and a title for the cover.
 - **Completion tracker:** overall %, per element, holo count, shinies found.
