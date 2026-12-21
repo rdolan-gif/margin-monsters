@@ -16,9 +16,41 @@ export interface Save {
   lastScratch: string;
   /** Cards pulled for the first time but not yet looked at in the binder. */
   fresh: string[];
+  /** Counters for trophies: trades, swaps, scratchWins, duoGames, dashStreak... */
+  stats: Record<string, number>;
+  /** Unlocked trophy ids. */
+  trophies: string[];
+  /** Cards on hold in trades we've offered but not yet had confirmed. */
+  outbox: Offer[];
+  /** Trade ids we've already received, so a code can't be used twice. */
+  redeemed: string[];
+  /** Binder cover look. */
+  cover: { colour: string; title: string };
 }
 
-const fresh = (): Save => ({ v: 1, cards: {}, packs: 3, tokens: 0, opened: 0, best: {}, lastDaily: '', lastScratch: '', fresh: [] });
+export interface Offer {
+  id: string;
+  code: string;
+  cards: string[];
+  at: number;
+}
+
+const fresh = (): Save => ({
+  v: 1,
+  cards: {},
+  packs: 3,
+  tokens: 0,
+  opened: 0,
+  best: {},
+  lastDaily: '',
+  lastScratch: '',
+  fresh: [],
+  stats: {},
+  trophies: [],
+  outbox: [],
+  redeemed: [],
+  cover: { colour: '#5b7fe0', title: '' },
+});
 
 function load(): Save {
   try {
@@ -106,5 +138,45 @@ export function setBest(game: string, score: number) {
 export function spendScratch() {
   if (state.lastScratch === today()) return false;
   commit({ ...state, lastScratch: today() });
+  return true;
+}
+
+/** Low-level update for the engine modules (trades, trophies, swap shop). */
+export function patch(fn: (s: Save) => Partial<Save>) {
+  commit({ ...state, ...fn(state) });
+}
+
+export function bump(stat: string, n = 1) {
+  patch((s) => ({ stats: { ...s.stats, [stat]: (s.stats[stat] ?? 0) + n } }));
+}
+
+/** Record a stat only if it beats the previous value (e.g. best streak). */
+export function bumpMax(stat: string, value: number) {
+  if (value > (state.stats[stat] ?? 0)) patch((s) => ({ stats: { ...s.stats, [stat]: value } }));
+}
+
+/** Adds cards (e.g. from a trade), marking first-time ones as fresh. */
+export function addCards(ids: string[]) {
+  const cards = { ...state.cards };
+  const fr = new Set(state.fresh);
+  const isNew = ids.map((id) => {
+    const n = !cards[id];
+    if (n) fr.add(id);
+    cards[id] = (cards[id] ?? 0) + 1;
+    return n;
+  });
+  commit({ ...state, cards, fresh: [...fr] });
+  return isNew;
+}
+
+/** Removes cards if they're all owned. Returns false (and changes nothing) otherwise. */
+export function removeCards(ids: string[]) {
+  const cards = { ...state.cards };
+  for (const id of ids) {
+    if (!cards[id]) return false;
+    cards[id] -= 1;
+    if (!cards[id]) delete cards[id];
+  }
+  commit({ ...state, cards });
   return true;
 }

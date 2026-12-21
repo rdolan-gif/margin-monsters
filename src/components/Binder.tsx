@@ -4,6 +4,7 @@ import { REGIONS, type Region } from '../data/elements';
 import { markSeen, useSave } from '../engine/save';
 import { monsterUri } from '../doodle/render';
 import { CardView } from './Card';
+import { BinderCover } from './Trophies';
 
 const SECTIONS: { key: Region | 'special'; title: string; icon: string; colour: string }[] = [
   { key: 'cornwall', title: REGIONS.cornwall.name, icon: REGIONS.cornwall.icon, colour: '#bfe4ff' },
@@ -28,15 +29,9 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
 
   return (
     <div className="mx-auto max-w-[440px] px-3 pb-32 pt-3">
-      <div className="relative ml-6 mt-2 -rotate-1">
-        <h1 className="marker text-4xl">My Binder</h1>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="relative h-6 flex-1 overflow-hidden rounded-full border-[3px] border-ink bg-white">
-            <div className="h-full bg-[#a8f0a0]" style={{ width: `${pct}%`, backgroundImage: 'repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255,255,255,.5) 6px 12px)' }} />
-          </div>
-          <div className="marker text-xl">{pct}%</div>
-        </div>
-        <div className="mt-1 text-lg">
+      <BinderCover pct={pct} />
+      <div className="relative ml-4 mt-3">
+        <div className="text-lg leading-snug">
           {owned}/{CARDS.length} cards · {holos} holos & up · ✨ {shinies}/{SHINIES.length} shinies · {dupes} spares
         </div>
       </div>

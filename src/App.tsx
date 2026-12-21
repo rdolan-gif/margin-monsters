@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { CARDS, GAME_NAME, type Card } from './data/cards';
-import { TOKENS_PER_PACK, claimDaily, getSave, openPack, spendScratch, today, useSave } from './engine/save';
+import { TOKENS_PER_PACK, addPacks, bump, bumpMax, claimDaily, getSave, openPack, spendScratch, today, useSave } from './engine/save';
+import type { SwapDeal } from './engine/swapshop';
+import { Swap } from './components/Swap';
+import { TrophyWatcher } from './components/Trophies';
 import { PACK_KINDS, makePack, type PackKind } from './engine/packs';
 import { isMuted, setMuted, sfx } from './engine/sfx';
 import { MonsterImg } from './doodle/render';
@@ -15,7 +18,7 @@ import { Dash } from './games/Dash';
 import { Scratch } from './games/Scratch';
 import { PAYOUT } from './engine/economy';
 
-type Tab = 'packs' | 'play' | 'binder';
+type Tab = 'packs' | 'play' | 'swap' | 'binder';
 type Game = 'catch' | 'snap' | 'duo' | 'dash' | 'scratch' | null;
 
 export default function App() {
@@ -43,13 +46,13 @@ export default function App() {
   const [reward, setReward] = useState<RewardInfo | null>(null);
   const [muted, setMute] = useState(isMuted());
 
-  const startPack = () => {
+  const startPack = (extra?: SwapDeal['pack']) => {
     if (getSave().packs <= 0) return;
     sfx.unlock();
     sfx.select();
-    const first = getSave().opened === 0;
-    const k: PackKind = first ? 'standard' : kind;
-    const cards = makePack({ first, kind: k });
+    const first = getSave().opened === 0 && !extra;
+    const k: PackKind = first ? 'standard' : extra ? extra.kind ?? 'standard' : kind;
+    const cards = makePack({ first, kind: k, ...extra });
     const isNew = cards.map((c, i) => !getSave().cards[c.id] && cards.findIndex((o) => o.id === c.id) === i);
     setPack({ cards, isNew, key: Date.now(), kind: k });
     setTab('packs');
@@ -104,7 +107,7 @@ export default function App() {
               onRip={() => openPack(pack.cards.map((c) => c.id))}
               onInspect={setInspect}
               packsLeft={save.packs}
-              onNext={startPack}
+              onNext={() => startPack()}
               kind={pack.kind}
               onDone={() => {
                 setPack(null);
@@ -113,8 +116,18 @@ export default function App() {
             />
           </div>
         )}
-        {tab === 'packs' && !pack && <Home onOpen={startPack} onPlay={() => setTab('play')} kind={kind} setKind={setKind} />}
+        {tab === 'packs' && !pack && <Home onOpen={() => startPack()} onPlay={() => setTab('play')} kind={kind} setKind={setKind} />}
         {tab === 'play' && <PlayMenu onPlay={play} />}
+        {tab === 'swap' && (
+          <Swap
+            onInspect={setInspect}
+            onSwapPack={(deal) => {
+              // the Swap Shop's pack is opened straight away
+              addPacks(1);
+              startPack(deal.pack);
+            }}
+          />
+        )}
         {tab === 'binder' && <Binder onInspect={setInspect} />}
       </main>
 
@@ -123,6 +136,7 @@ export default function App() {
           [
             ['packs', '🎴 Packs', '#ff9fd8'],
             ['play', '🎮 Play', '#a8f0a0'],
+            ['swap', '🤝 Swap', '#fff35c'],
             ['binder', '📒 Binder', '#9fe3ff'],
           ] as const
         ).map(([k, label, bg]) => (
@@ -144,6 +158,7 @@ export default function App() {
         ))}
       </nav>
 
+      <TrophyWatcher />
       {inspect && <Inspect card={inspect} onClose={() => setInspect(null)} />}
 
       {game === 'catch' && (
@@ -151,7 +166,8 @@ export default function App() {
           key={gameKey}
           onQuit={() => setGame(null)}
           onEnd={(score, x) =>
-            endGame({ game: 'catch', title: "TIME'S UP!", score, tokens: PAYOUT.catch(score), scored: true, lines: x.bestCombo > 1 ? [`Best combo ×${Math.min(5, x.bestCombo)}`] : undefined })
+            (bumpMax('catchCombo', Math.min(5, x.bestCombo)),
+            endGame({ game: 'catch', title: "TIME'S UP!", score, tokens: PAYOUT.catch(score), scored: true, lines: x.bestCombo > 1 ? [`Best combo ×${Math.min(5, x.bestCombo)}`] : undefined }))
           }
         />
       )}
@@ -161,13 +177,13 @@ export default function App() {
           key={gameKey}
           onQuit={() => setGame(null)}
           onEnd={(winner, wins) =>
-            endGame({
+            (bump('duoGames'), endGame({
               game: 'duo',
               title: `PLAYER ${winner} WINS!`,
               score: Math.max(...wins),
               tokens: PAYOUT.duo(winner === 1),
               lines: [`Piles: ${wins[0]} – ${wins[1]}`, winner === 1 ? 'Winner bonus! (tokens go to this phone)' : 'Tokens go to this phone. Rematch?'],
-            })
+            }))
           }
         />
       )}
@@ -175,14 +191,14 @@ export default function App() {
         <Dash
           key={gameKey}
           onQuit={() => setGame(null)}
-          onEnd={(score, x) => endGame({ game: 'dash', title: 'DASHED!', score, tokens: PAYOUT.dash(score), scored: true, lines: x.best > 1 ? [`Best streak ×${x.best}`] : undefined })}
+          onEnd={(score, x) => (bumpMax('dashStreak', x.best), endGame({ game: 'dash', title: 'DASHED!', score, tokens: PAYOUT.dash(score), scored: true, lines: x.best > 1 ? [`Best streak ×${x.best}`] : undefined }))}
         />
       )}
       {game === 'scratch' && (
         <Scratch
           key={gameKey}
           onQuit={() => setGame(null)}
-          onEnd={(won, panels) => endGame({ game: 'scratch', title: won ? 'WINNER!' : 'SO CLOSE!', score: panels, scoreLabel: won ? '3 in a row!' : 'Back tomorrow!', tokens: PAYOUT.scratch(panels), prize: won ? 1 : 0, noAgain: true })}
+          onEnd={(won, panels) => (won && bump('scratchWins'), endGame({ game: 'scratch', title: won ? 'WINNER!' : 'SO CLOSE!', score: panels, scoreLabel: won ? '3 in a row!' : 'Back tomorrow!', tokens: PAYOUT.scratch(panels), prize: won ? 1 : 0, noAgain: true }))}
         />
       )}
       {reward && (

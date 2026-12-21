@@ -36,7 +36,7 @@ function rollHit(): Rarity {
 }
 
 /** Five cards: three commons (one may upgrade), one uncommon, one hit. The hit always comes last. */
-export function makePack(opts: { first?: boolean; kind?: PackKind } = {}): Card[] {
+export function makePack(opts: { first?: boolean; kind?: PackKind; hitFloor?: Rarity; shiny?: boolean } = {}): Card[] {
   const kind = opts.kind ?? 'standard';
   const out: Card[] = [];
   const pool = (r: Rarity) => {
@@ -52,9 +52,19 @@ export function makePack(opts: { first?: boolean; kind?: PackKind } = {}): Card[
   for (let i = 0; i < 3; i++) take(pool(Math.random() < 0.18 ? 'uncommon' : 'common'));
   take(pool('uncommon'));
   if (opts.first) out.push(CARDS.find((c) => c.id === 'jackdaw-1')!);
-  else take(pool(rollHit()));
+  else {
+    let hit = rollHit();
+    // Swap Shop guarantees: re-roll until the hit is at least the floor
+    if (opts.hitFloor) while (RARITY[hit].rank < RARITY[opts.hitFloor].rank) hit = rollHit();
+    take(pool(hit));
+  }
   // the rare shiny swap
-  return out.map((c) => (Math.random() < SHINY_ODDS ? shinyOf(c) ?? c : c));
+  const res = out.map((c) => (Math.random() < SHINY_ODDS ? shinyOf(c) ?? c : c));
+  if (opts.shiny && !res.some((c) => c.shiny)) {
+    const i = Math.floor(Math.random() * 4);
+    res[i] = shinyOf(res[i]) ?? res[i];
+  }
+  return res;
 }
 
 const rankOf = (c: Card) => RARITY[c.rarity].rank + (c.shiny ? 0.5 : 0);

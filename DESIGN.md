@@ -181,12 +181,13 @@ The game is mainly for two siblings playing side by side on two phones.
   - The other phone enters or scans it to receive the cards; the sender's copies are removed.
   - A confirm code sent back completes the swap, so cards aren't duplicated by accident.
 - **Binder compare:** show a "what I've got that you haven't" list, again via a code.
+- **As built (milestone 4):** the Swap tab. Codes are Crockford base32 (no I/L/O/U) in groups of four with a checksum, so typos are caught; every code also shows as a QR code, and the other phone can scan it with the camera. Giving takes the cards out of your binder and puts them on hold in *Pending trades*; the receiver's phone adds them and shows a short confirm code; typing that on the giver's phone clears the hold. A code works once per phone. An unconfirmed offer can be cancelled to get the cards back (with a warning, since that would duplicate them if the other phone already took them). Cards are identified by set number plus holo/shiny flags, so codes keep working across updates.
 
 ## 9. Economy and meta
 
 - **Free daily pack.**
-- **Swap Shop**, reused from PackDraft: trade spare duplicates for packs with a guaranteed rarity.
-- **Trophies**, reused from PackDraft: first holo, a full element page, 10 shinies, a perfect Pencil Case Catch, and so on.
+- **Swap Shop**, reused from PackDraft: trade spare duplicates for packs with a guaranteed rarity. As built: 4 spares → a Booster, 12 → a pack with a Holo or better, 20 → a Shiny Tin (guaranteed Shiny). Spares are taken commons first and you always keep one of each card.
+- **Trophies**, reused from PackDraft: first holo, a full element page, 10 shinies, a perfect Pencil Case Catch, and so on. As built: 22 trophies (first pack, Snatchdaw, first Holo/Full Art/Shiny/Red Pen, all Red Pens, 10/30/60 cards, each region complete, trades, Swap Shop, 25 packs, and one per mini-game). Each pays 1–3 packs, adds a sticker to the binder cover, and some unlock a cover title (Cornish Legend, Proper Mancunian, Prom Royalty, Teacher's Pet...). The cover colour and title can be changed.
 - No real money, ads or accounts. Everything is saved locally with versioned saves.
 
 ---
