@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { MonsterImg } from '../doodle/render';
 import { ElementChart } from '../components/ElementChart';
+import { ChallengeCard } from '../components/Challenge';
 import { today, useSave } from '../engine/save';
 
 export type Game = 'catch' | 'pairs' | 'duo' | 'dash' | 'scratch' | 'quickdraw' | 'tug' | 'showdown' | null;
@@ -72,6 +73,8 @@ export function Play({ onPlay }: { onPlay: (g: Game) => void }) {
         </div>
         {ready && <div className="marker grid h-11 w-11 place-items-center rounded-full border-[3px] border-ink bg-white text-xl">▶</div>}
       </button>
+
+      <ChallengeCard />
 
       <button className="btn btn-blue mt-4 w-full !py-2 !text-lg" onClick={() => setChart(true)}>
         📖 Element chart: what beats what?

@@ -305,55 +305,108 @@ const mussel: Recipe = ({ bare }) => (
 // ───────────────────────────── 093 LUGWORM · sprout · Sand Spaghetti
 
 const lugworm: Recipe = ({ bare }) => {
-  const segs: P[] = [];
-  for (let i = 0; i <= 11; i++) {
-    const t = i / 11;
-    segs.push([56 + t * 40 + Math.sin(t * Math.PI * 1.4) * 22, 172 - t * 104]);
+  const LW = { body: '#d98a78', dark: '#b8665a', light: '#f2b4a2', gill: '#e8383f', sand: '#ecd6a4', cast: '#dcc08a' };
+  // the spine of the worm: out of the burrow, up and over, head at the top
+  const N = 16;
+  const spine: { x: number; y: number; r: number; a: number }[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const x = 58 + Math.sin(t * Math.PI * 1.1) * 26 + t * 14;
+    const y = 176 - t * 112;
+    spine.push({ x, y, r: 9 + Math.pow(t, 0.7) * 12, a: 0 });
   }
+  spine.forEach((s, i) => {
+    const n = spine[Math.min(N, i + 1)], p = spine[Math.max(0, i - 1)];
+    s.a = Math.atan2(n.y - p.y, n.x - p.x);
+  });
+  // a little feathery gill tuft sticking out sideways: a stem with soft barbs
+  const gill = (x: number, y: number, ang: number, key: number) => {
+    const c = Math.cos(ang), sn = Math.sin(ang);
+    const at = (u: number, v: number): P => [x + c * u - sn * v, y + sn * u + c * v];
+    const strokes: P[][] = [
+      [at(0, 0), at(5, -1), at(10, 1)],
+      [at(4, 0), at(6, -4)],
+      [at(4, 0), at(6, 4)],
+      [at(7, 0), at(10, -3)],
+      [at(7, 0), at(10, 4)],
+    ];
+    return (
+      <g key={key}>
+        {strokes.map((pts, j) => <Line key={j} pts={pts} sw={4.4} jitter={0} />)}
+        {strokes.map((pts, j) => <Line key={j + 9} pts={pts} sw={2} color={LW.gill} jitter={0} />)}
+      </g>
+    );
+  };
+  // a coiled sand cast: a looping rope of sand
+  const coil = (cx: number, cy: number, w: number, loops: number, r: number): P[] => {
+    const pts: P[] = [];
+    const n = loops * 8;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      pts.push([cx - w / 2 + (i / n) * w + Math.cos(a) * r, cy + Math.sin(a) * r * 0.7]);
+    }
+    return pts;
+  };
+  const head = spine[N];
   return (
     <>
-      {!bare && <Ground x={100} y={190} w={160} />}
-      {/* its burrow */}
-      <Ink d="M20,186 Q40,164 76,166 Q104,168 112,186 Z" fill="#ecd6a4" sw={3.6} />
-      {/* the spaghetti (sand cast) with a fork in it */}
-      <Ink d={blob(154, 182, 38, 7, { wob: 0.03 })} fill="#fffaf0" sw={3.4} />
-      <Ink d={blob(154, 180, 26, 4, { wob: 0.03 })} fill="#eef2f8" sw={1.6} />
-      <Tube pts={[[124, 176], [134, 166], [142, 178], [150, 162], [158, 176], [168, 160], [176, 174], [182, 166]]} w={5} fill="#e9d3a3" />
-      <Tube pts={[[130, 172], [140, 160], [152, 170], [160, 154], [170, 168], [178, 158]]} w={5} fill="#e2c78f" />
-      <Tube pts={[[138, 166], [146, 152], [156, 160], [162, 148], [168, 156]]} w={5} fill="#e9d3a3" />
-      <g transform="rotate(26 160 120)">
-        <Tube pts={[[160, 140], [160, 92]]} w={5} fill="#d6dae4" />
-        <Ink d="M152,138 L168,138 L168,144 L152,144 Z" fill="#d6dae4" sw={2.2} offset={false} />
-        {[154, 160, 166].map((x) => (
-          <Line key={x} pts={[[x, 144], [x, 154]]} sw={2.4} jitter={0} />
+      {!bare && <Ground x={100} y={190} w={170} />}
+      {/* the plate of sand spaghetti, with a fork twirled in */}
+      <Ink d={blob(150, 180, 40, 8, { wob: 0.03, seed: 931 })} fill="#fffaf0" sw={3.4} />
+      <Ink d={blob(150, 178, 28, 4.5, { wob: 0.03, seed: 932 })} fill="#eef2f8" sw={1.6} />
+      <Tube pts={coil(150, 172, 44, 5, 7)} w={4.5} fill={LW.cast} />
+      <Tube pts={coil(149, 162, 32, 4, 6.5)} w={4.5} fill="#e6cd98" />
+      <Tube pts={coil(151, 153, 18, 3, 5.5)} w={4.5} fill={LW.cast} />
+      <g transform="rotate(24 162 120)">
+        <Tube pts={[[162, 146], [162, 98]]} w={5} fill="#d6dae4" />
+        <Ink d="M154,144 L170,144 L170,150 L154,150 Z" fill="#d6dae4" sw={2.2} offset={false} />
+        {[156, 162, 168].map((x) => (
+          <Line key={x} pts={[[x, 150], [x, 158]]} sw={2.4} jitter={0} />
         ))}
       </g>
-      {/* segmented worm, rising out of the sand */}
-      {segs.slice(0, -1).map(([x, y], i) => (
-        <Blob key={i} cx={x} cy={y} rx={17} ry={12} fill={i % 2 ? '#e8908a' : '#f0a49a'} sw={3.6} rot={-30} />
+      {/* a sprig of seaweed for garnish */}
+      <Line pts={[[134, 152], [128, 144], [131, 136], [126, 128]]} sw={5} jitter={0} />
+      <Line pts={[[134, 152], [128, 144], [131, 136], [126, 128]]} sw={2.4} color="#5fae5a" jitter={0} />
+      <Leaf x={129} y={142} s={0.55} rot={200} fill="#7fcf73" />
+      <Leaf x={130} y={134} s={0.5} rot={-30} fill="#7fcf73" />
+      {/* the back of its burrow */}
+      <Ink d="M14,186 Q30,160 62,160 Q96,162 110,186 Z" fill={LW.sand} sw={3.6} />
+      <Ink d={blob(62, 170, 22, 6, { wob: 0.05, seed: 933 })} fill="#b99a62" sw={2.6} />
+      {/* soft fat worm: one outline, then the fill, then segment creases */}
+      {spine.map((s, i) => <Dot key={`o${i}`} cx={s.x} cy={s.y} r={s.r + 2.3} />)}
+      {spine.map((s, i) => <Dot key={`f${i}`} cx={s.x} cy={s.y} r={s.r} fill={i < 6 ? LW.dark : LW.body} />)}
+      {spine.slice(4).map((s, i) => (
+        <Dot key={`h${i}`} cx={s.x - s.r * 0.35} cy={s.y - s.r * 0.1} r={s.r * 0.35} fill={LW.light} glow opacity={0.6} />
       ))}
-      {/* frilly gills are little green sprouts */}
-      {segs.slice(3, 8).map(([x, y], i) => (
-        <g key={i}>
-          <Leaf x={x - 14} y={y} s={0.6} rot={200 - i * 6} />
-          <Leaf x={x + 14} y={y} s={0.6} rot={-20 + i * 6} />
-        </g>
-      ))}
-      <Ink d="M20,186 Q40,176 76,178 Q100,178 112,186 Z" fill="#ecd6a4" sw={3} />
-      {/* head */}
-      <Blob cx={108} cy={56} rx={26} ry={22} fill="#f0a49a" sketch />
-      <Line pts={[[104, 34], [100, 22]]} sw={3} />
-      <Leaf x={100} y={22} s={0.9} rot={-110} />
-      <Leaf x={100} y={22} s={0.7} rot={-50} />
-      <Eye x={98} y={52} r={9} kind="googly" look={[0.6, 0.3]} />
-      <Eye x={118} y={50} r={8} kind="googly" look={[0.6, 0.3]} />
-      <Mouth x={112} y={68} w={12} kind="tongue" />
-      <Blush x={92} y={66} r={5} />
-      <Blush x={128} y={62} r={4.5} />
+      {spine.slice(1, N - 1).map((s, i) => {
+        const px = Math.cos(s.a + Math.PI / 2), py = Math.sin(s.a + Math.PI / 2);
+        const bx = Math.cos(s.a) * 3, by = Math.sin(s.a) * 3;
+        return <Line key={`c${i}`} pts={[[s.x + px * s.r * 0.85, s.y + py * s.r * 0.85], [s.x - bx, s.y - by], [s.x - px * s.r * 0.85, s.y - py * s.r * 0.85]]} sw={1.8} opacity={0.45} jitter={0} />;
+      })}
+      {/* feathery red gills along the middle */}
+      {[5, 7, 9, 11].map((k) => {
+        const s = spine[k];
+        const px = Math.cos(s.a + Math.PI / 2), py = Math.sin(s.a + Math.PI / 2);
+        return (
+          <g key={`g${k}`}>
+            {gill(s.x - px * (s.r + 1), s.y - py * (s.r + 1), s.a - Math.PI / 2 - 0.3, 0)}
+            {gill(s.x + px * (s.r + 1), s.y + py * (s.r + 1), s.a + Math.PI / 2 + 0.3, 1)}
+          </g>
+        );
+      })}
+      {/* the front lip of the burrow */}
+      <Ink d="M14,186 Q34,174 62,176 Q92,176 110,186 Z" fill={LW.sand} sw={3} />
+      <Scribble x={26} y={178} w={20} h={4} color="#c9a86a" opacity={0.6} rot={0} />
+      {/* face */}
+      <Eye x={head.x - 9} y={head.y + 2} r={8.5} kind="googly" look={[0.6, 0.4]} />
+      <Eye x={head.x + 9} y={head.y} r={8} kind="googly" look={[0.6, 0.4]} />
+      <Mouth x={head.x + 4} y={head.y + 14} w={11} kind="tongue" />
+      <Blush x={head.x - 14} y={head.y + 13} r={4.5} />
+      <Blush x={head.x + 17} y={head.y + 10} r={4} />
       {!bare && (
         <>
-          <Leaf x={24} y={60} s={1} rot={-30} />
-          <Leaf x={168} y={40} s={0.8} rot={20} />
+          <Leaf x={28} y={60} s={0.9} rot={-30} fill="#7fcf73" />
+          <Sparkle x={168} y={56} s={0.45} fill="#ffe9a8" />
         </>
       )}
     </>
@@ -564,55 +617,83 @@ const plaice: Recipe = ({ bare }) => {
 
 // ───────────────────────────── 098 DOGFISH · spook · Doggy Paddle
 
-const DF = { body: '#d8c39c', belly: '#efe4cc', spot: '#7a6046', fin: '#c4ad84' };
+const DF = { body: '#d8c39c', belly: '#f3ead6', spot: '#6e5440', fin: '#c4ad84', ear: '#b39a70', purse: '#a8743a', eye: '#cfe39a' };
 
-const dogfish: Recipe = ({ bare }) => (
-  <>
-    {!bare && <Ground x={100} y={186} w={130} />}
-    {/* wagging tail */}
-    <Shape pts={[[44, 120], [10, 92], [16, 120], [12, 146], [44, 132]]} fill={DF.fin} />
-    <Ticks x={16} y={120} r={16} n={3} from={150} to={210} len={6} />
-    {/* paddling fins */}
-    <Shape pts={[[78, 138], [66, 164], [84, 160], [96, 140]]} fill={DF.fin} />
-    <Shape pts={[[118, 140], [116, 168], [132, 160], [134, 140]]} fill={DF.fin} />
-    <Line pts={[[64, 172], [72, 176]]} sw={2} opacity={0.5} />
-    <Line pts={[[116, 176], [126, 178]]} sw={2} opacity={0.5} />
-    <Shape pts={[[82, 102], [94, 80], [106, 100]]} fill={DF.fin} tension={0.5} />
-    <Shape pts={[[52, 112], [58, 98], [68, 110]]} fill={DF.fin} tension={0.5} />
-    {/* long spotty body */}
-    <Ink d={blob(98, 120, 64, 25, { rot: -4, wob: 0.03 })} fill={DF.body} sketch />
-    <Patch cx={104} cy={132} rx={46} ry={10} fill={DF.belly} rot={-4} />
-    {[[56, 116], [70, 108], [84, 118], [96, 108], [110, 114], [64, 126], [124, 106], [88, 128], [138, 112], [76, 120]].map(([x, y], i) => (
-      <Dot key={i} cx={x} cy={y} r={2.2 + (i % 3) * 0.7} fill={DF.spot} />
-    ))}
-    {/* floppy doggy ear-fin */}
-    {/* spooky glowing cat-eye */}
-    <Dot cx={148} cy={104} r={15} fill="#c9b3ff" glow opacity={0.55} />
-    <Eye x={148} y={104} r={9.5} kind="wide" look={[0.5, -0.2]} />
-    <Dot cx={164} cy={112} r={4.5} />
-    {/* tongue out, carrying the mermaid's purse */}
-    <Blob cx={150} cy={136} rx={7} ry={9} fill="#ff8aa8" sw={2.8} />
-    <Line pts={[[138, 128], [152, 130], [162, 124]]} sw={3} />
-    <g transform="rotate(18 172 140)">
-      {[[156, 130, -1, -1], [188, 130, 1, -1], [156, 152, -1, 1], [188, 152, 1, 1]].map(([x, y, sx, sy], i) => (
-        <Line key={i} pts={[[x, y], [x + sx * 8, y + sy * 2], [x + sx * 10, y + sy * 8], [x + sx * 6, y + sy * 10]]} sw={2.2} />
+const dogfish: Recipe = ({ bare }) => {
+  // spots scattered over the back and flanks (deterministic)
+  const spots: [number, number, number][] = [];
+  for (let i = 0; i < 34; i++) {
+    const t = (i * 0.618) % 1;
+    const x = 34 + t * 122;
+    const top = 104 - (x - 30) * 0.16 + (x > 120 ? (x - 120) * 0.1 : 0);
+    const y = top + 4 + ((i * 7) % 11) * (0.6 + t * 1.1);
+    spots.push([x, y, 1.3 + ((i * 5) % 3) * 0.55 + t * 0.6]);
+  }
+  return (
+    <>
+      {!bare && <Ground x={96} y={186} w={150} />}
+      <g transform="translate(0 10)">
+      {/* two little dorsal fins, set far back */}
+      <Shape pts={[[70, 96], [80, 76], [92, 92]]} fill={DF.fin} tension={0.5} />
+      <Shape pts={[[44, 102], [50, 88], [58, 100]]} fill={DF.fin} tension={0.5} />
+      {/* pelvic and anal fins underneath */}
+      <Shape pts={[[78, 120], [70, 134], [90, 124]]} fill={DF.fin} tension={0.5} />
+      <Shape pts={[[50, 114], [44, 126], [60, 118]]} fill={DF.fin} tension={0.5} />
+      {/* the long shark tail: top lobe much bigger, wagging */}
+      <Shape pts={[[34, 102], [18, 92], [2, 80], [6, 94], [12, 104], [6, 114], [16, 116], [34, 112]]} fill={DF.fin} />
+      <Ticks x={10} y={98} r={14} n={3} from={150} to={230} len={6} />
+      {/* far paddling fin */}
+      <Shape pts={[[138, 122], [146, 146], [156, 140], [150, 122]]} fill={DF.ear} />
+      {/* long slender spotty body, rounded snout */}
+      <Shape pts={[[30, 102], [60, 96], [96, 88], [132, 82], [160, 80], [180, 86], [190, 98], [186, 110], [170, 118], [140, 124], [100, 124], [64, 116], [30, 112]]} fill={DF.body} sketch />
+      <Patch cx={118} cy={118} rx={50} ry={5.5} fill={DF.belly} rot={-2} />
+      <Patch cx={164} cy={113} rx={18} ry={4.5} fill={DF.belly} rot={-8} />
+      {spots.map(([x, y, r], i) => (
+        <Dot key={i} cx={x} cy={y} r={r} fill={DF.spot} />
       ))}
-      <Ink d="M156,130 Q172,126 188,130 Q192,141 188,152 Q172,156 156,152 Q152,141 156,130Z" fill="#d9a35a" sw={3} />
-      <Dot cx={167} cy={140} r={2} />
-      <Dot cx={177} cy={140} r={2} />
-      <Line pts={[[168, 146], [172, 148], [176, 146]]} sw={1.6} jitter={0} />
-    </g>
-    <Blush x={140} y={124} r={5} />
-    <Ticks x={172} y={140} r={22} n={3} from={-60} to={20} len={5} />
-    {!bare && (
-      <>
-        <Wisp x={180} y={54} s={0.7} rot={10} />
-        <Wisp x={38} y={58} s={0.6} rot={-12} />
-        <Sparkle x={110} y={56} s={0.4} fill="#e3d6ff" />
-      </>
-    )}
-  </>
-);
+      {/* gill slits */}
+      {[132, 138, 144].map((x) => (
+        <Line key={x} pts={[[x, 100], [x - 2, 106], [x, 112]]} sw={2} opacity={0.7} jitter={0} />
+      ))}
+      {/* near paddling fin, mid doggy-paddle */}
+      <Shape pts={[[114, 116], [106, 146], [118, 150], [128, 120]]} fill={DF.fin} />
+      <Ticks x={112} y={150} r={10} n={3} from={60} to={150} len={5} />
+      {/* floppy doggy ear-fin */}
+      <Shape pts={[[150, 84], [162, 80], [158, 96], [150, 110], [142, 104], [144, 92]]} fill={DF.ear} />
+      {/* big catshark eye, with a spooky glow */}
+      <Dot cx={170} cy={94} r={13} fill="#c9b3ff" glow opacity={0.5} />
+      <Blob cx={170} cy={94} rx={9.5} ry={8} fill="#fff" sw={3.2} wob={0.03} />
+      <Dot cx={171} cy={95} r={6.2} fill={DF.eye} />
+      <Blob cx={172} cy={95} rx={1.8} ry={5.2} fill="#1d1a2b" sw={1.4} />
+      <Dot cx={168.5} cy={91.5} r={1.6} fill="#fff" />
+      {/* doggy nose */}
+      <Blob cx={188} cy={100} rx={4} ry={3.4} fill="#3b3848" sw={2.4} />
+      <Blush x={176} y={108} r={4.5} />
+      {/* happy mouth, tongue lolling, mermaid's purse clamped like a fetched toy */}
+      <g transform="rotate(14 174 140)">
+        {[[160, 128, -1, -1], [186, 128, 1, -1], [160, 152, -1, 1], [186, 152, 1, 1]].map(([x, y, sx, sy], i) => (
+          <Line key={i} pts={[[x, y], [x + sx * 7, y + sy * 3], [x + sx * 11, y + sy * 1], [x + sx * 10, y - sy * 4], [x + sx * 7, y - sy * 2]]} sw={2.2} />
+        ))}
+        <Ink d="M160,128 Q173,124 186,128 Q190,140 186,152 Q173,156 160,152 Q156,140 160,128Z" fill={DF.purse} sw={3} />
+        <Line pts={[[164, 134], [168, 148]]} sw={1.6} color="#d9a35a" jitter={0.2} />
+      </g>
+      <Line pts={[[156, 116], [166, 120], [182, 114]]} sw={3.2} />
+      <Blob cx={160} cy={124} rx={4.5} ry={6.5} fill="#ff8aa8" sw={2.4} rot={20} />
+      {/* ...something inside goes woof */}
+      <Txt x={142} y={170} size={11} rot={-12} fill="#8b6fd6">woof</Txt>
+      <Line pts={[[156, 152], [150, 156]]} sw={1.6} opacity={0.6} jitter={0} />
+      <Line pts={[[160, 158], [156, 164]]} sw={1.6} opacity={0.6} jitter={0} />
+      </g>
+      {!bare && (
+        <>
+          <Wisp x={150} y={40} s={0.7} rot={10} />
+          <Wisp x={40} y={52} s={0.6} rot={-12} />
+          <Sparkle x={100} y={50} s={0.4} fill="#e3d6ff" />
+        </>
+      )}
+    </>
+  );
+};
 
 // ───────────────────────────── 099 STARFISH · zap · Star Turn
 

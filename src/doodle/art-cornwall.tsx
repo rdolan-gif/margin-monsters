@@ -481,51 +481,86 @@ const slowworm: Recipe = ({ bare }) => {
 
 // ───────────────────────────── 018 BADGER · rock · "Sett in Stone"
 
-const badger: Recipe = ({ bare }) => (
-  <>
-    {!bare && (
-      <>
-        <Ground x={100} y={190} w={110} />
-        <Pebble x={30} y={180} r={8} />
-        <Pebble x={46} y={186} r={5} fill="#e6dccb" />
-      </>
-    )}
-    {/* feet */}
-    <Stub x={78} y={166} w={20} h={14} fill="#3b3848" foot="#3b3848" />
-    <Stub x={120} y={166} w={20} h={14} fill="#3b3848" foot="#3b3848" />
-    {/* chunky body */}
-    <Blob cx={100} cy={136} rx={48} ry={42} fill="#a4a3b2" sketch pinch={0.2} />
-    <Blob cx={100} cy={146} rx={28} ry={26} fill="#d6d4de" />
-    <Scribble x={60} y={126} w={16} h={8} n={4} color="#6f6e80" opacity={0.6} rot={50} />
-    {/* head */}
-    <Blob cx={100} cy={78} rx={40} ry={34} fill="#f6f3ec" sketch pinch={-0.35} />
-    <Ink d="M72,56 Q76,80 86,104 L94,104 Q88,78 86,52Z" fill="#2f2c3a" sw={3} offset={false} />
-    <Ink d="M128,56 Q124,80 114,104 L106,104 Q112,78 114,52Z" fill="#2f2c3a" sw={3} offset={false} />
-    <Blob cx={64} cy={60} rx={8} ry={7} fill="#a4a3b2" sw={3} />
-    <Blob cx={136} cy={60} rx={8} ry={7} fill="#a4a3b2" sw={3} />
-    {/* tin miner's helmet with a candle */}
-    <Ink d="M64,58 Q66,24 100,22 Q134,24 136,58 Q100,52 64,58Z" fill="#e9c46a" sw={4} />
-    <Line pts={[[64, 58], [136, 58]]} sw={4} />
-    <Line pts={[[100, 24], [100, 52]]} sw={1.8} opacity={0.5} />
-    <Poly pts={[[95, 34], [105, 34], [105, 14], [95, 14]]} fill="#fffaf0" sw={2.6} />
-    <Flame x={100} y={10} s={0.4} />
-    <Eye x={88} y={78} r={9} kind="googly" look={[0.2, 0.2]} />
-    <Eye x={112} y={78} r={9} kind="googly" look={[0.2, 0.2]} />
-    <Blob cx={100} cy={96} rx={7} ry={5} fill="#2f2c3a" sw={2.6} />
-    <Mouth x={100} y={104} w={14} kind="grin" />
-    <Blush x={74} y={96} r={5} />
-    <Blush x={126} y={96} r={5} />
-    {/* digging paw and a lump of shiny tin ore */}
-    <Stub x={60} y={118} w={14} h={22} rot={30} fill="#3b3848" />
-    <Stub x={140} y={118} w={14} h={22} rot={-30} fill="#3b3848" />
-    <Ink d={blob(158, 138, 18, 15, { n: 6, wob: 0.14, seed: 18 })} fill="#cfc6b8" sketch />
-    <Poly pts={[[150, 134], [158, 128], [164, 138], [156, 144]]} fill="#e3e8f2" sw={2.2} />
-    <Sparkle x={168} y={124} s={0.45} fill="#fff" />
-    {/* muddy smudges */}
-    <Scribble x={112} y={152} w={14} h={6} n={4} color="#8a6a45" opacity={0.5} />
-    {!bare && <Sparkle x={36} y={40} s={0.45} fill="#e6dccb" />}
-  </>
-);
+const badger: Recipe = ({ bare }) => {
+  const BG = { back: '#a4a3b2', dark: '#2f2c3a', face: '#f6f3ec', claw: '#f2e6c8' };
+  // a short black leg ending in a big digging paw with pale claws
+  const leg = (x: number, front: boolean) => (
+    <g key={x}>
+      <Stub x={x} y={146} w={22} h={22} fill={BG.dark} foot={BG.dark} />
+      {[-5, 0, 5].map((dx) => {
+        const tx = x + 10 + (front ? 4 : 1);
+        const pts: [number, number][] = [[tx - 2, 172 + dx * 0.6], [tx + 5, 173 + dx * 0.8], [tx + 8, 177 + dx * 0.9]];
+        return (
+          <g key={dx}>
+            <Line pts={pts} sw={5.2} jitter={0} />
+            <Line pts={pts} sw={2.4} color={BG.claw} jitter={0} />
+          </g>
+        );
+      })}
+    </g>
+  );
+  return (
+    <>
+      {!bare && <Ground x={100} y={186} w={170} />}
+      <g transform="translate(0 -4)">
+      {/* stubby grey tail */}
+      <Shape pts={[[34, 126], [14, 118], [10, 128], [20, 136], [36, 138]]} fill={BG.back} />
+      {/* far legs */}
+      {leg(60, false)}
+      {leg(150, true)}
+      {/* low, broad, stocky body: grey back, black underside */}
+      <Ink d={blob(90, 138, 64, 30, { wob: 0.04, seed: 180 })} fill={BG.back} sketch />
+      <Ink d="M38,150 Q90,176 146,150 Q134,166 90,168 Q48,166 38,150Z" fill={BG.dark} sw={3} offset={false} />
+      {[[50, 122], [62, 116], [76, 112], [90, 111], [104, 113], [70, 126], [86, 122]].map(([x, y], i) => (
+        <Line key={i} pts={[[x, y], [x - 5, y + 5]]} sw={2} color="#6f6e80" jitter={0.3} />
+      ))}
+      {/* near legs */}
+      {leg(40, false)}
+      {leg(124, true)}
+      {/* a pick and a lump of shiny tin ore */}
+      <g transform="rotate(-30 22 160)">
+        <Line pts={[[22, 186], [22, 140]]} sw={9.5} jitter={0} />
+        <Line pts={[[22, 186], [22, 140]]} sw={5} color="#c98a4a" jitter={0} />
+        <Ink d="M6,144 Q22,130 38,144 Q22,138 6,144Z" fill="#d6dae4" sw={3} offset={false} />
+      </g>
+      <Ink d={blob(26, 176, 16, 12, { n: 6, wob: 0.14, seed: 18 })} fill="#cfc6b8" sketch />
+      <Poly pts={[[18, 172], [26, 166], [32, 175], [24, 180]]} fill="#e3e8f2" sw={2.2} />
+      <Sparkle x={38} y={162} s={0.4} fill="#fff" />
+      {/* little ears */}
+      <Blob cx={118} cy={70} rx={9} ry={8} fill={BG.dark} sw={3.4} />
+      <Blob cx={170} cy={70} rx={9} ry={8} fill={BG.dark} sw={3.4} />
+      <Blob cx={118} cy={68} rx={5} ry={4} fill={BG.face} sw={2} />
+      <Blob cx={170} cy={68} rx={5} ry={4} fill={BG.face} sw={2} />
+      {/* the white wedge of a head, tapering to a long snout */}
+      <Shape pts={[[112, 84], [124, 64], [144, 58], [164, 64], [176, 84], [170, 108], [158, 128], [148, 146], [140, 148], [130, 128], [118, 108]]} fill={BG.face} sketch tension={0.9} />
+      {/* the two bold black stripes, nose to ears, over the eyes */}
+      <Shape pts={[[119, 80], [130, 64], [136, 63], [136, 92], [141, 124], [137, 126], [126, 104]]} fill={BG.dark} sw={2.6} tension={0.8} />
+      <Shape pts={[[169, 80], [158, 64], [152, 63], [152, 92], [147, 124], [151, 126], [162, 104]]} fill={BG.dark} sw={2.6} tension={0.8} />
+      {/* tin miner's helmet with a candle */}
+      <Ink d="M112,70 Q114,38 144,36 Q174,38 176,70 Q144,64 112,70Z" fill="#e9c46a" sw={4} />
+      <Line pts={[[110, 70], [178, 70]]} sw={4.5} />
+      <Line pts={[[144, 38], [144, 64]]} sw={1.8} opacity={0.5} />
+      <Poly pts={[[139, 40], [149, 40], [149, 22], [139, 22]]} fill="#fffaf0" sw={2.6} />
+      <Line pts={[[144, 22], [144, 18]]} sw={1.8} jitter={0} />
+      <Flame x={144} y={17} s={0.36} />
+      {/* face */}
+      <Eye x={131} y={90} r={8.5} kind="googly" look={[0.15, 0.1]} />
+      <Eye x={157} y={90} r={8.5} kind="googly" look={[0.15, 0.1]} />
+      <Blush x={122} y={110} r={5} />
+      <Blush x={166} y={110} r={5} />
+      <Blob cx={144} cy={140} rx={8} ry={6} fill={BG.dark} sw={2.8} />
+      <circle cx={141} cy={138} r={1.6} fill="#fff" />
+      <Mouth x={144} y={152} w={11} kind="cat" />
+      </g>
+      {!bare && (
+        <>
+          <Sparkle x={60} y={50} s={0.45} fill="#e6dccb" />
+          <Pebble x={186} y={182} r={6} />
+        </>
+      )}
+    </>
+  );
+};
 
 // ───────────────────────────── 019 MOOR PONY · gust · "Bad Hair Neigh"
 

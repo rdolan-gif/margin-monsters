@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { MONSTERS, type Card } from './data/cards';
 import { TOKENS_PER_PACK, addPacks, bump, bumpMax, getSave, openPack, spendScratch, useSave } from './engine/save';
+import { reportChallenge } from './engine/challenge';
+import { ChallengeWatcher } from './components/Challenge';
 import type { SwapDeal } from './engine/swapshop';
 import { Swap } from './components/Swap';
 import { TrophyWatcher } from './components/Trophies';
@@ -87,6 +89,7 @@ export default function App() {
   /** Every 2-player game ends the same way: both players' piles, a winner, tokens for this phone. */
   const endDuo = (g: string, unit: string) => (winner: Who, wins: [number, number]) => {
     bump('duoGames');
+    reportChallenge({ type: 'duo', game: g });
     endGame({
       game: g,
       title: `PLAYER ${winner} WINS!`,
@@ -129,7 +132,10 @@ export default function App() {
               key={pack.key}
               cards={pack.cards}
               isNew={pack.isNew}
-              onRip={() => openPack(pack.cards.map((c) => c.id))}
+              onRip={() => {
+                const ids = pack.cards.map((c) => c.id);
+                reportChallenge({ type: 'pack', ids, isNew: openPack(ids) });
+              }}
               onInspect={setInspect}
               packsLeft={save.packs}
               onNext={() => startPack()}
@@ -187,6 +193,7 @@ export default function App() {
       </nav>
 
       <TrophyWatcher />
+      <ChallengeWatcher hidden={!!game || (!!pack && tab === 'packs')} />
       {inspect && <Inspect card={inspect} onClose={() => setInspect(null)} />}
 
       {game === 'catch' && (
@@ -195,6 +202,7 @@ export default function App() {
           onQuit={() => setGame(null)}
           onEnd={(score, x) =>
             (bumpMax('catchCombo', Math.min(5, x.bestCombo)),
+            reportChallenge({ type: 'game', game: 'catch', score, combo: x.bestCombo }),
             endGame({ game: 'catch', title: "TIME'S UP!", score, tokens: PAYOUT.catch(score), scored: true, lines: x.bestCombo > 1 ? [`Best combo ×${Math.min(5, x.bestCombo)}`] : undefined }))
           }
         />
@@ -203,7 +211,7 @@ export default function App() {
         <Pairs
           key={gameKey}
           onQuit={() => setGame(null)}
-          onEnd={(score, x) => endGame({ game: 'pairs', title: "TIME'S UP!", score, tokens: PAYOUT.pairs(score), scored: true, lines: x.boards ? [`${x.boards} board${x.boards === 1 ? '' : 's'} cleared`] : undefined })}
+          onEnd={(score, x) => (reportChallenge({ type: 'game', game: 'pairs', score, boards: x.boards }), endGame({ game: 'pairs', title: "TIME'S UP!", score, tokens: PAYOUT.pairs(score), scored: true, lines: x.boards ? [`${x.boards} board${x.boards === 1 ? '' : 's'} cleared`] : undefined }))}
         />
       )}
       {game === 'duo' && <SnapDuo key={gameKey} onQuit={() => setGame(null)} onEnd={endDuo('duo', 'piles')} />}
@@ -214,7 +222,7 @@ export default function App() {
         <Dash
           key={gameKey}
           onQuit={() => setGame(null)}
-          onEnd={(score, x) => (bumpMax('dashStreak', x.best), endGame({ game: 'dash', title: 'DASHED!', score, tokens: PAYOUT.dash(score), scored: true, lines: x.best > 1 ? [`Best streak ×${x.best}`] : undefined }))}
+          onEnd={(score, x) => (bumpMax('dashStreak', x.best), reportChallenge({ type: 'game', game: 'dash', score, streak: x.best }), endGame({ game: 'dash', title: 'DASHED!', score, tokens: PAYOUT.dash(score), scored: true, lines: x.best > 1 ? [`Best streak ×${x.best}`] : undefined }))}
         />
       )}
       {game === 'scratch' && (

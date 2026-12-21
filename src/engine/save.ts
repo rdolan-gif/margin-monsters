@@ -32,6 +32,10 @@ export interface Save {
   profile: { id: string; name: string; avatar: number };
   /** Friends added by scanning their friend card (a snapshot of their album at that moment). */
   friends: Friend[];
+  /** Today's daily challenge progress (the challenge itself comes from the date). */
+  challenge: { day: string; progress: number; claimed: boolean };
+  /** Days in a row with the daily challenge done. */
+  challengeStreak: { count: number; last: string };
 }
 
 export interface Friend {
@@ -71,6 +75,8 @@ const fresh = (): Save => ({
   seenIntro: false,
   profile: { id: '', name: '', avatar: 1 },
   friends: [],
+  challenge: { day: '', progress: 0, claimed: false },
+  challengeStreak: { count: 0, last: '' },
 });
 
 function load(): Save {

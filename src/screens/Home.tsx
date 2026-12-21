@@ -5,6 +5,7 @@ import { CARDS, GAME_NAME, MONSTER } from '../data/cards';
 import type { Region } from '../data/elements';
 import { MonsterImg } from '../doodle/render';
 import { claimDaily, patch, today, useSave } from '../engine/save';
+import { ChallengeCard } from '../components/Challenge';
 import { canPrompt, isIOS, isStandalone, onInstallChange, promptInstall } from '../engine/install';
 import { sfx } from '../engine/sfx';
 import { goldConfetti } from '../engine/fx';
@@ -107,6 +108,8 @@ export function Home({ go }: { go: (d: Dest) => void }) {
           🎁 Claim your free daily pack!
         </button>
       )}
+
+      <ChallengeCard go={go} />
 
       {/* the four ways in */}
       <div className="mt-4 grid w-full grid-cols-2 gap-3">

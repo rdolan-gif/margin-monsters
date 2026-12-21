@@ -213,6 +213,8 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ---
 
+- **Daily challenge (Dec 2026):** one small goal a day, picked from the date so both phones get the same one (never the same kind two days running). Examples: score 250 in Peek Pairs, pull 2 Splash cards, find 2 new cards, play a 2-player game, a ×4 combo in Catch. It shows on Home and Games with a progress bar; a pop-up appears when it's done. Claiming pays 50 tokens, and every 3rd day in a row also pays a whole pack (the streak resets if you miss a day).
+
 ## 10. Tech
 
 - **Stack:** Vite + React + TypeScript + Tailwind, the same as PackDraft. SVG for the monsters, CSS for the card effects, Web Audio sound effects.
