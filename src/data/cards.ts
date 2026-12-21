@@ -25,6 +25,8 @@ export interface Card {
   num: number;
   /** Special printings (holo variants) show a suffix instead of a new number. */
   variant?: 'holo';
+  /** Alternate-palette printing, pulled at very low odds. Has its own binder slot. */
+  shiny?: boolean;
 }
 
 export const RARITY: Record<Rarity, { name: string; mark: string; rank: number }> = {
@@ -101,8 +103,16 @@ export const CARDS: Card[] = [
   { id: 'jackdaw-121', monster: 'jackdaw', num: 121, rarity: 'secret' },
   { id: 'puffin-122', monster: 'puffin', num: 122, rarity: 'fullart' },
   { id: 'gull-123', monster: 'gull', num: 123, rarity: 'fullart' },
+  { id: 'bee-124', monster: 'bee', num: 124, rarity: 'secret' },
+  { id: 'starling-125', monster: 'starling', num: 125, rarity: 'secret' },
 ];
 
-export const CARD: Record<string, Card> = Object.fromEntries(CARDS.map((c) => [c.id, c]));
+/** Every main-set card (001–120, not the specials) also exists as a Shiny. */
+export const isBaseCard = (c: Card) => !c.variant && !c.shiny && c.num <= SET_SIZE;
+export const SHINIES: Card[] = CARDS.filter(isBaseCard).map((c) => ({ ...c, id: `${c.id}-shiny`, shiny: true }));
+export const shinyOf = (c: Card) => SHINIES.find((s) => s.id === `${c.id}-shiny`);
 
-export const cardNumber = (c: Card) => (c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}`);
+export const CARD: Record<string, Card> = Object.fromEntries([...CARDS, ...SHINIES].map((c) => [c.id, c]));
+
+export const cardNumber = (c: Card) =>
+  c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;

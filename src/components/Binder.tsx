@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { CARDS, MONSTER, RARITY, cardNumber, type Card } from '../data/cards';
+import { CARDS, MONSTER, RARITY, SHINIES, cardNumber, shinyOf, type Card } from '../data/cards';
 import { REGIONS, type Region } from '../data/elements';
 import { markSeen, useSave } from '../engine/save';
 import { monsterUri } from '../doodle/render';
@@ -22,6 +22,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
   const owned = CARDS.filter((c) => save.cards[c.id]).length;
   const pct = Math.round((owned / CARDS.length) * 100);
   const holos = CARDS.filter((c) => RARITY[c.rarity].rank >= 3 && save.cards[c.id]).length;
+  const shinies = SHINIES.filter((c) => save.cards[c.id]).length;
   const dupes = Object.values(save.cards).reduce((a, n) => a + Math.max(0, n - 1), 0);
   const w = Math.min(118, Math.floor((window.innerWidth - 64) / 3));
 
@@ -36,7 +37,7 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
           <div className="marker text-xl">{pct}%</div>
         </div>
         <div className="mt-1 text-lg">
-          {owned}/{CARDS.length} cards · {holos} shiny ones · {dupes} spares
+          {owned}/{CARDS.length} cards · {holos} holos & up · ✨ {shinies}/{SHINIES.length} shinies · {dupes} spares
         </div>
       </div>
 
@@ -65,7 +66,9 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
                   {page.map((c) => {
                     const n = save.cards[c.id] ?? 0;
                     const h = (w * 35) / 25;
-                    return n ? (
+                    const sh = shinyOf(c);
+                    const sn = sh ? save.cards[sh.id] ?? 0 : 0;
+                    const pocket = n ? (
                       <button key={c.id} className="relative" style={{ width: w, height: h }} onClick={() => onInspect(c)}>
                         <CardView card={c} width={w} />
                         {n > 1 && <span className="absolute -right-1 -top-2 z-10 rounded-full border-[2.5px] border-ink bg-[#fff35c] px-1.5 text-sm leading-5">×{n}</span>}
@@ -78,6 +81,27 @@ export function Binder({ onInspect }: { onInspect: (c: Card) => void }) {
                           <div className="marker text-lg">{cardNumber(c).split('/')[0]}</div>
                           <div className="text-xs">{RARITY[c.rarity].name}</div>
                         </div>
+                      </div>
+                    );
+                    return (
+                      <div key={c.id} className="flex flex-col items-center gap-1.5">
+                        {pocket}
+                        {/* the shiny slot, tucked under the main pocket */}
+                        {sh &&
+                          (sn ? (
+                            <button
+                              className="marker relative w-full rounded-md border-[2.5px] border-ink pt-0.5 text-center text-xs leading-5"
+                              style={{ width: w, background: 'linear-gradient(90deg, #ff9fd8, #fff35c, #9fe3ff)' }}
+                              onClick={() => onInspect(sh)}
+                            >
+                              ✨ Shiny{sn > 1 ? ` ×${sn}` : ''}
+                              {fresh.has(sh.id) && <span className="tag-new" style={{ fontSize: 10, top: -12 }}>NEW!</span>}
+                            </button>
+                          ) : (
+                            <div className="rounded-md border-2 border-dashed border-[#c9c3d8] text-center text-xs leading-5 text-[#a9a2bd]" style={{ width: w }}>
+                              ✨ ?
+                            </div>
+                          ))}
                       </div>
                     );
                   })}

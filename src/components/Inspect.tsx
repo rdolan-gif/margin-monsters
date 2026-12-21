@@ -44,6 +44,7 @@ export function Inspect({ card, onClose }: { card: Card; onClose: () => void }) 
             {REGIONS[m.region].icon} {REGIONS[m.region].name}
           </span>
           <span>{RARITY[card.rarity].name}</span>
+          {card.shiny && <span>✨ Shiny colour variant</span>}
           <span>You've got ×{save.cards[card.id] ?? 0}</span>
         </div>
       </div>

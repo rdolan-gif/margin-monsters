@@ -225,5 +225,7 @@ The game is mainly for two siblings playing side by side on two phones.
 
 ## 12. Open questions
 
+- **Rebrand to a cartoon adventure style (planned):** the user wants to move away from the comic-book look inherited from PackDraft: the "KA-POW!/RIIIP!" sound-effect words, halftone dots, spinning sunburst rays and comic stingers in the pack reveal. Replace them with a cartoon adventure feel (think treasure maps, expeditions, field journals, discovery moments), restyling the pack reveal, rarity tells, buttons and screens to match. The doodle monsters and the card art stay. To be scoped and confirmed with the user before starting; do it as its own milestone.
+
 - **Final name:** not decided. Use *Margin Monsters* as the working title in code and UI so it's easy to rename later (one constant). Shortlist: *Margin Monsters*, *Biro Beasts*, *Scribblings*, *Inkimals*, *Sketchlings*.
 - **Set size:** 120 total, launching with 60.

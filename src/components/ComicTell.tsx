@@ -60,7 +60,21 @@ function Rays({ a, b }: { a: string; b: string }) {
   return <div className="comic-rays absolute left-1/2 top-1/2" style={{ width: size, height: size, background: `repeating-conic-gradient(from 0deg, ${a} 0 9deg, ${b} 9deg 18deg)` }} />;
 }
 
-export function ComicTell({ rarity, name }: { rarity: Rarity | 'rip'; name?: string }) {
+export function ComicTell({ rarity, name }: { rarity: Rarity | 'rip' | 'shiny'; name?: string }) {
+  if (rarity === 'shiny')
+    return (
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="comic-fade absolute inset-0">
+          <Rays a="#fff0fa" b="#e6f7ff" />
+        </div>
+        <Stars colours={['#ff9fd8', '#fff35c', '#9fe3ff', '#c58cff', '#ffffff']} count={20} />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <Word text="✨SHINY!✨" size={104} fill="#ff9fd8" tilt={-7} />
+          <Word text="colour variant!" size={40} fill="#9fe3ff" tilt={4} delay={200} />
+        </div>
+      </div>
+    );
+
   if (rarity === 'rip' || rarity === 'common' || rarity === 'uncommon')
     return (
       <div className="absolute inset-0 flex items-center justify-center">

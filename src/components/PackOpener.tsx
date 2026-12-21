@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { RARITY, type Card, type Rarity } from '../data/cards';
-import { bestOf } from '../engine/packs';
+import { bestOf, type PackKind } from '../engine/packs';
 import { sfx } from '../engine/sfx';
 import { burstAt, goldConfetti, rainbowConfetti, redConfetti, shakeScreen } from '../engine/fx';
 import { CardBack, CardView } from './Card';
@@ -29,21 +29,22 @@ interface Props {
   /** Called the moment the wrapper is torn (the cards are added to the binder). */
   onRip: () => void;
   packsLeft: number;
+  kind?: PackKind;
   onNext: () => void;
   onDone: () => void;
 }
 
-export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, onDone }: Props) {
+export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, onDone, kind = 'standard' }: Props) {
   const [stage, setStage] = useState<Stage>('sealed');
   const [flipped, setFlipped] = useState<boolean[]>(() => cards.map(() => false));
   const [charging, setCharging] = useState<number | null>(null);
-  const [tell, setTell] = useState<{ key: number; rarity: Rarity | 'rip' } | null>(null);
+  const [tell, setTell] = useState<{ key: number; rarity: Rarity | 'rip' | 'shiny' } | null>(null);
   const [tear, setTear] = useState(0);
   const timers = useRef<number[]>([]);
   const drag = useRef<{ x: number; w: number } | null>(null);
   const lastTick = useRef(0);
   const best = useMemo(() => bestOf(cards), [cards]);
-  const bigPull = RARITY[best.rarity].rank >= 3;
+  const bigPull = RARITY[best.rarity].rank >= 3 || cards.some((c) => c.shiny);
   const busy = charging !== null;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -123,6 +124,18 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
   const doFlip = (i: number) => {
     setFlipped((f) => f.map((v, k) => (k === i ? true : v)));
     const r = cards[i].rarity;
+    if (cards[i].shiny) {
+      // a shiny is a big moment whatever its rarity
+      sfx.stinger('holo');
+      setTell({ key: Date.now(), rarity: 'shiny' });
+      later(1700, () => setTell(null));
+      later(80, () => {
+        celebrate(i, r);
+        rainbowConfetti(1000);
+        shakeScreen('heavy');
+      });
+      return;
+    }
     if (RARITY[r].rank >= 2) {
       sfx.stinger(r === 'rare' ? 'rare' : (r as 'holo'));
       setTell({ key: Date.now(), rarity: r });
@@ -137,7 +150,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
   const flip = (i: number) => {
     if (flipped[i] || busy) return;
     const r = cards[i].rarity;
-    const rank = RARITY[r].rank;
+    const rank = cards[i].shiny ? Math.max(3, RARITY[r].rank) : RARITY[r].rank;
     if (rank < 2) return doFlip(i);
     // build-up: shake and glow, then the reveal
     setCharging(i);
@@ -155,10 +168,11 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
 
   const flipAll = () => {
     if (busy) return;
-    const order = cards.map((_, i) => i).filter((i) => !flipped[i]).sort((a, b) => RARITY[cards[a].rarity].rank - RARITY[cards[b].rarity].rank);
+    const rankAt = (i: number) => (cards[i].shiny ? Math.max(3, RARITY[cards[i].rarity].rank) : RARITY[cards[i].rarity].rank);
+    const order = cards.map((_, i) => i).filter((i) => !flipped[i]).sort((a, b) => rankAt(a) - rankAt(b));
     let t = 0;
     order.forEach((i) => {
-      const rank = RARITY[cards[i].rarity].rank;
+      const rank = rankAt(i);
       if (rank >= 2) {
         later(t + 200, () => flip(i));
         t += 2000;
@@ -187,7 +201,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
             {stage === 'sealed' ? (bigPull ? <span className="hilite">Something's wobbling…</span> : <span>Swipe along the dotted line ✂</span>) : null}
           </div>
           <div className={`pack ${bigPull && stage === 'sealed' ? 'rumbling' : ''}`}>
-            <PackWrapper tear={tear} ripped={stage !== 'sealed'} />
+            <PackWrapper tear={tear} ripped={stage !== 'sealed'} kind={kind} />
             {stage === 'sealed' && (
               <div className="absolute inset-x-0 top-0 z-10 h-[26%] touch-none" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
                 {tear === 0 && (
@@ -220,7 +234,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
                   style={{ width: w, height: h, animationDelay: `${i * 90}ms` }}
                   onClick={() => (flipped[i] ? onInspect(c) : flip(i))}
                 >
-                  <div className="charge-glow" style={{ background: GLOW[c.rarity] }} />
+                  <div className="charge-glow" style={{ background: c.shiny ? 'conic-gradient(#ff9fd8, #fff35c, #9fe3ff, #c58cff, #ff9fd8)' : GLOW[c.rarity] }} />
                   <div className="flip-inner" style={{ width: w, height: h }}>
                     <div className="flip-face absolute inset-0">
                       <CardBack width={w} />

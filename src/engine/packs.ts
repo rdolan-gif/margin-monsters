@@ -1,7 +1,17 @@
-import { CARDS, RARITY, type Card, type Rarity } from '../data/cards';
+import { CARDS, MONSTER, RARITY, shinyOf, type Card, type Rarity } from '../data/cards';
+import type { Region } from '../data/elements';
 
-const byRarity = (r: Rarity) => CARDS.filter((c) => c.rarity === r);
+export type PackKind = 'standard' | Region;
+
+export const PACK_KINDS: { kind: PackKind; name: string; blurb: string }[] = [
+  { kind: 'standard', name: 'Booster', blurb: 'Monsters from everywhere' },
+  { kind: 'cornwall', name: 'Cornwall', blurb: 'Mostly Cornish monsters' },
+  { kind: 'manchester', name: 'Manchester', blurb: 'Mostly Manc monsters' },
+  { kind: 'fylde', name: 'Fleetwood & Blackpool', blurb: 'Mostly Fylde monsters' },
+];
+
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const regionOf = (c: Card) => MONSTER[c.monster]?.region;
 
 /** Hit-slot odds: the fifth card is always Rare or better. */
 export const HIT_ODDS: [Rarity, number][] = [
@@ -10,6 +20,10 @@ export const HIT_ODDS: [Rarity, number][] = [
   ['holo', 0.14],
   ['rare', 1],
 ];
+/** Chance that any card comes out as its Shiny colour variant. */
+export const SHINY_ODDS = 0.016;
+/** In a region pack, how often each card comes from that region. */
+const REGION_BIAS = 0.85;
 
 function rollHit(): Rarity {
   const r = Math.random();
@@ -22,18 +36,26 @@ function rollHit(): Rarity {
 }
 
 /** Five cards: three commons (one may upgrade), one uncommon, one hit. The hit always comes last. */
-export function makePack(opts: { first?: boolean } = {}): Card[] {
+export function makePack(opts: { first?: boolean; kind?: PackKind } = {}): Card[] {
+  const kind = opts.kind ?? 'standard';
   const out: Card[] = [];
-  const take = (pool: Card[]) => {
-    const fresh = pool.filter((c) => !out.some((o) => o.id === c.id));
-    const c = pick(fresh.length ? fresh : pool);
-    out.push(c);
+  const pool = (r: Rarity) => {
+    const all = CARDS.filter((c) => c.rarity === r);
+    if (kind === 'standard' || Math.random() > REGION_BIAS) return all;
+    const local = all.filter((c) => regionOf(c) === kind);
+    return local.length ? local : all;
   };
-  for (let i = 0; i < 3; i++) take(byRarity(Math.random() < 0.18 ? 'uncommon' : 'common'));
-  take(byRarity('uncommon'));
+  const take = (cards: Card[]) => {
+    const fresh = cards.filter((c) => !out.some((o) => o.id === c.id));
+    out.push(pick(fresh.length ? fresh : cards));
+  };
+  for (let i = 0; i < 3; i++) take(pool(Math.random() < 0.18 ? 'uncommon' : 'common'));
+  take(pool('uncommon'));
   if (opts.first) out.push(CARDS.find((c) => c.id === 'jackdaw-1')!);
-  else take(byRarity(rollHit()));
-  return out;
+  else take(pool(rollHit()));
+  // the rare shiny swap
+  return out.map((c) => (Math.random() < SHINY_ODDS ? shinyOf(c) ?? c : c));
 }
 
-export const bestOf = (cards: Card[]) => cards.reduce((b, c) => (RARITY[c.rarity].rank > RARITY[b.rarity].rank ? c : b), cards[0]);
+const rankOf = (c: Card) => RARITY[c.rarity].rank + (c.shiny ? 0.5 : 0);
+export const bestOf = (cards: Card[]) => cards.reduce((b, c) => (rankOf(c) > rankOf(b) ? c : b), cards[0]);

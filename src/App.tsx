@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CARDS, GAME_NAME, type Card } from './data/cards';
 import { TOKENS_PER_PACK, claimDaily, getSave, openPack, today, useSave } from './engine/save';
-import { makePack } from './engine/packs';
+import { PACK_KINDS, makePack, type PackKind } from './engine/packs';
 import { isMuted, setMuted, sfx } from './engine/sfx';
 import { MonsterImg } from './doodle/render';
 import { Binder } from './components/Binder';
@@ -19,7 +19,22 @@ export default function App() {
   const save = useSave();
   const [tab, setTab] = useState<Tab>('packs');
   const [inspect, setInspect] = useState<Card | null>(null);
-  const [pack, setPack] = useState<{ cards: Card[]; isNew: boolean[]; key: number } | null>(null);
+  const [pack, setPack] = useState<{ cards: Card[]; isNew: boolean[]; key: number; kind: PackKind } | null>(null);
+  const [kind, setKindState] = useState<PackKind>(() => {
+    try {
+      return (localStorage.getItem('mm-pack-kind') as PackKind) || 'standard';
+    } catch {
+      return 'standard';
+    }
+  });
+  const setKind = (k: PackKind) => {
+    setKindState(k);
+    try {
+      localStorage.setItem('mm-pack-kind', k);
+    } catch {
+      /* ignore */
+    }
+  };
   const [game, setGame] = useState<Game>(null);
   const [gameKey, setGameKey] = useState(0);
   const [reward, setReward] = useState<RewardInfo | null>(null);
@@ -29,9 +44,11 @@ export default function App() {
     if (getSave().packs <= 0) return;
     sfx.unlock();
     sfx.select();
-    const cards = makePack({ first: getSave().opened === 0 });
+    const first = getSave().opened === 0;
+    const k: PackKind = first ? 'standard' : kind;
+    const cards = makePack({ first, kind: k });
     const isNew = cards.map((c, i) => !getSave().cards[c.id] && cards.findIndex((o) => o.id === c.id) === i);
-    setPack({ cards, isNew, key: Date.now() });
+    setPack({ cards, isNew, key: Date.now(), kind: k });
     setTab('packs');
   };
 
@@ -84,6 +101,7 @@ export default function App() {
               onInspect={setInspect}
               packsLeft={save.packs}
               onNext={startPack}
+              kind={pack.kind}
               onDone={() => {
                 setPack(null);
                 if (getSave().packs === 0) setTab('binder');
@@ -91,7 +109,7 @@ export default function App() {
             />
           </div>
         )}
-        {tab === 'packs' && !pack && <Home onOpen={startPack} onPlay={() => setTab('play')} />}
+        {tab === 'packs' && !pack && <Home onOpen={startPack} onPlay={() => setTab('play')} kind={kind} setKind={setKind} />}
         {tab === 'play' && <PlayMenu onPlay={play} />}
         {tab === 'binder' && <Binder onInspect={setInspect} />}
       </main>
@@ -168,7 +186,7 @@ export default function App() {
   );
 }
 
-function Home({ onOpen, onPlay }: { onOpen: () => void; onPlay: () => void }) {
+function Home({ onOpen, onPlay, kind, setKind }: { onOpen: () => void; onPlay: () => void; kind: PackKind; setKind: (k: PackKind) => void }) {
   const save = useSave();
   const owned = CARDS.filter((c) => save.cards[c.id]).length;
   const dailyReady = save.lastDaily !== today();
@@ -182,18 +200,38 @@ function Home({ onOpen, onPlay }: { onOpen: () => void; onPlay: () => void }) {
           <div key={w}>{w}</div>
         ))}
       </h1>
-      <div className="relative -mb-4 -mt-1 w-[min(78vw,320px)]">
+      <div className="relative -mb-4 -mt-1 w-[min(56vw,230px)]">
         <MonsterImg id="jackdaw" className="w-full animate-bob" />
         <div className="note absolute right-0 top-[6%] max-w-[130px] rotate-6 px-2 py-1 text-center text-base leading-tight">
           {save.opened === 0 ? 'Oi! Rip a pack. I\'m in the first one…' : `${owned}/${CARDS.length} collected!`}
         </div>
       </div>
 
+      {save.packs > 0 && save.opened > 0 && (
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5" role="tablist" aria-label="Pack type">
+          {PACK_KINDS.map((p) => (
+            <button
+              key={p.kind}
+              role="tab"
+              aria-selected={kind === p.kind}
+              className={`rounded-lg border-[2.5px] border-ink px-2.5 pb-0.5 pt-1 text-base leading-tight transition ${kind === p.kind ? 'marker -rotate-2 bg-[#fff35c] shadow-[2px_3px_0_#1d1a2b]' : 'bg-white/70'}`}
+              onClick={() => {
+                sfx.unlock();
+                sfx.click();
+                setKind(p.kind);
+              }}
+            >
+              {p.kind === 'fylde' ? 'Fylde' : p.name}
+            </button>
+          ))}
+        </div>
+      )}
       {save.packs > 0 ? (
-        <button className="relative mt-2 flex flex-col items-center" onClick={onOpen}>
-          <div className="pack animate-bob" style={{ width: 'min(44vw, 170px)', animationDuration: '2s' }}>
-            <PackWrapper small />
+        <button className="relative mt-3 flex flex-col items-center" onClick={onOpen}>
+          <div key={kind} className="pack animate-pop" style={{ width: 'min(44vw, 170px)' }}>
+            <PackWrapper small kind={save.opened === 0 ? 'standard' : kind} />
           </div>
+          {save.opened > 0 && <div className="mt-2 text-base opacity-75">{PACK_KINDS.find((p) => p.kind === kind)?.blurb}</div>}
           <div className="btn btn-pink btn-big mt-4">
             Rip a pack! <span className="text-lg">({save.packs})</span>
           </div>

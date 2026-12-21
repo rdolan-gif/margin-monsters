@@ -50,7 +50,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
   const ref = useRef<HTMLDivElement>(null);
   const r = card.rarity;
   const rareUp = RARITY[r].rank >= 2;
-  const scene = SCENES[card.id];
+  const scene = card.shiny ? undefined : SCENES[card.id];
 
   const vars = {
     fontSize: width / 25,
@@ -73,7 +73,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
   return (
     <div
       ref={ref}
-      className={`mm-card r-${r} ${className}`}
+      className={`mm-card r-${r} ${card.shiny ? 'is-shiny' : ''} ${className}`}
       style={vars}
       onPointerMove={move}
       onPointerDown={move}
@@ -95,7 +95,7 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
           {scene ? (
             <img className="mm-scene" src={sceneUri(card.id, r === 'secret')} alt={`${m.name}: ${scene.title}`} draggable={false} />
           ) : (
-            <MonsterImg id={m.id} redpen={r === 'secret'} />
+            <MonsterImg id={m.id} redpen={r === 'secret'} shiny={card.shiny} />
           )}
         </div>
         <div className="mm-info">
@@ -113,15 +113,16 @@ export function CardView({ card: c, width, interactive, flavour, className = '',
         </div>
       </div>
       {r === 'fullart' && <div className="mm-fa-tag">FULL ART</div>}
+      {card.shiny && <div className="mm-shiny-tag">✨ SHINY</div>}
       {r === 'secret' && (
         <>
           <div className="mm-goldstar">A+</div>
           {!scene && <div className="mm-tick">✓✓ See me!</div>}
         </>
       )}
-      {(r === 'rare' || r === 'holo' || r === 'secret') &&
+      {(r === 'rare' || r === 'holo' || r === 'secret' || card.shiny) &&
         SPARKS.map(([x, y, d], i) => <i key={i} className="mm-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
-      {rareUp && <div className="mm-sheen" />}
+      {(rareUp || card.shiny) && <div className="mm-sheen" />}
       {interactive && <div className="mm-glare" />}
     </div>
   );

@@ -474,6 +474,95 @@ const gullFull: Scene = {
   ),
 };
 
+// ───────────────────────────── 124 The Grafter · Red Pen secret · "Holiday Homework"
+
+const beeSecret: Scene = {
+  w: 220,
+  h: 200,
+  title: 'Holiday Homework',
+  draw: () => (
+    <>
+      {/* the open exercise book, marked */}
+      <Ink d="M8,150 Q60,138 110,150 Q160,138 212,150 L212,196 Q160,186 110,198 Q60,186 8,196 Z" fill="#fffaf0" sw={3} />
+      <Line pts={[[110, 150], [110, 198]]} sw={2} jitter={0} />
+      {[160, 170, 180].map((y) => (
+        <g key={y}>
+          <Line pts={[[18, y], [102, y - 3]]} sw={1} jitter={0} opacity={0.5} />
+          <Line pts={[[118, y - 3], [204, y]]} sw={1} jitter={0} opacity={0.5} />
+        </g>
+      ))}
+      <text x={60} y={161} fontSize={8} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#d7263d" transform="rotate(-3 60 161)">
+        What I did in the holidays:
+      </text>
+      <text x={60} y={176} fontSize={8} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#d7263d" transform="rotate(-3 60 176)">
+        worked. worked. brew.
+      </text>
+      <text x={160} y={164} fontSize={8} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#d7263d" transform="rotate(3 160 164)">
+        worked. worked. worked.
+      </text>
+      <text x={160} y={178} fontSize={8} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#d7263d" transform="rotate(3 160 178)">
+        more brew. worked.
+      </text>
+      {/* the teacher's verdict */}
+      <Ink d={blob(190, 124, 26, 16, { wob: 0.1 })} fill="none" sw={2.2} />
+      <text x={190} y={122} fontSize={10} fontFamily="Permanent Marker, cursive" textAnchor="middle" fill="#d7263d">
+        10/10
+      </text>
+      <text x={190} y={134} fontSize={7} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#d7263d">
+        take a break!!
+      </text>
+      <Note x={8} y={14} w={56} h={30} rot={-5} lines={['Rain stopped', 'play. Bee', 'did not stop.']} size={7.5} />
+      {/* the giant pencil it's been grafting with */}
+      <g transform="rotate(-38 54 112)">
+        <Poly pts={[[30, 106], [92, 106], [92, 118], [30, 118]]} fill="#ffd23f" sw={2.6} />
+        <Poly pts={[[92, 106], [106, 112], [92, 118]]} fill="#f6d7b0" sw={2.4} />
+        <Poly pts={[[22, 106], [30, 106], [30, 118], [22, 118]]} fill="#ff9fb5" sw={2.4} />
+      </g>
+      <Mon id="bee" x={64} y={8} s={0.7} />
+      <Sparkle x={126} y={136} s={0.5} />
+      <Drop x={30} y={60} s={0.45} />
+    </>
+  ),
+};
+
+// ───────────────────────────── 125 Swirly Shirley · Red Pen secret · "Who's Actually Shirley?"
+
+const starlingSecret: Scene = {
+  w: 220,
+  h: 200,
+  title: "Who's Actually Shirley?",
+  draw: () => (
+    <>
+      {/* the class register, ten thousand starlings long */}
+      <g transform="rotate(-4 160 100)">
+        <Poly pts={[[112, 20], [206, 20], [206, 190], [112, 190]]} fill="#fffaf0" sw={3} />
+        <Poly pts={[[144, 12], [174, 12], [174, 26], [144, 26]]} fill="#e6dccb" sw={2.4} />
+        <text x={159} y={42} fontSize={11} fontFamily="Permanent Marker, cursive" textAnchor="middle" fill="#d7263d">
+          REGISTER
+        </text>
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <g key={i}>
+            <text x={120} y={60 + i * 15} fontSize={8.5} fontFamily="Patrick Hand, cursive" fill="#d7263d">
+              Starling
+            </text>
+            <Line pts={[[180, 56 + i * 15], [184, 60 + i * 15], [194, 50 + i * 15]]} sw={1.8} jitter={0} smoothIt={false} />
+          </g>
+        ))}
+        <text x={159} y={172} fontSize={8} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#d7263d">
+          ...and 9,993 more
+        </text>
+      </g>
+      <Note x={8} y={12} w={62} h={32} rot={-6} lines={['Which one of', 'you is actually', 'SHIRLEY?!']} size={7.5} />
+      {/* the rest of the class, swirling about instead of sitting down */}
+      <Murmuration cx={56} cy={78} sx={1.05} sy={0.6} n={44} turns={0.7} />
+      <Mon id="starling" x={2} y={56} s={0.66} />
+      <text x={30} y={186} fontSize={13} fontFamily="Permanent Marker, cursive" fill="#d7263d" transform="rotate(-8 30 186)">
+        SIT DOWN!
+      </text>
+    </>
+  ),
+};
+
 export const BASE_SCENES: Record<string, Scene> = {
   'jackdaw-1': jackdawRare,
   'jackdaw-holo': jackdawHolo,
@@ -484,4 +573,6 @@ export const BASE_SCENES: Record<string, Scene> = {
   'starling-81': starlingHolo,
   'puffin-122': puffinFull,
   'gull-123': gullFull,
+  'bee-124': beeSecret,
+  'starling-125': starlingSecret,
 };
