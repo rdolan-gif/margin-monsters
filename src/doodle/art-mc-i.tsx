@@ -284,10 +284,10 @@ const peregrine3: Recipe = ({ bare }) => (
         {/* the meteor's heat shield: a mane of molten rock shards flaring back round the head */}
         {[156, 184, 212, 328, 356, 384].map((a, i) => {
           const r = (a * Math.PI) / 180;
-          const L = i % 3 === 1 ? 50 : 42;
+          const L = i % 3 === 1 ? 60 : 50;
           const tip: P = [100 + Math.cos(r) * L, 152 + Math.sin(r) * L * 0.8];
-          const b1: P = [100 + Math.cos(r - 0.42) * 18, 152 + Math.sin(r - 0.42) * 16];
-          const b2: P = [100 + Math.cos(r + 0.42) * 18, 152 + Math.sin(r + 0.42) * 16];
+          const b1: P = [100 + Math.cos(r - 0.4) * 27, 152 + Math.sin(r - 0.4) * 24];
+          const b2: P = [100 + Math.cos(r + 0.4) * 27, 152 + Math.sin(r + 0.4) * 24];
           const mid: P = [100 + Math.cos(r) * (L - 10), 152 + Math.sin(r) * (L - 10) * 0.8];
           return (
             <g key={a}>
@@ -348,16 +348,16 @@ function CatHead({ glare }: { glare?: 'down' | 'king' }) {
   );
 }
 
-/** The narrowboat tiller: a curved brass-tipped swan-neck with a painted wooden handle. */
+/** The narrowboat tiller: a brass swan-neck rising off the stern, with a painted wooden handle. */
 function Tiller() {
   return (
     <g>
-      <Line pts={[[150, 196], [154, 170], [162, 150], [176, 138]]} sw={7} jitter={0.2} />
-      <Line pts={[[150, 196], [154, 170], [162, 150], [176, 138]]} sw={3.4} color={CC.gold} jitter={0} />
-      <g transform="rotate(-40 176 138)">
-        <Ink d="M170,132 L200,132 Q204,138 200,144 L170,144Z" fill="#c6463a" sw={3} />
-        <Line pts={[[180, 132], [180, 144]]} sw={2.2} color="#ffd34d" jitter={0} />
-        <Line pts={[[190, 132], [190, 144]]} sw={2.2} color="#4c9e5b" jitter={0} />
+      <Line pts={[[176, 186], [178, 160], [170, 140], [156, 130]]} sw={8} jitter={0.2} />
+      <Line pts={[[176, 186], [178, 160], [170, 140], [156, 130]]} sw={4} color={CC.gold} jitter={0} />
+      <g transform="rotate(20 150 128)">
+        <Ink d="M118,123 L156,123 Q160,128 156,133 L118,133 Q114,128 118,123Z" fill="#c6463a" sw={3} />
+        <Line pts={[[126, 123], [126, 133]]} sw={2.6} color="#ffd34d" jitter={0} />
+        <Line pts={[[146, 123], [146, 133]]} sw={2.6} color="#4c9e5b" jitter={0} />
       </g>
     </g>
   );
@@ -365,16 +365,14 @@ function Tiller() {
 
 /** The life ring, worn as a belt. */
 function LifeRing({ cx, cy, rx, ry, gold }: { cx: number; cy: number; rx: number; ry: number; gold?: boolean }) {
-  const band = gold ? CC.gold : '#fffaf0';
-  const stripe = gold ? '#ff5a5a' : '#ff5a5a';
   return (
     <g>
-      <Ink d={blob(cx, cy, rx, ry, { wob: 0.02 })} fill={band} sw={4} />
+      <Ink d={blob(cx, cy, rx, ry, { wob: 0.02 })} fill={gold ? CC.gold : '#fffaf0'} sw={4} />
       <Ink d={blob(cx, cy - ry * 0.25, rx * 0.64, ry * 0.4, { wob: 0.02 })} fill={CC.fur} sw={3} offset={false} />
       {[-0.86, -0.3, 0.3, 0.86].map((t, i) => {
         const x = cx + t * rx;
         const y = cy + Math.sqrt(Math.max(0, 1 - t * t)) * ry * 0.75;
-        return <Line key={i} pts={[[x - 1, y - 5], [x + 1, y + 5]]} sw={7} color={stripe} jitter={0} cap="butt" />;
+        return <Line key={i} pts={[[x - 1, y - 5], [x + 1, y + 5]]} sw={7} color="#ff5a5a" jitter={0} cap="butt" />;
       })}
     </g>
   );
@@ -393,62 +391,91 @@ function Brolly({ x, y, s = 1, rot = 0, handle = 90 }: { x: number; y: number; s
   );
 }
 
+/** A fat tabby tail along a path, with stripes, ending in a curl round something. */
+function Tail({ pts, stripes }: { pts: P[]; stripes: P[][] }) {
+  return (
+    <g>
+      <Line pts={pts} sw={16} jitter={0.3} />
+      <Line pts={pts} sw={10} color={CC.fur} jitter={0} />
+      {stripes.map((st, i) => (
+        <Line key={i} pts={st} sw={3} color={CC.stripe} jitter={0} />
+      ))}
+    </g>
+  );
+}
+
+/** The narrowboat's stern deck: red cabin side, yellow coach line. */
+function Stern({ x0 = 20, x1 = 200, y = 172 }: { x0?: number; x1?: number; y?: number }) {
+  return (
+    <g>
+      <Ink d={`M${x0},${y} L${x1 - 10},${y} Q${x1 + 6},${y + 2} ${x1 + 6},${y + 14} L${x1},${y + 34} L${x0 + 6},${y + 34}Z`} fill="#c6463a" sw={3.6} />
+      <Line pts={[[x0 + 2, y + 8], [x1 + 4, y + 8]]} sw={3.4} color="#ffd34d" jitter={0} />
+      <Line pts={[[x0 + 4, y + 14], [x1 + 2, y + 14]]} sw={3} color="#2f5a9a" jitter={0} />
+    </g>
+  );
+}
+
 const canalcat2: Recipe = ({ bare }) => (
   <>
-    {/* the canal below, flinching away from the glare */}
+    {!bare && <Ground x={104} y={196} w={110} />}
+    <Stern x0={36} x1={196} y={174} />
+    {/* the canal ahead, flinching away from the glare */}
     {!bare && (
       <>
-        <Ink d="M-4,176 Q20,170 40,178 Q52,168 64,178 L64,204 L-4,204Z" fill={CC.water} sw={3} />
-        <Ink d="M136,178 Q150,168 162,178 Q182,170 204,176 L204,204 L136,204Z" fill={CC.water} sw={3} />
-        <Drop x={50} y={160} s={0.4} rot={-30} />
-        <Drop x={150} y={160} s={0.4} rot={30} />
-        {[[12, 150], [182, 150], [26, 120], [176, 122]].map(([x, y], i) => (
-          <Line key={i} pts={[[x, y], [x - 3, y + 10]]} sw={2.2} jitter={0} opacity={0.6} />
-        ))}
+        {/* a little wave, cowering */}
+        <Ink d="M-6,206 L-6,150 Q0,128 22,134 Q36,140 32,154 Q24,148 20,156 Q30,170 40,206Z" fill={CC.water} sw={3.2} />
+        <Ink d="M10,138 Q22,132 30,142 Q24,140 18,146Z" fill={CC.foam} sw={2.2} offset={false} />
+        <circle cx={6} cy={160} r={2.4} fill="#1d1a2b" />
+        <circle cx={16} cy={162} r={2.4} fill="#1d1a2b" />
+        <Line pts={[[4, 172], [8, 170], [12, 173], [16, 170]]} sw={1.8} jitter={0} />
+        <Drop x={36} y={136} s={0.28} fill={CC.foam} rot={30} />
       </>
     )}
-    {/* the tiller: steering by glaring, mostly */}
-    <Tiller />
-    {/* tail, fluffed up furious */}
-    <Shape pts={[[70, 156], [44, 150], [28, 132], [24, 112], [16, 104], [26, 100], [32, 108], [36, 96], [42, 108], [44, 126], [56, 140], [74, 146]]} fill={CC.fur} sw={4} tension={0.7} />
-    <Line pts={[[30, 116], [40, 114]]} sw={3} color={CC.stripe} jitter={0} />
-    <Line pts={[[38, 132], [46, 128]]} sw={3} color={CC.stripe} jitter={0} />
-    {/* boots planted wide on the roof */}
-    <Stub x={82} y={168} w={17} h={16} fill={CC.navy} foot="#2a2a33" />
-    <Stub x={116} y={168} w={17} h={16} fill={CC.navy} foot="#2a2a33" />
+    {/* the tail holds the brolly up: paws are for steering and pointing */}
+    <Tail pts={[[132, 158], [158, 150], [170, 124], [166, 96], [168, 72], [158, 58]]} stripes={[[[160, 140], [170, 146]], [[164, 110], [174, 110]], [[162, 82], [172, 84]]]} />
+    <Brolly x={152} y={10} s={0.78} rot={-10} handle={60} />
+    {/* boots planted wide on the deck */}
+    <Stub x={84} y={168} w={18} h={14} fill={CC.navy} foot="#2a2a33" />
+    <Stub x={118} y={168} w={18} h={14} fill={CC.navy} foot="#2a2a33" />
     {/* the captain's jacket */}
-    <Ink d="M64,124 Q62,104 80,98 L118,98 Q136,104 134,124 L136,170 L62,170Z" fill={CC.navy} sketch />
-    <Ink d="M88,100 L98,128 L108,100Z" fill={CC.fur} sw={3} offset={false} />
-    <Line pts={[[90, 108], [96, 110]]} sw={2.2} color={CC.stripe} jitter={0} />
-    {[118, 134, 150].map((y) => (
+    <Ink d="M62,120 Q60,98 80,94 L120,94 Q140,98 138,120 L140,172 L60,172Z" fill={CC.navy} sketch />
+    <Ink d="M88,96 L100,126 L112,96Z" fill={CC.fur} sw={3} offset={false} />
+    <Line pts={[[92, 104], [98, 106]]} sw={2.2} color={CC.stripe} jitter={0} />
+    {[118, 134].map((y) => (
       <g key={y}>
-        <circle cx={88} cy={y} r={2.6} fill={CC.gold} stroke="#1d1a2b" strokeWidth={1.4} />
-        <circle cx={110} cy={y} r={2.6} fill={CC.gold} stroke="#1d1a2b" strokeWidth={1.4} />
+        <circle cx={88} cy={y} r={2.8} fill={CC.gold} stroke="#1d1a2b" strokeWidth={1.4} />
+        <circle cx={112} cy={y} r={2.8} fill={CC.gold} stroke="#1d1a2b" strokeWidth={1.4} />
       </g>
     ))}
-    <LifeRing cx={99} cy={150} rx={46} ry={14} />
+    <LifeRing cx={100} cy={152} rx={48} ry={14} />
     {/* epaulettes */}
-    <Ink d="M64,104 Q72,96 84,100 L82,108 Q72,106 66,112Z" fill={CC.gold} sw={2.6} />
-    <Ink d="M134,104 Q126,96 114,100 L116,108 Q126,106 132,112Z" fill={CC.gold} sw={2.6} />
+    <Ink d="M60,100 Q70,90 84,94 L82,104 Q70,102 62,110Z" fill={CC.gold} sw={2.6} />
+    <Ink d="M140,100 Q130,90 116,94 L118,104 Q130,102 138,110Z" fill={CC.gold} sw={2.6} />
+    {[64, 70, 76].map((x) => (
+      <Line key={x} pts={[[x, 104], [x - 2, 112]]} sw={2} color={CC.gold} jitter={0} />
+    ))}
+    <Tiller />
     {/* paw on the tiller */}
-    <Stub x={142} y={132} w={12} h={22} rot={-120} fill={CC.navy} />
-    <Blob cx={160} cy={144} rx={8} ry={7} fill={CC.fur} sw={3.4} />
-    {/* other paw holds the brolly up: one drop still got through */}
-    <Stub x={60} y={118} w={12} h={26} rot={150} fill={CC.navy} />
-    <Blob cx={50} cy={96} rx={7.5} ry={7} fill={CC.fur} sw={3.4} />
-    <Brolly x={52} y={12} s={0.72} handle={110} />
-    <CatHead glare="down" />
+    <Stub x={136} y={118} w={13} h={22} rot={-70} fill={CC.navy} />
+    <Blob cx={154} cy={128} rx={8} ry={7.5} fill={CC.fur} sw={3.4} />
+    {/* other paw jabbing at the water: that way */}
+    <Stub x={66} y={114} w={13} h={28} rot={62} fill={CC.navy} />
+    <Blob cx={40} cy={130} rx={8} ry={7.5} fill={CC.fur} sw={3.4} />
+    <g transform="translate(0 -4)">
+      <CatHead glare="down" />
+    </g>
     {/* the captain's cap, too big, jammed over the wet ears */}
-    <Ink d="M70,56 Q66,34 98,30 Q132,32 128,56 Q100,48 70,56Z" fill="#fffaf0" sw={3.6} />
-    <Ink d="M66,58 Q98,46 132,58 L130,64 Q98,54 68,64Z" fill={CC.navy} sw={3.2} />
-    <Ink d="M78,62 Q98,56 120,62 Q112,72 98,72 Q86,72 78,62Z" fill="#2a2a33" sw={3} />
-    <Blob cx={98} cy={47} rx={7} ry={5.5} fill={CC.gold} sw={2.4} />
-    <Line pts={[[95, 47], [101, 47]]} sw={1.6} jitter={0} />
-    {/* the glare: two lines straight down at the water */}
+    <Ink d="M70,52 Q66,28 98,24 Q132,26 128,52 Q100,44 70,52Z" fill="#fffaf0" sw={3.6} />
+    <Ink d="M66,54 Q98,42 132,54 L130,60 Q98,50 68,60Z" fill={CC.navy} sw={3.2} />
+    <Ink d="M76,58 Q98,52 122,58 Q112,68 98,68 Q86,68 76,58Z" fill="#2a2a33" sw={3} />
+    <Blob cx={98} cy={42} rx={7} ry={5.5} fill={CC.gold} sw={2.4} />
+    <Line pts={[[95, 42], [101, 42]]} sw={1.6} jitter={0} />
+    {/* the glare: two hard lines straight at the water */}
     {!bare && (
       <>
-        <Line pts={[[82, 122], [70, 176]]} sw={2.4} color="#ff5a5a" jitter={0} opacity={0.75} />
-        <Line pts={[[112, 122], [126, 176]]} sw={2.4} color="#ff5a5a" jitter={0} opacity={0.75} />
+        <Line pts={[[78, 80], [26, 152]]} sw={2.6} color="#ff5a5a" jitter={0} opacity={0.8} />
+        <Line pts={[[102, 82], [34, 158]]} sw={2.6} color="#ff5a5a" jitter={0} opacity={0.8} />
+        <Scrawl x={14} y={124} size={16} text="!" rot={-10} />
       </>
     )}
   </>
@@ -460,41 +487,50 @@ const canalcat2: Recipe = ({ bare }) => (
 function ScaredWave() {
   return (
     <g>
-      {/* the wall of water, rearing up behind */}
-      <Ink d="M-4,196 Q-6,120 24,70 Q50,26 104,16 Q160,8 186,34 Q204,54 194,80 Q184,98 166,92 Q176,70 160,58 Q140,46 120,60 Q150,72 150,110 Q150,150 176,170 L204,196Z" fill={CC.water} sketch />
-      <Tone d="M8,190 Q6,124 32,80 Q40,120 40,190Z" fill={CC.water2} opacity={0.8} />
-      <Tone d="M152,108 Q156,150 186,176 L200,190 L160,190 Q140,150 146,110Z" fill={CC.water2} opacity={0.7} />
-      {/* foam along the curling lip */}
-      <Ink d="M120,60 Q140,46 160,58 Q176,70 166,92 Q184,98 194,80 Q190,92 178,98 Q160,100 160,84 Q164,70 150,64 Q138,58 128,66Z" fill={CC.foam} sw={2.8} offset={false} />
-      {[[30, 64], [62, 30], [100, 18], [146, 14], [182, 30]].map(([x, y], i) => (
-        <Blob key={i} cx={x} cy={y} rx={7} ry={5} fill={CC.foam} sw={2.4} />
+      {/* the wall of canal water, rearing up behind and curling over at the top right */}
+      <Ink d="M-6,200 L-6,100 Q0,50 40,28 Q90,2 140,12 Q182,22 192,52 Q198,78 180,86 Q162,90 158,76 Q156,62 170,60 Q160,44 140,42 Q108,40 86,58 Q62,80 64,124 L70,200Z" fill={CC.water} sketch />
+      <Tone d="M4,196 Q2,130 26,84 Q20,140 32,196Z" fill={CC.water2} opacity={0.8} />
+      {/* the inside of the curl */}
+      <Ink d="M170,60 Q160,44 140,42 Q108,40 86,58 Q110,50 132,54 Q150,58 158,70 Q160,64 170,60Z" fill={CC.water2} sw={2.4} offset={false} />
+      <Line pts={[[168, 78], [176, 74], [182, 62], [178, 48]]} sw={2} color={CC.foam} jitter={0} />
+      {/* foam fringe along the crest, and foam claws dripping off the lip */}
+      {([[2, 88, 6], [14, 60, 7], [34, 38, 7.5], [58, 22, 8], [86, 10, 8], [116, 8, 8], [146, 14, 8], [172, 28, 7.5], [190, 48, 7], [192, 70, 6]] as [number, number, number][]).map(([x, y, r], i) => (
+        <Blob key={i} cx={x} cy={y} rx={r} ry={r * 0.72} fill={CC.foam} sw={2.4} />
+      ))}
+      {[[184, 88], [170, 92], [158, 84]].map(([x, y], i) => (
+        <Shape key={i} pts={[[x - 5, y - 4], [x + 5, y - 4], [x + 3, y + 6], [x, y + 12], [x - 3, y + 6]]} fill={CC.foam} sw={2.4} />
+      ))}
+      {/* spray */}
+      {[[22, 22], [6, 40], [198, 30], [192, 104], [180, 116]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={3} fill="#fff" stroke="#1d1a2b" strokeWidth={1.8} />
       ))}
       {/* its face: wide eyes, wobbly mouth, cold sweat */}
-      <Eye x={34} y={104} r={9} kind="wide" look={[0.7, -0.2]} />
-      <Eye x={58} y={92} r={9} kind="wide" look={[0.7, -0.2]} />
-      <Line pts={[[26, 90], [36, 86]]} sw={2.6} jitter={0} />
-      <Line pts={[[52, 78], [62, 78]]} sw={2.6} jitter={0} />
-      <Mouth x={46} y={126} w={20} kind="wobble" />
-      <Drop x={72} y={112} s={0.32} fill={CC.foam} />
-      <Drop x={20} y={130} s={0.28} fill={CC.foam} />
-      {[[60, 150], [84, 130], [30, 168], [176, 120]].map(([x, y], i) => (
+      <Line pts={[[14, 100], [24, 104]]} sw={2.6} jitter={0} />
+      <Line pts={[[38, 98], [48, 94]]} sw={2.6} jitter={0} />
+      <Eye x={22} y={116} r={8.5} kind="wide" look={[0.6, -0.5]} />
+      <Eye x={44} y={110} r={8.5} kind="wide" look={[0.6, -0.5]} />
+      <Mouth x={32} y={138} w={18} kind="wobble" />
+      <Drop x={56} y={128} s={0.32} fill={CC.foam} />
+      <Drop x={8} y={140} s={0.28} fill={CC.foam} />
+      {[[36, 166], [14, 176], [104, 30], [66, 46], [30, 80]].map(([x, y], i) => (
         <Line key={i} pts={[[x, y], [x + 6, y - 2], [x + 12, y]]} sw={2} color="#2f6fa8" jitter={0} opacity={0.6} />
       ))}
     </g>
   );
 }
 
-/** A narrowboat windlass (the L-shaped lock key), held up like a sceptre. */
+/** A narrowboat windlass (the L-shaped lock key), brandished like a sceptre. */
 function Windlass({ x, y, rot = 0, s = 1 }: { x: number; y: number; rot?: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
-      <Line pts={[[0, 0], [0, -46]]} sw={8} jitter={0} />
-      <Line pts={[[0, 0], [0, -46]]} sw={4} color={CC.gold} jitter={0} />
-      <Line pts={[[0, -46], [24, -46]]} sw={8} jitter={0} />
-      <Line pts={[[0, -46], [24, -46]]} sw={4} color={CC.gold} jitter={0} />
-      <Ink d="M20,-54 L32,-54 L32,-38 L20,-38Z" fill="#c6463a" sw={2.8} />
-      <Ink d="M-7,-6 L7,-6 L7,6 L-7,6Z" fill="#3b3848" sw={2.6} />
-      <Sparkle x={4} y={-50} s={0.28} fill="#fff" />
+      <Line pts={[[0, 6], [0, -44]]} sw={8} jitter={0} />
+      <Line pts={[[0, 6], [0, -44]]} sw={4} color={CC.gold} jitter={0} />
+      <Line pts={[[0, -44], [-22, -44]]} sw={8} jitter={0} />
+      <Line pts={[[0, -44], [-22, -44]]} sw={4} color={CC.gold} jitter={0} />
+      <Ink d="M-34,-52 L-20,-52 L-20,-36 L-34,-36Z" fill="#c6463a" sw={2.8} />
+      <Line pts={[[-27, -52], [-27, -36]]} sw={2} color="#ffd34d" jitter={0} />
+      <Ink d="M-6,2 L6,2 L6,14 L-6,14Z" fill="#3b3848" sw={2.6} />
+      <Sparkle x={2} y={-30} s={0.3} fill="#fff" />
     </g>
   );
 }
@@ -514,53 +550,42 @@ const canalcat3: Recipe = ({ bare }) => (
   <>
     <ScaredWave />
     {/* the narrowboat roof he stands on */}
-    <Ink d="M30,170 L196,170 L198,196 L28,196Z" fill="#c6463a" sw={3.6} />
-    <Line pts={[[30, 178], [197, 178]]} sw={3.4} color="#ffd34d" jitter={0} />
-    {!bare && (
-      <>
-        <Windows x={48} y={182} cols={5} rows={1} dx={30} dy={0} w={10} h={8} fill="#ffe9a8" />
-      </>
-    )}
+    <Stern x0={36} x1={194} y={172} />
     {/* the royal cape: narrowboat green, painted with roses */}
-    <Shape pts={[[72, 104], [126, 104], [150, 136], [162, 172], [132, 176], [100, 172], [66, 176], [38, 170], [50, 134]]} fill="#2f7d4f" sw={4.2} tension={0.7} />
-    <Ink d="M40,170 Q68,180 100,172 Q132,180 160,170 L159,162 Q132,172 100,165 Q68,172 41,162Z" fill="#ffd34d" sw={3} offset={false} />
-    <Rose x={54} y={148} s={0.9} />
-    <Rose x={146} y={150} s={0.9} fill="#ffd34d" />
-    <Rose x={64} y={126} s={0.7} fill="#ffd34d" />
+    <Shape pts={[[72, 104], [128, 104], [150, 136], [160, 174], [132, 178], [100, 174], [68, 178], [42, 174], [52, 136]]} fill="#2f7d4f" sw={4.2} tension={0.7} />
+    <Ink d="M42,174 Q68,182 100,174 Q132,182 160,174 L159,165 Q132,174 100,167 Q68,174 43,165Z" fill="#ffd34d" sw={3} offset={false} />
+    <Rose x={56} y={152} s={0.9} />
+    <Rose x={146} y={154} s={0.9} fill="#ffd34d" />
+    {/* the tail holds the brolly. He is the only dry thing on the canal. */}
+    <Tail pts={[[128, 160], [158, 156], [176, 132], [178, 104], [168, 84], [160, 74]]} stripes={[[[160, 150], [166, 160]], [[172, 126], [182, 128]], [[170, 98], [180, 94]]]} />
+    <Brolly x={160} y={10} s={0.8} rot={6} handle={58} />
     {/* boots, planted */}
-    <Stub x={84} y={168} w={18} h={14} fill={CC.navy} foot="#2a2a33" />
-    <Stub x={114} y={168} w={18} h={14} fill={CC.navy} foot="#2a2a33" />
+    <Stub x={84} y={166} w={18} h={14} fill={CC.navy} foot="#2a2a33" />
+    <Stub x={116} y={166} w={18} h={14} fill={CC.navy} foot="#2a2a33" />
     {/* a big orange tabby body, stripes and all */}
-    <Blob cx={99} cy={138} rx={34} ry={34} fill={CC.fur} sketch />
-    {[[72, 128, 82, 132], [70, 144, 80, 146], [126, 128, 116, 132], [128, 144, 118, 146]].map(([a, b, c, d], i) => (
+    <Blob cx={100} cy={138} rx={34} ry={34} fill={CC.fur} sketch />
+    {[[73, 128, 83, 132], [71, 144, 81, 146], [127, 128, 117, 132], [129, 144, 119, 146]].map(([a, b, c, d], i) => (
       <Line key={i} pts={[[a, b], [c, d]]} sw={3} color={CC.stripe} jitter={0} />
     ))}
     {/* the gold life ring, now a royal belt */}
-    <LifeRing cx={99} cy={152} rx={44} ry={14} gold />
-    {/* tail lashing like a whip */}
-    <Line pts={[[130, 158], [154, 150], [164, 128], [178, 120], [186, 128]]} sw={15} />
-    <Line pts={[[130, 158], [154, 150], [164, 128], [178, 120], [186, 128]]} sw={9} color={CC.fur} jitter={0} />
-    <Line pts={[[160, 140], [168, 138]]} sw={3} color={CC.stripe} jitter={0} />
-    {/* raised paw commanding the wave, with the windlass sceptre */}
-    <Stub x={128} y={112} w={13} h={26} rot={-140} fill={CC.fur} />
-    <Windlass x={150} y={88} rot={14} s={0.9} />
-    <Blob cx={148} cy={90} rx={8} ry={7.5} fill={CC.fur} sw={3.4} />
-    {/* the other paw keeps the brolly over his head. Still dry. Always dry. */}
-    <Stub x={70} y={114} w={12} h={22} rot={150} fill={CC.fur} />
-    <Blob cx={62} cy={96} rx={7.5} ry={7} fill={CC.fur} sw={3.4} />
-    <Brolly x={66} y={14} s={0.66} rot={8} handle={118} />
+    <LifeRing cx={100} cy={154} rx={46} ry={14} gold />
+    {/* paw on hip */}
+    <Stub x={128} y={120} w={13} h={18} rot={-30} fill={CC.fur} />
+    {/* the other paw brandishes the windlass at the water. The water flinches. */}
+    <Stub x={72} y={118} w={13} h={30} rot={140} fill={CC.fur} />
+    <Windlass x={56} y={90} rot={-16} s={0.9} />
+    <Blob cx={56} cy={92} rx={8.5} ry={8} fill={CC.fur} sw={3.4} />
     <CatHead glare="king" />
-    {/* the crown: a lock gate in gold, balance beams and all */}
-    <g>
-      <Poly pts={[[72, 54], [76, 30], [86, 44], [98, 24], [110, 44], [120, 30], [124, 54]]} fill={CC.gold} sw={3.4} />
-      <Line pts={[[74, 48], [122, 48]]} sw={2} jitter={0} />
-      <Blob cx={98} cy={40} rx={4.4} ry={4} fill="#4fb6ff" sw={2.2} />
-      <Sparkle x={124} y={26} s={0.3} fill="#fff" />
-    </g>
+    {/* the crown: gold, with a lock-gate beam across it */}
+    <Poly pts={[[72, 54], [74, 28], [86, 42], [98, 20], [110, 42], [122, 28], [124, 54]]} fill={CC.gold} sw={3.4} />
+    <Ink d="M70,46 L126,46 L126,54 L70,54Z" fill="#fffaf0" sw={2.6} />
+    <Line pts={[[82, 46], [82, 54]]} sw={1.6} jitter={0} />
+    <Line pts={[[114, 46], [114, 54]]} sw={1.6} jitter={0} />
+    <Blob cx={98} cy={36} rx={4.4} ry={4} fill="#4fb6ff" sw={2.2} />
+    <Sparkle x={128} y={24} s={0.3} fill="#fff" />
     {!bare && (
       <>
-        <Drop x={186} y={150} s={0.45} rot={20} />
-        <Drop x={14} y={40} s={0.35} rot={-20} />
+        <Ground x={110} y={196} w={140} />
       </>
     )}
   </>
@@ -650,8 +675,11 @@ const peregrine3Rare: Scene = {
       <Line pts={[[216, 156], [224, 154]]} sw={2} jitter={0} opacity={0.6} />
       {/* the streak down from the top of the tower */}
       <Tone d="M30,4 Q40,20 52,34 L40,44 Q32,24 26,8Z" fill={RK.glow} opacity={0.7} />
-      <FalconCrater x={120} y={186} s={0.72} />
-      <Mon id="peregrine3" x={14} y={20} s={0.64} />
+      <FalconCrater x={124} y={184} s={0.92} />
+      {[[82, 172, 3], [168, 178, 3.5], [92, 192, 2.5], [158, 194, 3]].map(([x, y, r], i) => (
+        <Pebble key={i} x={x} y={y} r={r} fill="#a89c8a" />
+      ))}
+      <Mon id="peregrine3" x={8} y={12} s={0.7} />
       {/* tram-stop notice */}
       <g transform="rotate(4 196 120)">
         <Line pts={[[196, 132], [196, 160]]} sw={3} jitter={0} />
@@ -666,17 +694,24 @@ const peregrine3Rare: Scene = {
 
 // ───────────────────────────── 250 Tidal Tom · Rare · "Castlefield Lock-Down"
 
-/** A wooden lock gate with its balance beam. */
-function LockGate({ x, y, w, h, flip }: { x: number; y: number; w: number; h: number; flip?: boolean }) {
-  const s = flip ? -1 : 1;
+/** The far lock gates: two timber leaves meeting in a shallow V, each with a white-tipped balance beam. */
+function LockGates({ x0, x1, y, h }: { x0: number; x1: number; y: number; h: number }) {
+  const mid = (x0 + x1) / 2;
   return (
     <g>
-      <Ink d={`M${x},${y} L${x + s * w},${y} L${x + s * w},${y + h} L${x},${y + h}Z`} fill="#6b4a32" sw={3} />
-      {[0.33, 0.66].map((t) => (
-        <Line key={t} pts={[[x, y + h * t], [x + s * w, y + h * t]]} sw={1.6} jitter={0} opacity={0.6} />
+      <Ink d={`M${x0},${y} L${mid},${y + 4} L${mid},${y + h} L${x0},${y + h}Z`} fill="#6b4a32" sw={3} />
+      <Ink d={`M${mid},${y + 4} L${x1},${y} L${x1},${y + h} L${mid},${y + h}Z`} fill="#5d4029" sw={3} />
+      {[0.35, 0.7].map((t) => (
+        <g key={t}>
+          <Line pts={[[x0 + 2, y + h * t], [mid - 2, y + 4 + h * t * 0.96]]} sw={1.6} jitter={0} opacity={0.6} />
+          <Line pts={[[mid + 2, y + 4 + h * t * 0.96], [x1 - 2, y + h * t]]} sw={1.6} jitter={0} opacity={0.6} />
+        </g>
       ))}
-      <Ink d={`M${x - s * 4},${y - 6} L${x - s * 42},${y - 10} L${x - s * 42},${y - 3} L${x - s * 4},${y + 1}Z`} fill="#fffaf0" sw={2.6} />
-      <Line pts={[[x - s * 30, y - 9], [x - s * 30, y - 2]]} sw={1.6} jitter={0} />
+      {/* balance beams, black with white ends */}
+      <Ink d={`M${x0 + 6},${y - 6} L${x0 - 40},${y - 12} L${x0 - 40},${y - 4} L${x0 + 6},${y + 2}Z`} fill="#2a2a33" sw={2.6} />
+      <Ink d={`M${x0 - 28},${y - 10.5} L${x0 - 40},${y - 12} L${x0 - 40},${y - 4} L${x0 - 28},${y - 3}Z`} fill="#fffaf0" sw={2.2} offset={false} />
+      <Ink d={`M${x1 - 6},${y - 6} L${x1 + 40},${y - 12} L${x1 + 40},${y - 4} L${x1 - 6},${y + 2}Z`} fill="#2a2a33" sw={2.6} />
+      <Ink d={`M${x1 + 28},${y - 10.5} L${x1 + 40},${y - 12} L${x1 + 40},${y - 4} L${x1 + 28},${y - 3}Z`} fill="#fffaf0" sw={2.2} offset={false} />
     </g>
   );
 }
@@ -691,38 +726,39 @@ const canalcat3Rare: Scene = {
       <Cloud x={28} y={14} s={0.9} fill="#a3abbe" />
       <Cloud x={196} y={18} s={1} fill="#a3abbe" />
       {/* red-brick warehouses either side */}
-      <Ink d="M-6,30 L40,30 L40,150 L-6,150Z" fill={RK.brick} sw={3} />
-      <Bricks x={-6} y={30} w={46} h={120} opacity={0.25} />
-      <Windows x={2} y={40} cols={2} rows={5} dx={18} dy={20} w={9} h={12} fill="#ffe9a8" />
-      <Ink d="M182,40 L226,40 L226,150 L182,150Z" fill="#b8674e" sw={3} />
-      <Bricks x={182} y={40} w={44} h={110} opacity={0.25} />
-      <Windows x={188} y={50} cols={2} rows={4} dx={18} dy={22} w={9} h={12} fill="#ffe9a8" />
+      <Ink d="M-6,24 L48,24 L48,130 L-6,130Z" fill={RK.brick} sw={3} />
+      <Bricks x={-6} y={24} w={54} h={106} opacity={0.25} />
+      <Windows x={2} y={34} cols={2} rows={4} dx={20} dy={22} w={10} h={13} fill="#ffe9a8" />
+      <Ink d="M172,34 L226,34 L226,130 L172,130Z" fill="#b8674e" sw={3} />
+      <Bricks x={172} y={34} w={54} h={96} opacity={0.25} />
+      <Windows x={180} y={44} cols={2} rows={3} dx={20} dy={24} w={10} h={13} fill="#ffe9a8" />
       {/* the iron railway viaduct across the back */}
-      <Ink d="M-6,62 L226,56 L226,70 L-6,76Z" fill="#6f7f99" sw={3} />
+      <Ink d="M-6,56 L226,50 L226,64 L-6,70Z" fill="#6f7f99" sw={3} />
       {Array.from({ length: 11 }, (_, i) => -4 + i * 22).map((x, i) => (
-        <Line key={i} pts={[[x, 75 - i * 0.6], [x + 11, 62 - i * 0.6], [x + 22, 74 - i * 0.6]]} sw={1.8} smoothIt={false} jitter={0} opacity={0.8} />
+        <Line key={i} pts={[[x, 69 - i * 0.6], [x + 11, 56 - i * 0.6], [x + 22, 68 - i * 0.6]]} sw={1.8} smoothIt={false} jitter={0} opacity={0.8} />
       ))}
       <Rain x0={0} x1={220} y0={0} y1={190} n={40} seed={11} />
-      {/* the lock: stone walls and the gates, water heaved out of it */}
-      <Ink d="M-6,150 L46,150 L46,206 L-6,206Z" fill="#a89c8a" sw={3} />
-      <Ink d="M174,150 L226,150 L226,206 L174,206Z" fill="#a89c8a" sw={3} />
-      <Bricks x={-6} y={150} w={52} h={56} row={9} opacity={0.3} />
-      <Bricks x={174} y={150} w={52} h={56} row={9} opacity={0.3} />
-      <LockGate x={46} y={140} w={14} h={50} />
-      <LockGate x={174} y={140} w={14} h={50} flip />
+      {/* the towpath and the far lock gates */}
+      <Ink d="M-6,124 L226,124 L226,136 L-6,136Z" fill="#b9ad98" sw={2.6} />
+      <LockGates x0={58} x1={162} y={118} h={40} />
+      {/* the lock chamber's stone walls running towards us */}
+      <Ink d="M-6,140 L46,140 L22,206 L-6,206Z" fill="#a89c8a" sw={3} />
+      <Ink d="M174,140 L226,140 L226,206 L198,206Z" fill="#a89c8a" sw={3} />
+      <Line pts={[[40, 146], [6, 152]]} sw={1.4} jitter={0} opacity={0.4} />
+      <Line pts={[[32, 168], [-2, 176]]} sw={1.4} jitter={0} opacity={0.4} />
+      <Line pts={[[180, 146], [214, 152]]} sw={1.4} jitter={0} opacity={0.4} />
+      <Line pts={[[188, 168], [222, 176]]} sw={1.4} jitter={0} opacity={0.4} />
       {/* what's left in the lock: a puddle, hiding */}
-      <Water y={190} w={220} h={200} fill={CC.water} amp={1.2} period={16} />
-      {/* Tom on his narrowboat roof, wave rearing behind */}
-      <Mon id="canalcat3" x={24} y={-4} s={0.86} />
+      <Water y={186} w={220} h={200} fill={CC.water} amp={1.2} period={16} />
+      {/* Tom on his narrowboat roof, the canal rearing up behind him */}
+      <Mon id="canalcat3" x={28} y={22} s={0.8} />
       {/* the bystanders */}
-      <Mon id="mallard" x={180} y={118} s={0.24} />
+      <Mon id="mallard" x={182} y={110} s={0.22} />
       <g>
-        <Ink d="M168,108 Q168,96 192,96 Q216,96 216,108 Q216,118 196,118 L188,126 L188,118 Q168,118 168,108Z" fill="#fffaf0" sw={2.4} />
-        <text x={192} y={111} fontSize={7} fontFamily="Patrick Hand, cursive" textAnchor="middle" fill="#1d1a2b">
-          POOR WATER
-        </text>
+        <Ink d="M170,100 Q170,88 194,88 Q218,88 218,100 Q218,110 198,110 L190,118 L190,110 Q170,110 170,100Z" fill="#fffaf0" sw={2.4} />
+        <Scrawl x={194} y={103} size={7} text="POOR WATER" font="Patrick Hand, cursive" />
       </g>
-      <Ripples pts={[[10, 196], [196, 196]]} />
+      <Ripples pts={[[30, 196], [176, 196]]} />
     </>
   ),
 };
