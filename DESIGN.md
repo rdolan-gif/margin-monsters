@@ -259,6 +259,7 @@ The game is mainly for two siblings playing side by side on two phones.
 - **How you get them:** evolve in the binder. Tap a monster you own → *Evolves into ???* → power it up with **spare cards of the same element** (5 for stage 2, 8 for stage 3). You keep the monster you evolved from. Evolutions also come in the Set 2 Booster (see section 4).
 - **Rarity roll:** stage 2 cards are Uncommons (the new drawing on its element backdrop), stage 3 cards are Rares with their own scene. Every evolution also has a **Holo printing**: evolving gives the Holo 15% of the time at stage 2 and 30% at stage 3.
 - **Numbering:** evolutions are numbered EVO 01+ (set numbers 201+), with their own *Evolved* binder section. Friend and binder codes carry a 2-byte stamp of the card list instead of a card count, so the set can grow past 255 cards.
+- **Status (Dec 2026):** Set 2 is complete with 116 evolutions (EVO 01–116): about 30 per region (Cornwall 10 three-stage lines, Manchester 10, Fylde 6, the rest stage 2s), each drawn then reviewed (Cornwall and Manchester also had a polish pass by fresh helpers). Chip Tyrant was rebuilt using a Google Flow reference image for clearer anatomy.
 - **Pilot (6 designs):** Snatchdaw → Grabdaw (master thief) → Chip Tyrant (Jackdaw King, scene "The Throne of Trays"); Bin Raider → Bin Baron → Wheelie Warlord (scene "Midnight Bin Run"); Sparky Coo → Thunder Coo; Pinchy McCrabface → Crabmageddon.
 
 ## 12. Open questions
