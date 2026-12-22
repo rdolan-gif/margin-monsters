@@ -100,9 +100,9 @@ function Head({ look = 'mask' }: { look: 'mask' | 'king' }) {
         </>
       ) : (
         <>
-          <Shape pts={[[84, 46], [44, 20], [70, 28], [52, 4], [82, 24], [80, 0], [98, 30], [96, 40]]} fill={JD.body} sw={3.8} />
-          <Line pts={[[62, 22], [84, 36]]} sw={1.6} color={JD.feather} jitter={0} />
-          <Line pts={[[72, 14], [88, 32]]} sw={1.6} color={JD.feather} jitter={0} />
+          {/* the king keeps a short swept crest; the crown does the talking */}
+          <Shape pts={[[86, 42], [56, 26], [74, 28], [62, 14], [90, 28], [96, 36]]} fill={JD.body} sw={3.6} />
+          <Line pts={[[68, 26], [86, 34]]} sw={1.6} color={JD.feather} jitter={0} />
         </>
       )}
       <Blob cx={102} cy={64} rx={37} ry={34} fill={JD.nape} sketch />
@@ -126,20 +126,12 @@ function Head({ look = 'mask' }: { look: 'mask' | 'king' }) {
         </>
       ) : (
         <>
-          {/* glowing spectral eyes under furious silver brows */}
-          {!pen.redpen && (
-            <>
-              <circle cx={110} cy={58} r={19} fill={SPOOK.aura} opacity={0.45} />
-              <circle cx={132} cy={57} r={13} fill={SPOOK.aura} opacity={0.45} />
-            </>
-          )}
-          <Line pts={[[94, 40], [108, 44], [121, 50]]} sw={4} color={JD.nape} jitter={0.3} />
-          <Line pts={[[126, 50], [134, 44], [143, 42]]} sw={3.4} color={JD.nape} jitter={0.3} />
-          <Blob cx={110} cy={59} rx={11.5} ry={10} fill={SPOOK.glow} sw={3.4} />
-          <Blob cx={132} cy={58} rx={7.5} ry={7} fill={SPOOK.glow} sw={3} />
-          <circle cx={113} cy={60} r={3.4} fill={pen.ink} />
-          <circle cx={134.5} cy={58.5} r={2.4} fill={pen.ink} />
-          <circle cx={107} cy={56} r={2.2} fill="#fff" />
+          {/* smug, half-lidded side-eye: one brow hauled down and furrowed, the other cocked */}
+          <Line pts={[[94, 42], [108, 45], [124, 53]]} sw={4.4} color={JD.nape} jitter={0.3} />
+          <Line pts={[[112, 38], [120, 43]]} sw={1.8} color={JD.nape} jitter={0.2} />
+          <Line pts={[[127, 47], [135, 42], [144, 44]]} sw={3.2} color={JD.nape} jitter={0.3} />
+          <Eye x={110} y={61} r={12} kind="sleepy" pale look={[0.75, 0.3]} lid="#a58ad6" />
+          <Eye x={133} y={60} r={7.8} kind="sleepy" pale look={[0.75, 0.3]} lid="#a58ad6" />
         </>
       )}
       <Blush x={88} y={80} r={6} />
@@ -151,12 +143,16 @@ function Head({ look = 'mask' }: { look: 'mask' | 'king' }) {
       )}
       <Line pts={[[138, 74], [154, 75]]} sw={1.6} color={JD.feather} jitter={0} />
       {/* the chip: chewed like a toothpick by the thief, gripped like a cigar by the king */}
-      <g transform={look === 'mask' ? 'rotate(-18 160 76)' : 'rotate(10 162 76)'}>
+      <g transform={look === 'mask' ? 'rotate(-18 160 76)' : 'translate(2 1) rotate(3 162 76)'}>
         <Ink d="M148,70 L178,69 Q180,75 178,80 L148,82 Z" fill={look === 'king' ? '#ffcf3d' : '#ffd66b'} sw={3.2} />
         <path d="M178,69 q-4,2 -2,5 q3,2 0,5" fill="#fdf8e8" stroke={pen.ink} strokeWidth={2.2} />
         <Line pts={[[154, 75], [168, 74]]} sw={1.5} color="#e0a83c" jitter={0} />
       </g>
-      <Line pts={[[129, 86], [134, 88], [139, 85]]} sw={2.4} color={JD.nape} jitter={0.2} />
+      {look === 'mask' ? (
+        <Line pts={[[129, 86], [134, 88], [139, 85]]} sw={2.4} color={JD.nape} jitter={0.2} />
+      ) : (
+        <Line pts={[[124, 84], [130, 89], [138, 88]]} sw={2.6} color={JD.nape} jitter={0.2} />
+      )}
     </>
   );
 }
@@ -255,98 +251,142 @@ function SwagLabel() {
 
 // ───────────────────────────── 202 Chip Tyrant · the Jackdaw King
 
-/** One great wing spread wide: an arm out to the wrist, long primaries fanned from the wrist and a
- *  scalloped row of secondaries hanging off the arm. Drawn on the left; `flip` mirrors it. */
-function KingWing({ flip }: { flip?: boolean }) {
+/** One great wing raised in a V from the shoulder: a covert-scalloped arm up to the wrist, a layered
+ *  row of secondaries hanging off it, and long primaries fanned from the hand, each tipped with a
+ *  ghost flame. Drawn on the left; `flip` mirrors it. */
+function TyrantWing({ flip }: { flip?: boolean }) {
   const feather = (x: number, y: number, a: number, L: number, w: number, fill: string, k: string) => (
     <g key={k} transform={`translate(${x} ${y}) rotate(${a})`}>
-      <Shape pts={[[0, -w / 2], [L * 0.5, -w * 0.6], [L * 0.86, -w * 0.38], [L, 0], [L * 0.86, w * 0.32], [L * 0.5, w * 0.58], [0, w / 2]]} fill={fill} sw={3.8} tension={0.8} />
-      <Line pts={[[L * 0.3, 0], [L * 0.84, 0]]} sw={1.6} color={JD.feather} jitter={0} />
+      <Shape pts={[[0, -w / 2], [L * 0.45, -w * 0.6], [L * 0.8, -w * 0.42], [L, -w * 0.06], [L * 0.86, w * 0.3], [L * 0.45, w * 0.52], [0, w / 2]]} fill={fill} sw={3.6} tension={0.8} />
+      <Line pts={[[L * 0.25, 0], [L * 0.82, 0]]} sw={1.5} color={JD.feather} jitter={0} />
     </g>
   );
-  const secondaries: [number, number, number, number][] = [[40, 68, 152, 40], [52, 78, 140, 48], [64, 88, 126, 50], [78, 100, 112, 42]];
-  const primaries: [number, number][] = [[174, 32], [190, 40], [206, 46], [222, 46], [238, 40]];
-  const wx = 36, wy = 60;
+  // [base x, base y, angle, length]
+  const secondaries: [number, number, number, number][] = [[50, 80, 158, 30], [58, 88, 143, 32], [66, 96, 127, 30], [74, 104, 112, 26]];
+  const primaries: [number, number, number, number][] = [[52, 82, 194, 36], [48, 77, 212, 44], [44, 73, 230, 49], [43, 71, 248, 48], [45, 70, 266, 42]];
   return (
     <g transform={flip ? 'translate(200 0) scale(-1 1)' : undefined}>
-      {secondaries.map(([x, y, a, L], i) => feather(x, y, a, L, 22, i % 2 ? JD.wing : '#46435a', 's' + i))}
-      {primaries.map(([a, L], i) => feather(wx, wy, a, L, 21, i % 2 ? '#46435a' : JD.wing, 'p' + i))}
-      {/* the arm, with a scalloped row of coverts */}
-      <Shape pts={[[94, 90], [72, 70], [48, 54], [30, 52], [26, 66], [42, 76], [66, 98], [86, 112]]} fill="#4f4c63" sw={4.2} tension={0.8} />
-      {[[42, 66], [56, 78], [70, 90]].map(([x, y], i) => (
-        <Line key={i} pts={[[x - 6, y - 4], [x - 2, y + 4], [x + 6, y + 2]]} sw={2} color={JD.feather} jitter={0.3} />
+      {secondaries.map(([x, y, a, L], i) => feather(x, y, a, L, 18, i % 2 ? JD.wing : '#46435a', 's' + i))}
+      {primaries.map(([x, y, a, L], i) => feather(x, y, a, L, 14.5, i % 2 ? '#46435a' : JD.wing, 'p' + i))}
+      {/* the arm, growing out of the shoulder, with two rows of scalloped coverts */}
+      <Shape pts={[[90, 104], [74, 92], [58, 78], [44, 68], [36, 74], [40, 86], [56, 96], [70, 108], [82, 118]]} fill="#4f4c63" sw={4} tension={0.8} />
+      {[[46, 78], [56, 86], [66, 95], [76, 104]].map(([x, y], i) => (
+        <Line key={'a' + i} pts={[[x - 5, y - 3], [x - 1, y + 3], [x + 5, y + 1]]} sw={1.8} color={JD.feather} jitter={0.2} />
+      ))}
+      {[[58, 80], [70, 90]].map(([x, y], i) => (
+        <Line key={'b' + i} pts={[[x - 4, y - 3], [x - 1, y + 2], [x + 4, y]]} sw={1.6} color={JD.feather} jitter={0.2} />
       ))}
       {/* ghost-flame wingtips */}
-      {primaries.slice(1).map(([a, L], i) => {
+      {primaries.slice(1).map(([x, y, a, L], i) => {
         const r = (a * Math.PI) / 180;
-        return <GhostFlame key={'f' + i} x={wx + Math.cos(r) * (L + 2)} y={wy + Math.sin(r) * (L + 2)} s={0.48} rot={a + 90} />;
+        return <GhostFlame key={'f' + i} x={x + Math.cos(r) * (L + 1)} y={y + Math.sin(r) * (L + 1)} s={0.4} rot={a + 90} />;
       })}
     </g>
   );
 }
 
+/** A big scaly bird foot gripping a ledge: leg, three front toes curled over the lip, hooked claws. */
+function Talon({ x, y, len = 18, lean = 0 }: { x: number; y: number; len?: number; lean?: number }) {
+  const pen = usePen();
+  const col = pen.redpen ? pen.ink : JD.leg;
+  const fx = x + lean;
+  const fy = y + len;
+  const toes: P[][] = [-1, 0, 1].map((k) => [[fx, fy], [fx + k * 7, fy + 2], [fx + k * 8.5, fy + 6]]);
+  return (
+    <g>
+      <Line pts={[[x, y], [fx, fy]]} sw={8.5} jitter={0.4} />
+      <Line pts={[[x, y], [fx, fy]]} sw={4.4} color={col} jitter={0} />
+      <Line pts={[[x - 2, y + len * 0.45], [x + 2, y + len * 0.45]]} sw={1.3} color={JD.feather} jitter={0} />
+      {toes.map((t, i) => (
+        <g key={i}>
+          <Line pts={t} sw={7} jitter={0.2} />
+          <Line pts={t} sw={3.4} color={col} jitter={0} />
+          {/* hooked claw */}
+          <Line pts={[t[2], [t[2][0] + (i - 1) * 1, t[2][1] + 4], [t[2][0] - (i - 1) * 1.5 - (i === 1 ? 1.5 : 0), t[2][1] + 6]]} sw={3} jitter={0} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** The crown: a red-and-white chip-tray band with a zigzag top, gold rim, a blue gem, and four
+ *  wooden chip forks standing up behind it. Drawn in the Head's frame. */
+function TrayCrown() {
+  const peaks = [86, 99, 113, 126];
+  return (
+    <g transform="rotate(-4 106 30)">
+      <ChipFork x={88} y={18} rot={-20} s={0.95} />
+      <ChipFork x={101} y={15} rot={-7} s={1} />
+      <ChipFork x={113} y={15} rot={7} s={1} />
+      <ChipFork x={125} y={18} rot={20} s={0.95} />
+      <Poly pts={[[80, 26], [86, 17], [92, 26], [99, 17], [106, 26], [113, 17], [120, 26], [126, 17], [132, 26], [131, 38], [81, 38]]} fill="#fffaf0" sw={3.2} />
+      {peaks.map((x) => (
+        <Line key={x} pts={[[x, 21], [x, 34]]} sw={3.4} color="#ff5a5a" jitter={0} />
+      ))}
+      <Poly pts={[[79, 34], [133, 34], [132, 41], [80, 41]]} fill="#ffcf3d" sw={3} />
+      <Blob cx={106} cy={30} rx={4.6} ry={4.4} fill="#4fb6ff" sw={2.4} />
+      <Sparkle x={104.5} y={28.5} s={0.16} fill="#fff" />
+    </g>
+  );
+}
+
+/** A ketchup sachet, crimped at both ends. */
+function Sachet({ x, y, rot = 0 }: { x: number; y: number; rot?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <Ink d="M-7,-8 l2.3,-2 l2.3,2 l2.3,-2 l2.3,2 l2.3,-2 l2.3,2 l0.2,0 V8 l-2.3,2 l-2.3,-2 l-2.3,2 l-2.3,-2 l-2.3,2 l-2.3,-2 Z" fill="#ff4545" sw={2.6} offset={false} />
+      <Line pts={[[-3.5, -4], [-3.5, 4]]} sw={1.6} color="#ffb3b3" jitter={0} />
+    </g>
+  );
+}
+
+const FLYING_CHIPS: [number, number, number][] = [[64, 28, -34], [150, 30, 32], [18, 128, 24], [182, 130, -26], [30, 160, 60], [172, 162, -56]];
+
 const jackdaw3: Recipe = ({ bare }) => (
   <>
-    <Aura id="jd3-aura" cx={100} cy={100} rx={104} ry={104} opacity={0.65} />
-    {!bare && (
-      <>
-        <Ground x={100} y={193} w={120} />
-        <Trail pts={[[20, 150], [10, 136], [22, 124], [14, 112]]} opacity={0.5} />
-        <Trail pts={[[182, 150], [192, 136], [180, 124], [188, 112]]} opacity={0.5} />
-      </>
-    )}
-    <KingWing />
-    <KingWing flip />
-    {/* the royal cape, ermine-trimmed with chip-tray stripes */}
-    <Shape pts={[[70, 92], [130, 92], [150, 130], [164, 178], [138, 186], [100, 182], [62, 186], [36, 178], [50, 130]]} fill={SPOOK.deep} sw={4.4} tension={0.7} />
-    <Tone d="M58,130 Q50,160 44,176 L62,180 Q66,150 72,124Z" fill="#7b46ad" opacity={0.7} />
-    <Ink d="M36,178 Q62,190 100,182 Q138,190 164,178 L162,170 Q136,180 100,174 Q64,180 38,170Z" fill="#fffaf0" sw={3} offset={false} />
-    {[46, 64, 82, 100, 118, 136, 154].map((x, i) => (
-      <Line key={i} pts={[[x, 174 + (i % 2)], [x + 1, 180]]} sw={2.6} color="#ff6b6b" jitter={0} />
+    <Aura id="jd3-aura" cx={100} cy={100} rx={104} ry={104} opacity={0.55} />
+    {!bare && <Ground x={100} y={193} w={96} />}
+    <TyrantWing />
+    <TyrantWing flip />
+    {/* the royal cape, hanging behind from the shoulders, hemmed in chip-tray stripes */}
+    <Shape pts={[[74, 98], [126, 98], [144, 128], [158, 172], [130, 178], [100, 174], [70, 178], [42, 172], [56, 128]]} fill={SPOOK.deep} sw={4.2} tension={0.7} />
+    <Tone d="M58,132 Q50,156 46,170 L62,174 Q64,150 70,126Z" fill="#7b46ad" opacity={0.7} />
+    <Tone d="M142,132 Q150,156 154,170 L138,174 Q136,150 130,126Z" fill="#7b46ad" opacity={0.7} />
+    <Ink d="M42,172 Q70,182 100,174 Q130,182 158,172 L157,164 Q130,174 100,167 Q70,174 43,164Z" fill="#fffaf0" sw={3} offset={false} />
+    {[50, 62, 74, 86, 114, 126, 138, 150].map((x, i) => (
+      <Line key={i} pts={[[x, 167 + (x > 100 ? (x - 100) / 12 : (100 - x) / 12) * 0.2], [x, 175]]} sw={2.6} color="#ff6b6b" jitter={0} />
     ))}
-    {/* fanned tail of quills beneath the cape */}
-    <Shape pts={[[88, 170], [74, 196], [86, 192], [94, 199], [100, 190], [106, 199], [114, 192], [126, 196], [112, 170]]} fill={JD.wing} sw={3.8} />
-    {/* legs braced on the throne steps */}
-    <BirdLeg x={88} y={158} len={16} fill={JD.leg} toe={8} lean={-4} />
-    <BirdLeg x={112} y={158} len={16} fill={JD.leg} toe={8} lean={4} />
-    {/* big puffed chest */}
-    <Blob cx={100} cy={124} rx={38} ry={42} fill={JD.body} sketch pinch={0.2} />
-    <Patch cx={104} cy={132} rx={24} ry={28} fill="#5a576c" />
-    {[[90, 108], [106, 104], [96, 122], [112, 120], [100, 138], [116, 136], [106, 152]].map(([x, y], i) => (
-      <Line key={i} pts={[[x - 5, y], [x, y + 5], [x + 5, y]]} sw={2} color="#9d9ab4" jitter={0.3} />
+    {/* fanned tail between the legs */}
+    <Shape pts={[[90, 150], [78, 182], [88, 178], [94, 186], [100, 178], [106, 186], [112, 178], [122, 182], [110, 150]]} fill={JD.wing} sw={3.6} />
+    <Line pts={[[94, 160], [92, 178]]} sw={1.4} color={JD.feather} jitter={0} />
+    <Line pts={[[106, 160], [108, 178]]} sw={1.4} color={JD.feather} jitter={0} />
+    {/* off the throne, it still won't stand on bare ground: a heaped tray to grip */}
+    {!bare && <Tray x={100} y={184} w={56} chips={false} />}
+    <Talon x={88} y={154} len={18} lean={-2} />
+    <Talon x={112} y={154} len={18} lean={2} />
+    {/* a proper puffed chest and belly */}
+    <Blob cx={100} cy={124} rx={35} ry={38} fill={JD.body} sketch pinch={0.18} />
+    <Patch cx={102} cy={132} rx={22} ry={26} fill="#5a576c" />
+    <Line pts={[[78, 108], [86, 104]]} sw={1.6} color="#9d9ab4" jitter={0.2} opacity={0.8} />
+    {[[92, 128], [110, 126], [100, 140], [92, 152], [110, 150]].map(([x, y], i) => (
+      <Line key={i} pts={[[x - 5, y], [x, y + 4], [x + 5, y]]} sw={2} color="#9d9ab4" jitter={0.3} />
     ))}
-    {/* cape clasp: a golden ketchup-sachet brooch */}
-    <Line pts={[[70, 96], [100, 116], [130, 96]]} sw={3} color="#ffcf3d" jitter={0.3} />
-    <Blob cx={100} cy={116} rx={8} ry={6.5} fill="#ff4d4d" sw={3} />
-    <Sparkle x={97} y={114} s={0.22} fill="#fff" />
+    {/* thin gold chain with the ketchup-sachet brooch */}
+    <Line pts={[[74, 100], [88, 112], [100, 114], [112, 112], [126, 100]]} sw={2} color="#ffcf3d" jitter={0.2} />
+    <Sachet x={100} y={119} rot={-8} />
     {/* the head, crowned */}
-    <g transform="translate(100 66) scale(1.08) translate(-102 -64)">
+    <g transform="translate(96 64) scale(0.86) translate(-102 -64)">
       <Head look="king" />
-      {/* crown: a chip tray band set with bent chip forks and a jewelled chip */}
-      <g transform="rotate(-8 108 30)">
-        <ChipFork x={88} y={16} rot={-18} s={1.05} />
-        <ChipFork x={100} y={12} rot={-6} s={1.15} />
-        <ChipFork x={116} y={12} rot={8} s={1.15} />
-        <ChipFork x={128} y={18} rot={20} s={1.05} />
-        <Poly pts={[[84, 24], [132, 24], [128, 38], [88, 38]]} fill="#ffcf3d" sw={3.4} />
-        {[96, 108, 120].map((x) => (
-          <Line key={x} pts={[[x, 26], [x - 1, 36]]} sw={2.6} color="#ff6b6b" jitter={0} />
-        ))}
-        <Blob cx={108} cy={31} rx={4} ry={3.4} fill="#9be3ff" sw={2} />
-      </g>
+      <TrayCrown />
     </g>
-    {/* chips raining down from the stolen skies */}
-    {(
-      [[34, 8, 30], [62, 18, -20], [150, 10, 40], [176, 30, -14], [20, 130, 20], [182, 128, -30], [160, 66, 60], [40, 66, -50]] as [number, number, number][]
-    ).map(([x, y, r], i) => (
-      <Chip key={i} x={x} y={y} rot={r} s={0.75} />
+    {/* a few golden chips whirling round the throne */}
+    {FLYING_CHIPS.map(([x, y, r], i) => (
+      <g key={i}>
+        <Chip x={x} y={y} rot={r} s={0.62} />
+        <Line pts={[[x + (x < 100 ? 8 : -8), y - 6], [x + (x < 100 ? 11 : -11), y - 2]]} sw={1.4} jitter={0} opacity={0.6} />
+      </g>
     ))}
-    {!bare && (
-      <>
-        <Sparkle x={150} y={28} s={0.45} fill="#fff" />
-        <Sparkle x={52} y={36} s={0.4} fill="#e3d6ff" />
-      </>
-    )}
+    {!bare && <Sparkle x={150} y={52} s={0.35} fill="#fff" />}
   </>
 );
 
@@ -358,12 +398,12 @@ const ThroneOfTrays = () => {
   const rows: ReactNode[] = [];
   // a stepped heap of stolen trays: wide at the bottom, a seat at the top
   const layers: [number, number, number][] = [
-    [40, 196, 0], [82, 198, 4], [124, 196, -3], [166, 198, 5], [196, 194, -4],
-    [62, 182, -5], [104, 183, 3], [146, 182, -4], [180, 180, 6],
-    [84, 168, 4], [124, 168, -3], [160, 167, 5],
-    [104, 154, -2], [142, 154, 3],
+    [30, 198, 0], [72, 199, 3], [114, 198, -2], [156, 199, 4], [198, 197, -3],
+    [52, 185, -4], [94, 186, 2], [136, 185, -3], [178, 184, 5],
+    [96, 172, 3], [138, 172, -3],
+    [118, 159, 0],
   ];
-  layers.forEach(([x, y, r], i) => rows.push(<Tray key={i} x={x} y={y} w={46} rot={r} chips={i > 11} />));
+  layers.forEach(([x, y, r], i) => rows.push(<Tray key={i} x={x} y={y} w={46} rot={r} chips={i === layers.length - 1} />));
   return <>{rows}</>;
 };
 
@@ -406,18 +446,12 @@ const jackdaw3Rare: Scene = {
       <Brolly x={196} y={120} s={0.7} rot={-60} a="#ff6b8a" b="#fffaf0" />
       <Brolly x={210} y={84} s={0.55} rot={-110} a="#6bc7ff" b="#fff35c" />
       <Brolly x={20} y={60} s={0.5} rot={140} a="#fff35c" b="#ff6b6b" />
-      {/* a lone abandoned windbreak */}
-      <g transform="rotate(-14 206 160)">
-        <Poly pts={[[194, 150], [216, 150], [216, 168], [194, 168]]} fill="#7ad0a0" sw={2.4} />
-        <Line pts={[[201, 150], [201, 168]]} sw={1.6} jitter={0} />
-        <Line pts={[[209, 150], [209, 168]]} sw={1.6} jitter={0} />
-      </g>
       <FarGull x={76} y={58} s={0.6} />
       <FarGull x={58} y={70} s={0.45} />
       <Wisp x={18} y={150} s={0.55} rot={-8} />
       {/* the throne */}
       <ThroneOfTrays />
-      <Mon id="jackdaw3" x={30} y={-4} s={0.86} />
+      <Mon id="jackdaw3" x={32} y={2} s={0.86} />
       <Sparkle x={202} y={40} s={0.4} fill="#e3d6ff" />
       <Sparkle x={16} y={20} s={0.35} fill="#fff" />
     </>
