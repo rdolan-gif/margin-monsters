@@ -5,7 +5,7 @@
 //                           → pony3 Storm Stallion (galloping on its own hurricane, mane gone full thunderstorm)
 import type { Recipe } from './monsters';
 import type { Scene } from './scenekit';
-import { Blob, Blush, Bolt, Drop, Eye, Ground, Ink, Leaf, Line, Mouth, Poly, Scribble, Shape, Sparkle, Stub, Swirl, Ticks, Wisp, blob, smooth, usePen } from './parts';
+import { Blob, Blush, Bolt, Drop, Eye, Ground, Ink, Leaf, Line, Poly, Scribble, Shape, Sparkle, Ticks, Wisp, blob, smooth, usePen } from './parts';
 import { Cloud, Cottage, Mon, Ripples, Sky, Tone, Water } from './scenekit';
 
 type P = [number, number];
@@ -175,56 +175,77 @@ function Cap({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; rot?:
 
 // ───────────────────────────── 220 INK FIEND (stage 2)
 
+const OF = { mantle: '#a47ed6', arm: '#9672c8', armBack: '#7656a8', spot: '#7c58b0', web: '#57408a', tip: '#2b2140', ghost: '#5a4880' };
+
+/** A long fiend arm: tentacle with an ink-stained tip, dripping. */
+function FiendArm({ pts, w0, w1, fill = OF.arm, suckers = true, stain = 8 }: { pts: P[]; w0: number; w1: number; fill?: string; suckers?: boolean; stain?: number }) {
+  const n = pts.length;
+  const k = Math.max(0, n - stain);
+  const wk = w0 + ((w1 - w0) * k) / (n - 1);
+  return (
+    <g>
+      <Tentacle pts={pts} w0={w0} w1={w1} fill={fill} suckers={suckers} />
+      <Ink d={tube(pts.slice(k), wk, w1)} fill={OF.tip} sw={3.2} offset={false} />
+      <Line pts={pts.slice(k, k + 3)} sw={1.6} color="#8a74b8" jitter={0} opacity={0.7} />
+    </g>
+  );
+}
+
 const octopus2: Recipe = ({ bare }) => {
   const back: P[][] = [
-    curl([[78, 112], [56, 128], [34, 140], [18, 156]], 9, -1),
-    curl([[124, 112], [146, 130], [168, 146], [182, 162]], 9, 1),
+    curl([[84, 112], [60, 118], [40, 128], [24, 124]], 9, 1, 0.7),
+    curl([[132, 112], [154, 112], [168, 98], [188, 92]], 9, -1, 0.7),
   ];
   const front: P[][] = [
-    curl([[72, 116], [50, 134], [36, 156], [36, 172]], 8, -1),
-    curl([[86, 124], [76, 148], [70, 168], [76, 180]], 7, -1),
-    curl([[102, 128], [104, 152], [108, 170], [118, 180]], 7, 1),
-    curl([[118, 124], [130, 148], [144, 166], [158, 174]], 7, 1),
+    curl([[82, 120], [54, 134], [30, 140], [14, 156]], 11, -1, 0.7),
+    curl([[94, 126], [78, 150], [58, 164], [44, 180]], 9, -1, 0.6),
+    curl([[124, 126], [138, 150], [154, 166], [170, 180]], 9, 1, 0.6),
+    curl([[136, 120], [162, 132], [184, 140], [194, 158]], 11, 1, 0.7),
   ];
   return (
     <>
-      {!bare && <Ground x={100} y={190} w={170} />}
-      {/* the ink ghost: bigger, scarier, very much on purpose */}
-      <InkGhost x={40} y={58} s={0.9} rot={-8} />
-      <Line pts={[[64, 104], [56, 96], [62, 86]]} sw={2.4} opacity={0.6} />
+      {!bare && <Ground x={100} y={190} w={180} />}
+      {/* the ink ghost it has conjured: huge, looming, wailing */}
+      {!bare && <Ink d={blob(52, 66, 56, 52, { seed: 2202, wob: 0.12, n: 11 })} fill="#3b2d5c" sw={0} opacity={0.22} offset={false} />}
+      <InkGhost x={46} y={62} s={1.36} rot={-12} fill={OC.ghost} />
+      {/* the ink stream it came out of */}
+      <Ink d={tube([[96, 112], [80, 118], [64, 116], [56, 106]], 9, 5)} fill={OF.ghost} sw={3} />
       {back.map((pts, i) => (
-        <Tentacle key={i} pts={pts} w0={20} w1={4} fill={OC.armBack} suckers={false} />
+        <FiendArm key={i} pts={pts} w0={22} w1={5} fill={OF.armBack} suckers={false} />
       ))}
-      {/* the pasty arm, raised in triumph */}
-      <Tentacle pts={[[132, 96], [156, 84], [170, 64], [174, 44]]} w0={20} w1={11} suckers={false} />
-      <Pasty x={176} y={30} s={0.9} rot={14} bite />
-      {/* the spooky webbing skirt between the arms */}
-      <Shape pts={[[62, 104], [140, 104], [160, 136], [140, 148], [122, 140], [104, 152], [86, 140], [66, 150], [44, 138]]} fill={OC.web} />
+      {/* the pasty arm, snaking up and away with the loot */}
+      <Tentacle pts={[[140, 96], [166, 86], [180, 66], [182, 46]]} w0={22} w1={12} fill={OF.arm} suckers={false} />
+      <Pasty x={182} y={34} s={0.85} rot={16} bite />
+      {/* the spooky webbing skirt */}
+      <Shape pts={[[70, 106], [146, 106], [166, 136], [146, 148], [128, 140], [108, 152], [90, 140], [70, 150], [50, 136]]} fill={OF.web} />
       {front.map((pts, i) => (
-        <Tentacle key={i} pts={pts} w0={21} w1={4} />
+        <FiendArm key={i} pts={pts} w0={24} w1={5} />
       ))}
-      {/* the big brainy mantle, now with fiend horns */}
-      <Shape pts={[[64, 50], [52, 26], [58, 12], [62, 30], [74, 40]]} fill={OC.mantle} sw={3.6} />
-      <Shape pts={[[136, 50], [148, 26], [142, 12], [138, 30], [126, 40]]} fill={OC.mantle} sw={3.6} />
-      <Ink d={blob(100, 70, 48, 50, { pinch: -0.25, wob: 0.04, seed: 220 })} fill={OC.mantle} sketch />
-      {[[76, 52], [126, 46], [134, 74], [70, 78], [112, 34]].map(([x, y], i) => (
-        <Blob key={i} cx={x} cy={y} rx={5 + (i % 2) * 2} ry={4 + (i % 2)} fill={OC.spot} sw={2} />
+      {/* the mantle: tall, peaked, horned */}
+      <Shape pts={[[76, 52], [62, 30], [62, 12], [70, 26], [84, 40]]} fill={OF.mantle} sw={3.6} />
+      <Shape pts={[[146, 52], [160, 30], [160, 12], [152, 26], [138, 40]]} fill={OF.mantle} sw={3.6} />
+      <Shape pts={[[70, 112], [64, 86], [70, 58], [86, 34], [102, 18], [118, 12], [132, 22], [150, 50], [158, 86], [150, 112]]} fill={OF.mantle} tension={0.9} sketch />
+      {[[82, 48], [134, 44], [142, 74], [76, 74], [110, 30], [98, 52]].map(([x, y], i) => (
+        <Blob key={i} cx={x} cy={y} rx={5 + (i % 2) * 2} ry={4 + (i % 2)} fill={OF.spot} sw={2} />
       ))}
-      <Scribble x={88} y={50} w={22} h={7} color="#8d6cc4" opacity={0.5} />
-      {/* the stolen cap, worn at a jaunty angle */}
-      <Cap x={100} y={30} s={1.05} rot={-12} />
-      {/* face: absolutely delighted with itself */}
-      <Eye x={82} y={98} r={12.5} kind="shifty" look={[-0.7, 0]} lid={OC.mantle} brow={-4} />
-      <Eye x={118} y={98} r={12.5} kind="shifty" look={[-0.7, 0]} lid={OC.mantle} brow={4} />
-      <Mouth x={100} y={118} w={22} kind="fangs" />
-      <Blush x={66} y={114} r={5} />
-      <Blush x={134} y={114} r={5} />
-      {/* ink trailing off the ghost */}
-      <Drop x={20} y={118} s={0.6} fill={OC.ghost} />
+      <Scribble x={112} y={56} w={22} h={7} color="#6a4aa0" opacity={0.5} />
+      {/* the stolen cap, pushed back on the peak */}
+      <Cap x={112} y={28} s={0.95} rot={10} />
+      {/* face: sly, scheming, delighted */}
+      <Eye x={92} y={90} r={12} kind="shifty" look={[0.6, 0.2]} lid={OF.mantle} brow={-6} />
+      <Eye x={130} y={90} r={12} kind="shifty" look={[0.6, 0.2]} lid={OF.mantle} brow={6} />
+      <Ink d="M86,106 Q112,128 140,100 Q114,114 86,106Z" fill="#5b2236" sw={3.2} offset={false} />
+      <path d="M94,109 l3,6 l3,-5Z M104,111 l3,6 l3,-5.5Z M116,111 l3,6 l3,-6.5Z M127,107 l3,5 l2,-6.5Z" fill="#fff" stroke="#1d1a2b" strokeWidth={1.4} />
+      <Blush x={78} y={104} r={5} />
+      <Blush x={146} y={102} r={5} />
+      {/* ink dripping off the stained tips */}
+      <Drop x={10} y={184} s={0.55} fill={OF.tip} />
+      <Drop x={196} y={186} s={0.5} fill={OF.tip} />
+      <Drop x={106} y={194} s={0.45} fill={OF.tip} />
       {!bare && (
         <>
-          <Sparkle x={190} y={98} s={0.45} fill="#e3d6ff" />
-          <Ticks x={40} y={56} r={44} n={3} from={-160} to={-110} len={8} />
+          <Sparkle x={194} y={74} s={0.45} fill="#e3d6ff" />
+          <Ticks x={50} y={58} r={56} n={3} from={-170} to={-120} len={8} />
         </>
       )}
     </>
@@ -364,26 +385,112 @@ function Dad({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; rot?:
   );
 }
 
-/** A tornado funnel: stacked swirling bands, wide at the top, narrow at (x1,y1). */
-function Twister({ x0, y0, w0, x1, y1, w1, bands = 5, fill = PO.mane, stripe = PO.wind, thick = 0.16, sway = 4 }: { x0: number; y0: number; w0: number; x1: number; y1: number; w1: number; bands?: number; fill?: string; stripe?: string; thick?: number; sway?: number }) {
-  const out = [];
-  for (let i = 0; i < bands; i++) {
-    const t = i / (bands - 1);
-    const cx = x0 + (x1 - x0) * t + Math.sin(t * 5) * sway;
-    const cy = y0 + (y1 - y0) * t;
-    const w = w0 + (w1 - w0) * t;
-    out.push({ cx, cy, w });
-  }
+// ── heroic horse kit (shared by Mane Event and Storm Stallion)
+
+/** A jointed limb: a smooth tube through the joints with a width per joint. */
+function limbPath(pts: P[], ws: number[]) {
+  const L: P[] = [];
+  const R: P[] = [];
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(pts.length - 1, i + 1)];
+    let tx = b[0] - a[0];
+    let ty = b[1] - a[1];
+    const len = Math.hypot(tx, ty) || 1;
+    tx /= len;
+    ty /= len;
+    const w = ws[i] / 2;
+    L.push([p[0] - ty * w, p[1] + tx * w]);
+    R.push([p[0] + ty * w, p[1] - tx * w]);
+  });
+  return smooth([...L, ...R.reverse()], true, 0.85);
+}
+
+/** A horse leg ending in a hoof, with shaggy feathered fetlocks (or storm-cloud ones). */
+function Limb({ pts, ws, fill, hoof = PO.hoof, feather = PO.belly, cloud, spark }: { pts: P[]; ws: number[]; fill: string; hoof?: string; feather?: string; cloud?: boolean; spark?: boolean }) {
+  const n = pts.length;
+  const [ax, ay] = pts[n - 2];
+  const [bx, by] = pts[n - 1];
+  const ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI - 90;
+  const hw = ws[n - 1] / 2 + 1.5;
   return (
     <g>
-      {out
-        .slice()
-        .reverse()
-        .map(({ cx, cy, w }, i) => (
-          <Ink key={i} d={blob(cx, cy, w / 2, Math.max(5, w * thick), { seed: i * 17 + 5, wob: 0.08 })} fill={fill} sw={3.4} />
-        ))}
-      {out.map(({ cx, cy, w }, i) => (
-        <Line key={`s${i}`} pts={[[cx - w * 0.36, cy + 1], [cx, cy + w * 0.1], [cx + w * 0.38, cy - 1]]} sw={2.2} color={stripe} jitter={0.3} />
+      <Ink d={limbPath(pts, ws)} fill={fill} sw={3.8} />
+      <g transform={`translate(${bx} ${by}) rotate(${ang})`}>
+        <Poly pts={[[-hw, -1], [hw, -1], [hw + 2.5, 9], [-hw - 2.5, 9]]} fill={hoof} sw={3.2} />
+        {cloud ? (
+          <>
+            <Blob cx={-hw * 0.6} cy={-4} rx={hw * 0.75} ry={5.5} fill={PO.cloud} sw={2.6} />
+            <Blob cx={hw * 0.6} cy={-5} rx={hw * 0.8} ry={6} fill={PO.cloud} sw={2.6} />
+          </>
+        ) : (
+          <Shape pts={[[-hw - 1, -11], [hw + 1, -11], [hw + 3, 3], [hw - 1, 0], [hw - 3, 4], [0, 1], [-3, 4], [-hw + 1, 0], [-hw - 3, 3]]} fill={feather} sw={2.8} tension={0.4} />
+        )}
+        {spark && (
+          <>
+            <Line pts={[[-hw - 4, 11], [-hw - 10, 16]]} sw={2.4} color="#fff04d" jitter={0} />
+            <Line pts={[[0, 12], [0, 19]]} sw={2.4} color="#fff04d" jitter={0} />
+            <Line pts={[[hw + 4, 11], [hw + 10, 16]]} sw={2.4} color="#fff04d" jitter={0} />
+          </>
+        )}
+      </g>
+    </g>
+  );
+}
+
+/** A proud horse head, poll at the origin, facing right. */
+function HorseHead({ x, y, s = 1, rot = 0, coat, ear, muzzle = PO.muzzle, blaze, glow, mouth = 'smirk' }: { x: number; y: number; s?: number; rot?: number; coat: string; ear: string; muzzle?: string; blaze?: boolean; glow?: boolean; mouth?: 'smirk' | 'grin' }) {
+  const pen = usePen();
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      {/* ears pricked forward */}
+      <Poly pts={[[-8, -2], [-10, -26], [4, -6]]} fill={ear} sw={3.2} />
+      <Poly pts={[[0, -4], [6, -28], [14, -4]]} fill={coat} sw={3.4} />
+      <Patch d="M4,-7 L7,-22 L10,-7Z" fill={PO.mane} opacity={0.5} />
+      {/* the long, chiselled head: big round jowl, flat brow, strong muzzle */}
+      <Shape pts={[[-14, -2], [2, -10], [22, -6], [38, 4], [50, 14], [52, 26], [46, 34], [32, 36], [14, 32], [-4, 32], [-16, 22], [-20, 8]]} fill={coat} sw={4.2} tension={0.8} sketch />
+      <Ink d={blob(42, 25, 11, 11, { seed: 2225 })} fill={muzzle} sw={3.2} />
+      <Line pts={[[-8, 24], [2, 14], [14, 20]]} sw={2.2} jitter={0.3} opacity={0.5} />
+      {blaze && <Poly pts={[[16, -8], [24, 2], [19, 3], [30, 14], [36, 13], [26, 6], [31, 5], [24, -6]]} fill="#fff04d" sw={2.2} />}
+      <ellipse cx={47} cy={21} rx={2.2} ry={3} fill={pen.ink} transform="rotate(-20 47 21)" />
+      {mouth === 'grin' ? (
+        <Ink d="M34,30 Q44,40 52,29 Q44,33 34,30Z" fill="#5b2236" sw={2.8} offset={false} />
+      ) : (
+        <Line pts={[[34, 31], [42, 33], [50, 29]]} sw={3} />
+      )}
+      {glow ? (
+        <g>
+          {!pen.redpen && <ellipse cx={10} cy={6} rx={13} ry={9} fill="#fff04d" opacity={0.45} />}
+          <Ink d="M1,7 Q9,-2 19,5 Q10,11 1,7Z" fill="#fff04d" sw={2.8} offset={false} />
+          <circle cx={12} cy={5} r={1.8} fill="#fff" />
+          <Line pts={[[-2, -1], [10, -2], [22, 2]]} sw={3.6} jitter={0} />
+        </g>
+      ) : (
+        <Eye x={10} y={6} r={8.5} kind="angry" look={[0.6, 0.1]} brow={-3} />
+      )}
+      <Blush x={22} y={22} r={4} />
+    </g>
+  );
+}
+
+/** The Mane Event's twister: a hair tornado, open at the top, its tail screwing down into the forelock. */
+function Tornado() {
+  const bands: [number, number, number][] = [[42, 78, 172], [54, 93, 164], [65, 120, 156], [76, 136, 152]];
+  return (
+    <g>
+      <Ink d="M66,30 Q84,56 118,64 Q138,72 150,90 Q150,72 156,62 Q172,50 182,30 Q124,40 66,30Z" fill={PO.mane} sw={4} sketch />
+      {/* lighter swirl down its face */}
+      <Patch d="M96,40 Q104,54 128,62 Q140,70 148,84 Q140,64 132,56 Q112,46 112,38Z" fill="#8a6248" opacity={0.75} />
+      {/* the open top, swirling */}
+      <Ink d={blob(124, 30, 58, 7, { seed: 2226, wob: 0.03, n: 11 })} fill="#3e2a1e" sw={3.6} />
+      <Line pts={[[84, 30], [110, 34], [150, 32], [166, 28]]} sw={2} color={PO.wind} jitter={0.3} opacity={0.8} />
+      {/* spin bands wrapping round it, whoosh flicks off the sides */}
+      {bands.map(([y, l, r], i) => (
+        <g key={i}>
+          <Line pts={[[l - 3, y - 1], [(l + r) / 2, y + 4 - i * 0.5], [r + 3, y - 2]]} sw={3} color={PO.wind} jitter={0.3} />
+          <Line pts={[[l - 4, y + 1], [l - 12, y + 5]]} sw={2.4} jitter={0.3} />
+          <Line pts={[[r + 4, y - 3], [r + 12, y - 8]]} sw={2.4} jitter={0.3} />
+        </g>
       ))}
     </g>
   );
@@ -391,68 +498,59 @@ function Twister({ x0, y0, w0, x1, y1, w1, bands = 5, fill = PO.mane, stripe = P
 
 const pony2: Recipe = ({ bare }) => (
   <>
-    {!bare && <Ground x={96} y={190} w={140} />}
-    {/* windswept twister tail */}
-    <Twister x0={18} y0={98} w0={40} x1={46} y1={124} w1={16} bands={4} />
-    {/* legs: shaggy feathered fetlocks */}
-    <Stub x={58} y={144} w={19} h={34} fill={PO.coatDark} foot={PO.hoof} />
-    <Stub x={80} y={148} w={19} h={32} fill={PO.coatDeep} foot={PO.hoof} />
-    <Stub x={120} y={148} w={19} h={32} fill={PO.coatDeep} foot={PO.hoof} />
-    {/* front leg pawing the air */}
-    <Stub x={142} y={138} w={19} h={30} rot={-55} fill={PO.coatDark} foot={PO.hoof} />
-    {[[58, 172], [80, 174], [120, 174]].map(([x, y], i) => (
-      <Shape key={i} pts={[[x - 11, y - 6], [x + 11, y - 6], [x + 12, y + 2], [x + 6, y - 1], [x, y + 3], [x - 6, y - 1], [x - 12, y + 2]]} fill={PO.belly} sw={2.6} />
-    ))}
-    {/* deep chested barrel */}
-    <Blob cx={96} cy={126} rx={58} ry={34} fill={PO.coat} sketch />
-    <Patch d="M56,142 Q96,160 138,142 Q122,154 96,156 Q70,154 56,142Z" fill={PO.belly} />
-    <Scribble x={64} y={114} w={28} h={8} color="#6b4530" opacity={0.5} />
-    {/* thick arched neck */}
-    <Ink d="M114,124 Q112,86 134,64 L166,66 Q156,96 154,126Z" fill={PO.coat} />
-    {/* shaggy mane down the neck, every lock flying left */}
-    <Shape pts={[[146, 56], [126, 58], [104, 62], [118, 70], [98, 78], [116, 84], [100, 96], [118, 98], [108, 112], [124, 108], [130, 84], [140, 66]]} fill={PO.mane} sw={3.4} />
-    <Line pts={[[108, 66], [124, 66], [136, 62]]} sw={2} color={PO.wind} jitter={0.3} />
-    <Line pts={[[106, 92], [118, 90], [126, 84]]} sw={2} color={PO.wind} jitter={0.3} />
+    {!bare && <Ground x={100} y={190} w={160} />}
     {/* THE mane event: a tornado spinning straight up off its head */}
-    <Twister x0={112} y0={26} w0={120} x1={148} y1={62} w1={20} bands={8} thick={0.1} sway={10} />
-    <Hat x={30} y={30} s={0.95} rot={-28} />
-    <Dad x={66} y={22} s={0.95} rot={-50} />
-    <MapSheet x={170} y={22} s={1} rot={22} />
-    {/* bigger head, set jaw */}
-    <Ink d={blob(162, 76, 27, 20, { rot: 30, seed: 222 })} fill={PO.coat} sketch />
-    <Ink d={blob(178, 94, 15, 13, { rot: 30, seed: 2221 })} fill={PO.muzzle} />
-    <circle cx={184} cy={96} r={2.2} fill={usePen().ink} />
-    <Mouth x={174} y={105} w={12} kind="smirk" />
-    <Poly pts={[[168, 62], [178, 44], [178, 66]]} fill={PO.coatDark} sw={3.2} />
-    <Eye x={160} y={74} r={10} kind="angry" look={[0.5, 0.1]} brow={-4} />
-    <Blush x={170} y={88} r={4} />
-    {/* the forelock: still over one eye */}
-    <Shape pts={[[146, 58], [154, 70], [166, 78], [162, 62], [172, 58]]} fill={PO.mane} sw={3} />
+    <Tornado />
+    <g transform="translate(94 188) scale(0.88) translate(-100 -186)">
+    {/* swept tail, whipping in the gale */}
+    <Shape pts={[[44, 104], [24, 92], [6, 96], [18, 106], [2, 116], [22, 118], [8, 132], [30, 126], [24, 142], [46, 120]]} fill={PO.mane} sw={3.6} tension={0.7} />
+    <Line pts={[[38, 106], [22, 104], [12, 108]]} sw={2} color={PO.wind} jitter={0.3} />
+    {/* far legs */}
+    <Limb pts={[[54, 140], [46, 160], [50, 174], [48, 182]]} ws={[24, 14, 11, 11]} fill={PO.coatDeep} />
+    <Limb pts={[[128, 142], [132, 162], [130, 176], [130, 182]]} ws={[22, 14, 11, 11]} fill={PO.coatDeep} />
+    {/* powerful body: big rump, tucked waist, deep proud chest */}
+    <Shape pts={[[120, 92], [92, 100], [62, 94], [38, 98], [26, 116], [30, 138], [48, 152], [76, 150], [104, 156], [132, 154], [152, 136], [156, 112], [144, 94]]} fill={PO.coat} sw={4.4} tension={0.85} sketch />
+    <Patch d="M62,148 Q90,158 130,152 Q110,146 92,148 Q76,148 62,148Z" fill={PO.belly} />
+    <Patch d="M136,148 Q154,132 152,108 Q158,130 144,150Z" fill={PO.belly} opacity={0.8} />
+    {/* muscle lines: shoulder, chest, hip */}
+    <Line pts={[[128, 104], [122, 122], [128, 140]]} sw={2.2} jitter={0.3} opacity={0.5} />
+    <Line pts={[[44, 108], [58, 116], [62, 132]]} sw={2.2} jitter={0.3} opacity={0.5} />
+    <Scribble x={74} y={110} w={26} h={8} color="#6b4530" opacity={0.45} />
+    {/* near hind: stifle forward, hock back, planted */}
+    <Limb pts={[[52, 124], [66, 146], [52, 162], [56, 176], [56, 184]]} ws={[34, 22, 14, 12, 12]} fill={PO.coatDark} />
+    {/* near fore: pawing the air, knee up */}
+    <Limb pts={[[140, 128], [158, 144], [174, 138], [180, 154], [176, 162]]} ws={[28, 18, 14, 11, 11]} fill={PO.coatDark} />
+    {/* arched, crested neck */}
+    <Ink d="M112,104 Q116,76 136,62 Q152,52 164,62 Q162,84 156,98 Q152,114 150,130 Q132,128 112,104Z" fill={PO.coat} sw={4.2} />
+    <Line pts={[[146, 74], [144, 92], [148, 108]]} sw={2} jitter={0.3} opacity={0.45} />
+    {/* shaggy mane down the crest, every lock sucked up into the twister */}
+    <Shape pts={[[152, 58], [134, 58], [118, 70], [106, 84], [114, 86], [104, 100], [116, 98], [112, 108], [124, 96], [126, 80], [140, 66]]} fill={PO.mane} sw={3.4} tension={0.7} />
+    <Line pts={[[116, 82], [126, 70], [140, 62]]} sw={2} color={PO.wind} jitter={0.3} />
+    {/* the head, held high and set hard into the wind */}
+    <HorseHead x={158} y={62} s={0.92} rot={32} coat={PO.coat} ear={PO.coatDark} />
+    {/* the forelock: the twister's tail, still over one eye */}
+    <Shape pts={[[146, 64], [152, 54], [158, 50], [164, 62], [168, 76], [160, 68], [156, 74]]} fill={PO.mane} sw={3} tension={0.7} />
+    </g>
+    {/* things caught in the funnel */}
+    <Hat x={60} y={40} s={0.9} rot={-24} />
+    <Dad x={186} y={48} s={0.95} rot={50} />
+    <MapSheet x={104} y={64} s={0.8} rot={-18} />
+    <Hat x={156} y={34} s={0.6} rot={20} fill="#4a7dbf" />
+    <Line pts={[[56, 52], [70, 62], [92, 68]]} sw={2.4} jitter={0.3} />
+    <Line pts={[[196, 58], [184, 70], [166, 74]]} sw={2.4} jitter={0.3} />
     {/* the gale */}
-    <Line pts={[[198, 128], [178, 126]]} sw={2.4} />
-    <Line pts={[[196, 142], [182, 141]]} sw={2.4} />
+    <Line pts={[[198, 138], [186, 137]]} sw={2.4} />
+    <Line pts={[[196, 120], [188, 120]]} sw={2.4} />
     {!bare && (
       <>
-        <Hat x={186} y={66} s={0.65} rot={30} fill="#4a7dbf" />
-        <Swirl x={16} y={160} s={0.6} rot={180} />
-        <Leaf x={16} y={74} s={0.8} rot={-160} fill={PO.wind} />
+        <Leaf x={16} y={64} s={0.8} rot={-160} fill={PO.wind} />
+        <Leaf x={188} y={84} s={0.6} rot={30} />
       </>
     )}
   </>
 );
 
 // ───────────────────────────── 223 STORM STALLION (stage 3)
-
-/** A grey storm puff with a darker belly. */
-function StormPuff({ x, y, s = 1, fill = PO.storm }: { x: number; y: number; s?: number; fill?: string }) {
-  const d = 'M-30,10 C-42,10 -40,-6 -28,-6 C-28,-20 -6,-24 0,-12 C6,-24 28,-20 26,-6 C40,-8 42,10 30,10 Z';
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <Ink d={d} fill={fill} sw={3.4 / s} />
-      <Line pts={[[-24, 4], [-8, 6], [10, 4], [24, 5]]} sw={1.6 / s} opacity={0.4} jitter={0} />
-    </g>
-  );
-}
 
 /** The hurricane it rides: a spiralling ring of storm cloud seen at an angle. */
 function Hurricane({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
@@ -480,56 +578,88 @@ function Hurricane({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry:
   );
 }
 
+const S3 = { coat: '#8f6552', coatDark: '#74503f', coatDeep: '#5f4236', dapple: '#c9d2e6', mane: '#4f4a66', cloudTop: '#b9c3dc' };
+
+/** A cloud-grey dapple ring on the coat. */
+function Dapple({ x, y, r }: { x: number; y: number; r: number }) {
+  const pen = usePen();
+  return <circle cx={x} cy={y} r={r} fill={pen.fill(S3.dapple)} opacity={pen.redpen ? 0.3 : 0.55} />;
+}
+
+/** A merged storm cloud: one billowing silhouette from a cluster of puffs, lit along the tops. */
+function Thunderhead({ puffs, fill = S3.mane, lit = S3.cloudTop }: { puffs: [number, number, number][]; fill?: string; lit?: string }) {
+  const pen = usePen();
+  return (
+    <g>
+      {puffs.map(([x, y, r], i) => (
+        <Ink key={i} d={blob(x, y, r * 1.12, r, { seed: 4100 + i, wob: 0.06 })} fill={fill} sw={7} offset={false} />
+      ))}
+      {puffs.map(([x, y, r], i) => (
+        <path key={`f${i}`} d={blob(x, y, r * 1.12, r, { seed: 4100 + i, wob: 0.06 })} fill={pen.fill(fill)} />
+      ))}
+      {puffs.map(([x, y, r], i) => (
+        <Patch key={`l${i}`} d={blob(x - r * 0.2, y - r * 0.45, r * 0.6, r * 0.32, { seed: 4200 + i })} fill={lit} opacity={0.6} />
+      ))}
+      {puffs.map(([x, y, r], i) => (
+        <Line key={`c${i}`} pts={[[x - r * 0.6, y + r * 0.35], [x, y + r * 0.55], [x + r * 0.6, y + r * 0.3]]} sw={1.8} jitter={0} opacity={0.35} />
+      ))}
+    </g>
+  );
+}
+
 const pony3: Recipe = ({ bare }) => (
   <>
     {/* its own hurricane, carrying it along */}
-    <Hurricane cx={100} cy={164} rx={84} ry={20} />
-    <Bolt x={44} y={194} s={0.8} rot={20} />
-    <Bolt x={150} y={196} s={0.7} rot={-16} />
-    <Bolt x={100} y={198} s={0.55} rot={6} />
-    {/* tail: a full twister streaming out behind */}
-    <Twister x0={14} y0={74} w0={34} x1={48} y1={106} w1={16} bands={5} fill={PO.mane} />
-    {/* far legs, stretched in a flat-out gallop */}
-    <Stub x={60} y={118} w={16} h={40} rot={62} fill={PO.coatDeep} foot={PO.hoof} />
-    <Stub x={136} y={114} w={16} h={40} rot={-62} fill={PO.coatDeep} foot={PO.hoof} />
-    {/* barrel body, leaning into the charge */}
-    <g transform="rotate(-10 100 110)">
-      <Blob cx={98} cy={110} rx={60} ry={32} fill={PO.coat} sketch />
-      <Patch d="M54,126 Q98,146 144,126 Q128,140 98,142 Q70,140 54,126Z" fill={PO.belly} />
-      <Scribble x={66} y={98} w={28} h={8} color="#6b4530" opacity={0.5} />
-    </g>
-    {/* near legs */}
-    <Stub x={72} y={124} w={18} h={44} rot={40} fill={PO.coatDark} foot={PO.hoof} />
-    <Stub x={130} y={118} w={18} h={44} rot={-80} fill={PO.coatDark} foot={PO.hoof} />
-    {/* neck and head, thrust forward */}
-    <Ink d="M118,104 Q128,70 146,52 L176,62 Q160,86 152,110Z" fill={PO.coat} />
-    <Ink d={blob(168, 56, 27, 20, { rot: 28, seed: 223 })} fill={PO.coat} sketch />
-    <Ink d={blob(184, 74, 14, 12, { rot: 28, seed: 2234 })} fill={PO.muzzle} />
-    <circle cx={190} cy={76} r={2.2} fill={usePen().ink} />
-    <Mouth x={180} y={85} w={12} kind="grin" />
-    <Poly pts={[[152, 38], [146, 18], [164, 32]]} fill={PO.coatDark} sw={3.2} />
-    {/* a lightning blaze down the face */}
-    <Poly pts={[[170, 40], [164, 52], [170, 52], [166, 62], [176, 48], [170, 48], [174, 40]]} fill="#fff04d" sw={2.2} />
-    {/* serene: it has accepted the hair */}
-    <Eye x={160} y={58} r={9} kind="happy" />
-    <Blush x={170} y={68} r={4.4} />
+    <Hurricane cx={100} cy={170} rx={88} ry={20} />
+    <Bolt x={40} y={196} s={0.8} rot={20} />
+    <Bolt x={156} y={196} s={0.7} rot={-16} />
+    {/* tail: a trailing thunderstorm with a bolt in it */}
+    <Thunderhead puffs={[[34, 86, 11], [20, 78, 13], [10, 92, 10], [16, 62, 10]]} />
+    <Poly pts={[[20, 92], [8, 112], [16, 112], [6, 132], [26, 106], [18, 106], [28, 92]]} fill="#fff04d" sw={3} />
+    {[[4, 98], [12, 140], [30, 118]].map(([x, y], i) => (
+      <Line key={i} pts={[[x, y], [x - 3, y + 9]]} sw={2.2} color="#8fd3ff" jitter={0} />
+    ))}
+    {/* far legs: one tucked under, one reaching back */}
+    <Limb pts={[[138, 110], [160, 124], [152, 140], [160, 148]]} ws={[22, 14, 10, 10]} fill={S3.coatDeep} feather={PO.cloud} spark />
+    <Limb pts={[[62, 116], [74, 136], [62, 148], [66, 156]]} ws={[24, 15, 10, 10]} fill={S3.coatDeep} feather={PO.cloud} spark />
+    {/* the body: a heavy, muscled charger mid-leap, rising to the right */}
+    <Shape pts={[[134, 72], [104, 82], [70, 80], [44, 82], [26, 96], [26, 116], [40, 130], [66, 132], [96, 128], [124, 124], [150, 116], [166, 96], [164, 78], [150, 68]]} fill={S3.coat} sw={4.6} tension={0.85} sketch />
+    <Patch d="M60,130 Q92,134 126,122 Q146,116 158,104 Q148,124 124,128 Q92,136 60,130Z" fill={PO.belly} opacity={0.9} />
+    {/* cloud-grey dapples */}
+    {[[44, 100, 6], [56, 92, 4.5], [36, 112, 4], [60, 110, 5], [76, 98, 4], [140, 96, 5.5], [150, 84, 4], [132, 110, 4], [96, 104, 3.5]].map(([x, y, r], i) => (
+      <Dapple key={i} x={x} y={y} r={r} />
+    ))}
+    {/* lightning flash down its flank */}
+    <Poly pts={[[96, 86], [86, 102], [94, 102], [84, 120], [104, 98], [96, 98], [104, 86]]} fill="#fff04d" sw={2.4} />
+    {/* muscle lines */}
+    <Line pts={[[142, 76], [132, 96], [138, 116]]} sw={2.2} jitter={0.3} opacity={0.5} />
+    <Line pts={[[40, 92], [56, 104], [58, 120]]} sw={2.2} jitter={0.3} opacity={0.5} />
+    {/* near hind: driving back hard */}
+    <Limb pts={[[48, 106], [36, 128], [20, 136], [10, 142]]} ws={[36, 20, 12, 11]} fill={S3.coatDark} feather={PO.cloud} spark />
+    {/* near fore: reaching for the next mile */}
+    <Limb pts={[[150, 102], [176, 112], [174, 132], [184, 140]]} ws={[28, 17, 11, 10]} fill={S3.coatDark} feather={PO.cloud} spark />
+    {/* thick, arched neck thrust forward */}
+    <Ink d="M126,82 Q130,58 148,44 Q162,34 176,42 Q174,60 168,76 Q162,92 162,108 Q140,100 126,82Z" fill={S3.coat} sw={4.4} />
+    <Dapple x={150} y={64} r={4} />
+    <Dapple x={160} y={80} r={3.5} />
+    <Line pts={[[160, 54], [156, 72], [160, 92]]} sw={2} jitter={0.3} opacity={0.45} />
     {/* THE mane: no longer hair, just weather */}
-    <Shape pts={[[150, 36], [124, 26], [94, 28], [64, 24], [40, 32], [58, 40], [30, 50], [62, 54], [44, 66], [84, 62], [114, 66], [130, 86], [140, 62], [158, 56]]} fill={PO.mane} tension={0.7} sketch />
-    <Line pts={[[64, 34], [98, 36], [130, 40]]} sw={2.2} color={PO.wind} jitter={0.3} />
-    <Line pts={[[66, 54], [100, 52], [128, 58]]} sw={2.2} color={PO.wind} jitter={0.3} />
-    <StormPuff x={36} y={30} s={0.72} />
-    <StormPuff x={70} y={18} s={0.6} fill="#9aa1c2" />
-    <StormPuff x={22} y={56} s={0.55} fill={PO.stormDeep} />
-    <Bolt x={50} y={44} s={0.85} rot={14} />
-    <Drop x={92} y={18} s={0.5} />
+    <Thunderhead puffs={[[150, 38, 11], [134, 40, 14], [116, 50, 15], [98, 54, 13], [80, 62, 11], [122, 32, 10], [104, 40, 9]]} />
+    <Poly pts={[[92, 64], [82, 82], [90, 82], [80, 102], [102, 76], [94, 76], [102, 64]]} fill="#fff04d" sw={2.8} />
+    <Poly pts={[[110, 30], [100, 20], [108, 20], [100, 8 + 8], [120, 28], [112, 28]]} fill="#fff04d" sw={2.6} />
+    {/* the head: blazing, eyes lit up */}
+    <HorseHead x={160} y={44} s={1.02} rot={30} coat={S3.coat} ear={S3.coatDark} blaze glow mouth="grin" />
+    {/* forelock: a little thundercloud over one brow */}
+    <Thunderhead puffs={[[156, 40, 7], [166, 36, 6]]} />
     {/* speed */}
-    {[[196, 106], [194, 124], [198, 140]].map(([x, y], i) => (
+    {[[198, 96], [196, 146], [120, 146]].map(([x, y], i) => (
       <Line key={i} pts={[[x, y], [x - 14, y + 1]]} sw={2.6} jitter={0.4} />
     ))}
     {!bare && (
       <>
-        <Sparkle x={188} y={22} s={0.45} />
-        <Leaf x={8} y={130} s={0.7} rot={-160} fill={PO.wind} />
+        <Sparkle x={190} y={20} s={0.45} />
+        <Drop x={80} y={24} s={0.5} />
+        <Drop x={30} y={40} s={0.45} />
       </>
     )}
   </>
@@ -645,7 +775,7 @@ const pony3Scene: Scene = {
         <Dad x={0} y={0} />
       </g>
       {/* the stallion, riding the gale */}
-      <Mon id="pony3" x={22} y={38} s={0.8} />
+      <Mon id="pony3" x={12} y={26} s={0.9} />
       {/* things the wind has taken */}
       <Hat x={20} y={78} s={0.8} rot={-40} />
       <MapSheet x={200} y={184} s={0.9} rot={-24} />

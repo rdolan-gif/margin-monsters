@@ -149,48 +149,64 @@ function AdderHead({ x, y, s = 1, rot = 0, fill = AD.body, glow }: { x: number; 
   );
 }
 
-const ADDER2_BODY: P[] = [[22, 136], [28, 162], [64, 180], [122, 182], [166, 170], [168, 148], [136, 138], [96, 134], [76, 116], [80, 94], [94, 80], [98, 70]];
+/** Points round an ellipse, starting at `a0` degrees, going `sweep` degrees. */
+function ring(cx: number, cy: number, rx: number, ry: number, a0: number, sweep: number, n = 12): P[] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = ((a0 + (sweep * i) / n) * Math.PI) / 180;
+    return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry] as P;
+  });
+}
 
-const adder2: Recipe = ({ bare }) => {
-  const t = tube(ADDER2_BODY, (u) => 6 + Math.min(1, u * 3.2) * 24 - Math.max(0, u - 0.75) * 12);
+/** One coil of the adder: a ring of body with its zigzag. */
+function Coil({ pts, w, period = 15 }: { pts: P[]; w: (u: number) => number; period?: number }) {
+  const t = tube(pts, w);
   return (
-    <>
-      {/* the sun, and the cloud that dared to block it (it's had a bite taken out of it) */}
-      {!bare && (
-        <>
-          <Blob cx={182} cy={26} rx={16} ry={16} fill="#fff06b" sw={3.4} />
-          {/* the cloud, a big bite out of its left side */}
-          <Ink d="M162,66 C150,66 150,52 160,50 Q156,58 164,58 Q170,50 166,42 Q174,46 176,38 C182,28 200,30 200,42 C212,42 212,64 200,66 Z" fill="#e8ecf4" sw={3.2} />
-          <Line pts={[[180, 56], [194, 56]]} sw={1.6} jitter={0} opacity={0.5} />
-          <Drop x={156} y={84} s={0.4} rot={-20} fill="#e8ecf4" />
-          <Drop x={170} y={80} s={0.35} rot={10} fill="#e8ecf4" />
-        </>
-      )}
-      {/* the sunning rock it was rudely disturbed on */}
-      {!bare && (
-        <>
-          <Ink d="M8,186 Q4,160 30,156 Q70,148 120,152 Q176,150 192,170 Q198,190 184,194 L16,194 Q6,194 8,186Z" fill={AD.rock} sw={3.6} />
-          <Line pts={[[40, 168], [56, 164]]} sw={2} jitter={0.4} opacity={0.5} />
-          <Line pts={[[150, 164], [170, 170]]} sw={2} jitter={0.4} opacity={0.5} />
-        </>
-      )}
-      {/* body: coiled on the rock, rearing up to strike */}
+    <g>
       <Ink d={tubeOutline(t)} fill={AD.body} sw={4.2} sketch />
-      <Ink d={zigBand(t, 0.06, 0.82, 15, 0.42, 0.34)} fill={AD.dark} sw={1.6} offset={false} />
-      <Scales t={t} t0={0.6} t1={0.92} n={6} side={-0.55} />
-      {/* tail tip: a little spike of static */}
-      <Poly pts={[[22, 138], [8, 124], [18, 124], [10, 108], [28, 126], [20, 128]]} fill={AD.zap} sw={2.8} />
-      {/* the strike */}
-      <AdderHead x={104} y={56} s={1.15} rot={16} />
-      <Ticks x={104} y={54} r={44} n={4} from={-160} to={-40} len={9} />
-      <Crackle pts={[[52, 70], [62, 60], [56, 54], [68, 44]]} />
-      <Crackle pts={[[48, 112], [38, 104], [46, 98], [34, 88]]} sw={2.6} />
-      {!bare && <Bolt x={24} y={40} s={1} rot={-16} />}
-      {!bare && <Bolt x={190} y={112} s={0.7} rot={14} />}
-      
-    </>
+      <Ink d={zigBand(t, 0.02, 0.98, period, 0.42, 0.34)} fill={AD.dark} sw={1.6} offset={false} />
+    </g>
   );
-};
+}
+
+const adder2: Recipe = ({ bare }) => (
+  <>
+    {/* the sun, and the cloud that dared to block it (it's had a bite taken out of it) */}
+    {!bare && (
+      <>
+        <Blob cx={182} cy={26} rx={16} ry={16} fill="#fff06b" sw={3.4} />
+        <Ink d="M162,66 C150,66 150,52 160,50 Q156,58 164,58 Q170,50 166,42 Q174,46 176,38 C182,28 200,30 200,42 C212,42 212,64 200,66 Z" fill="#e8ecf4" sw={3.2} />
+        <Line pts={[[180, 56], [194, 56]]} sw={1.6} jitter={0} opacity={0.5} />
+        <Drop x={156} y={84} s={0.4} rot={-20} fill="#e8ecf4" />
+        <Drop x={170} y={80} s={0.35} rot={10} fill="#e8ecf4" />
+      </>
+    )}
+    {/* the sunning rock it was rudely disturbed on */}
+    {!bare && (
+      <>
+        <Ink d="M8,192 Q4,168 30,164 Q70,158 120,160 Q176,158 192,176 Q198,194 184,198 L16,198 Q6,198 8,192Z" fill={AD.rock} sw={3.6} />
+        <Line pts={[[18, 184], [32, 180]]} sw={2} jitter={0.4} opacity={0.5} />
+      </>
+    )}
+    {/* wound tight as a spring: a big bottom coil, a smaller one stacked on it */}
+    <Coil pts={ring(100, 172, 74, 14, -80, 340, 16)} w={() => 24} />
+    {/* tail flicking out the front, sparking */}
+    <Coil pts={[[52, 182], [36, 188], [20, 182], [14, 170]]} w={(u) => 22 - u * 16} period={12} />
+    <Poly pts={[[16, 172], [4, 160], [14, 160], [6, 146], [24, 164], [16, 164]]} fill={AD.zap} sw={2.8} />
+    <Coil pts={ring(104, 150, 54, 12, -78, 336, 14)} w={() => 24} />
+    {/* the neck, shooting up out of the coil */}
+    <Coil pts={[[104, 140], [110, 124], [108, 106], [106, 92]]} w={(u) => 24 + u * 10} period={13} />
+    <Scales t={tube([[104, 140], [110, 124], [108, 106], [106, 92]], (u) => 24 + u * 10)} t0={0.1} t1={0.9} n={4} side={-0.55} />
+    {/* the strike: head thrust straight at you, jaws at full stretch */}
+    <Line pts={[[30, 58], [14, 54]]} sw={3} jitter={0.3} />
+    <Line pts={[[32, 70], [12, 72]]} sw={3} jitter={0.3} />
+    <Line pts={[[176, 74], [194, 76]]} sw={3} jitter={0.3} />
+    <AdderHead x={104} y={64} s={1.55} rot={-5} />
+    <Crackle pts={[[24, 100], [34, 92], [28, 86], [40, 76]]} />
+    <Crackle pts={[[170, 112], [182, 104], [176, 98], [188, 90]]} sw={2.6} />
+    {!bare && <Bolt x={20} y={36} s={1} rot={-16} />}
+    {!bare && <Bolt x={186} y={140} s={0.7} rot={14} />}
+  </>
+);
 
 // ───────────────────────────── 213 STORM ADDER
 
@@ -476,10 +492,10 @@ const adder3Scene: Scene = {
         <Ink d="M-3,-8 Q0,-12 3,-8Z" fill="#ffd34d" sw={1.4} offset={false} />
       </g>
       {/* the granite tor it is sulking on */}
-      <Tor x={150} y={176} s={1.2} />
-      <Mon id="adder3" x={44} y={-4} s={0.66} />
+      <Tor x={112} y={194} s={1.32} />
+      <Mon id="adder3" x={46} y={-6} s={0.66} />
       {/* bolts striking the moor */}
-      <Crackle pts={[[150, 150], [146, 160], [152, 164], [148, 176]]} sw={2.4} />
+      <Crackle pts={[[196, 150], [190, 160], [198, 164], [192, 178]]} sw={2.4} />
       <Sparkle x={60} y={176} s={0.45} />
     </>
   ),
@@ -505,57 +521,63 @@ const dolphin3Scene: Scene = {
   draw: () => (
     <>
       <Sky w={220} h={200} top="#9fd8ff" bottom="#fff1d6" />
-      {/* St Ives: white cottages stacked up the hill, the church tower */}
-      <Ink d="M110,104 Q140,74 176,74 Q204,74 226,86 L226,130 L110,130Z" fill="#a9d08a" sw={3} />
-      <Poly pts={[[176, 80], [188, 80], [188, 40], [176, 40]]} fill="#c9c2b1" sw={2.6} />
-      <Poly pts={[[174, 40], [190, 40], [190, 33], [174, 33]]} fill="#c9c2b1" sw={2.2} />
-      <Line pts={[[182, 52], [182, 60]]} sw={2} jitter={0} />
-      {[[130, 100], [152, 92], [204, 88], [140, 114], [164, 108], [188, 104], [212, 106]].map(([x, y], i) => (
+      {/* spotlights from the harbour, all on the star */}
+      <Tone d="M150,200 L60,-10 L120,-10Z" fill="#fff6c8" opacity={0.4} />
+      <Tone d="M226,190 L150,-10 L210,-10Z" fill="#fff6c8" opacity={0.3} />
+      {/* St Ives, small and far below: cottages up the hill, the church tower */}
+      <Ink d="M112,150 Q140,122 170,120 Q200,118 226,126 L226,160 L112,160Z" fill="#a9d08a" sw={2.6} />
+      <Poly pts={[[196, 124], [205, 124], [205, 96], [196, 96]]} fill="#c9c2b1" sw={2.2} />
+      <Poly pts={[[194, 96], [207, 96], [207, 91], [194, 91]]} fill="#c9c2b1" sw={2} />
+      {[[136, 140], [152, 132], [168, 130], [184, 134], [214, 130], [160, 146], [178, 146], [204, 144]].map(([x, y], i) => (
         <g key={i}>
-          <Poly pts={[[x - 9, y + 12], [x + 9, y + 12], [x + 9, y], [x - 9, y]]} fill={i % 3 ? '#fffaf0' : '#f6e2b0'} sw={2.2} />
-          <Poly pts={[[x - 11, y], [x + 11, y], [x, y - 8]]} fill="#7d8597" sw={2.2} />
-          <Poly pts={[[x - 2, y + 4], [x + 2, y + 4], [x + 2, y + 8], [x - 2, y + 8]]} fill="#4a5276" sw={1.2} />
+          <Poly pts={[[x - 6, y + 8], [x + 6, y + 8], [x + 6, y], [x - 6, y]]} fill={i % 3 ? '#fffaf0' : '#f6e2b0'} sw={1.8} />
+          <Poly pts={[[x - 7.5, y], [x + 7.5, y], [x, y - 6]]} fill="#7d8597" sw={1.8} />
         </g>
       ))}
-      {/* the harbour wall, crowd on top on their feet */}
-      <Ink d="M118,140 L226,140 L226,166 L118,166Z" fill="#cbc3b3" sw={3} />
-      <Line pts={[[118, 152], [226, 152]]} sw={1.6} jitter={0.4} opacity={0.5} />
-      {[132, 154, 178, 202].map((x, i) => (
-        <Line key={i} pts={[[x, 140], [x, 166]]} sw={1.4} jitter={0} opacity={0.4} />
+      {/* the harbour wall, the whole town on its feet */}
+      <Ink d="M116,166 L226,166 L226,180 L116,180Z" fill="#cbc3b3" sw={2.6} />
+      {[140, 164, 188, 212].map((x, i) => (
+        <Line key={i} pts={[[x, 166], [x, 180]]} sw={1.2} jitter={0} opacity={0.4} />
       ))}
-      {([[126, '#ff6b6b'], [139, '#4a6fa8'], [152, '#ffd34d'], [165, '#6fc3a0'], [178, '#ff9f5a'], [191, '#b38be6'], [204, '#ff6b8a'], [217, '#4a6fa8']] as [number, string][]).map(([x, c], i) => (
-        <Fan key={i} x={x} y={128 + (i % 2) * 2} c={c} />
+      {([[124, '#ff6b6b'], [133, '#4a6fa8'], [142, '#ffd34d'], [151, '#6fc3a0'], [160, '#ff9f5a'], [169, '#b38be6'], [178, '#ff6b8a'], [187, '#4a6fa8'], [196, '#ffd34d'], [205, '#6fc3a0'], [214, '#ff6b6b']] as [number, string][]).map(([x, c], i) => (
+        <g key={i} transform={`translate(${x} ${156 + (i % 2) * 1.5}) scale(0.68) translate(${-x} ${-156})`}>
+          <Fan x={x} y={156} c={c} />
+        </g>
       ))}
       {/* someone's holding up a scorecard */}
-      <Line pts={[[170, 118], [170, 106]]} sw={1.8} jitter={0} />
-      <Poly pts={[[162, 94], [178, 94], [178, 108], [162, 108]]} fill="#fffaf0" sw={2} />
-      <text x={170} y={105} fontSize={10} fontFamily="Permanent Marker, cursive" textAnchor="middle" fill="#d7263d">
+      <Line pts={[[182, 150], [182, 142]]} sw={1.4} jitter={0} />
+      <Poly pts={[[175, 132], [189, 132], [189, 143], [175, 143]]} fill="#fffaf0" sw={1.8} />
+      <text x={182} y={141} fontSize={8.5} fontFamily="Permanent Marker, cursive" textAnchor="middle" fill="#d7263d">
         11
       </text>
       {/* the harbour, boats being tipped about */}
-      <Water y={166} w={220} h={200} fill="#6fc3e8" />
-      <g transform="rotate(-24 160 180)">
-        <Ink d="M146,174 L178,174 L172,186 L150,186Z" fill="#ff8a6b" sw={2.4} />
-        <Line pts={[[162, 174], [162, 158]]} sw={2} jitter={0} />
+      <Water y={180} w={220} h={200} fill="#6fc3e8" />
+      <g transform="rotate(-24 168 190)">
+        <Ink d="M156,186 L180,186 L175,195 L160,195Z" fill="#ff8a6b" sw={2.2} />
+        <Line pts={[[168, 186], [168, 174]]} sw={1.8} jitter={0} />
       </g>
-      <g transform="rotate(20 204 186)">
-        <Ink d="M192,180 L218,180 L212,190 L196,190Z" fill="#fff3b0" sw={2.4} />
+      <g transform="rotate(20 206 192)">
+        <Ink d="M196,188 L216,188 L211,196 L200,196Z" fill="#fff3b0" sw={2.2} />
       </g>
-      {/* the wave the size of a cathedral, rolling in from the bay (it dwarfs the church tower) */}
-      <Ink d="M-6,206 L-6,26 Q30,4 76,8 Q124,14 140,44 Q150,66 136,76 Q122,82 120,68 Q132,62 126,48 Q116,32 92,34 Q66,38 66,80 Q66,140 120,176 Q150,194 226,198 L226,206Z" fill="#4fa8dc" sw={4} sketch />
-      <Tone d="M66,80 Q66,140 120,176 Q150,194 226,198 L226,206 L-6,206 L-6,90 Q30,110 66,80Z" fill="#2f7fb8" opacity={0.45} />
-      <Foam x={24} y={18} s={1.3} rot={-10} />
-      <Foam x={102} y={16} s={1.2} rot={30} />
-      <Foam x={138} y={62} s={1} rot={80} />
-      <Line pts={[[14, 70], [10, 120], [24, 160]]} sw={2.4} color="#fff" jitter={0.4} />
-      <Line pts={[[40, 120], [52, 160], [80, 186]]} sw={2.4} color="#fff" jitter={0.4} />
-      {/* the star itself, surfing the crest */}
-      <Mon id="dolphin3" x={4} y={-6} s={0.6} />
-      {/* bouquets flying in from the crowd */}
-      <Rose x={140} y={96} rot={40} />
-      <Rose x={112} y={120} rot={-20} />
-      <Sparkle x={210} y={20} s={0.5} fill="#fff" />
-      <Sparkle x={150} y={24} s={0.4} />
+      {/* the wave the size of a cathedral, curling in from the bay; the star launches off its crest */}
+      <Ink d="M-6,206 L-6,118 Q26,100 62,110 Q98,120 112,150 Q102,142 92,148 Q76,160 86,182 Q110,200 150,206Z" fill="#4fa8dc" sw={4} sketch />
+      <Tone d="M92,148 Q76,160 86,182 Q110,200 150,206 L-6,206 L-6,150 Q40,170 92,148Z" fill="#2f7fb8" opacity={0.45} />
+      <Line pts={[[12, 132], [8, 166], [22, 192]]} sw={2.4} color="#fff" jitter={0.4} />
+      <Line pts={[[36, 150], [40, 176], [60, 196]]} sw={2.4} color="#fff" jitter={0.4} />
+      <Foam x={20} y={112} s={1.2} rot={-10} />
+      <Foam x={102} y={138} s={1.1} rot={60} />
+      {/* the star itself, leaping high across the bay */}
+      <Mon id="dolphin3" x={18} y={-4} s={0.9} />
+      {/* spray thrown up where it left the water */}
+      <Foam x={40} y={150} s={1} rot={-30} />
+      <Foam x={74} y={144} s={0.9} rot={30} />
+      <Drop x={28} y={130} s={0.5} rot={-30} />
+      <Drop x={86} y={124} s={0.5} rot={30} />
+      {/* bouquets flying up from the crowd */}
+      <Rose x={150} y={118} rot={40} />
+      <Rose x={128} y={136} rot={-20} />
+      <Rose x={206} y={74} rot={20} />
+      <Sparkle x={208} y={16} s={0.45} fill="#fff" />
     </>
   ),
 };
