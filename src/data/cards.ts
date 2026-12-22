@@ -144,4 +144,4 @@ export const shinyOf = (c: Card) => SHINIES.find((s) => s.id === `${c.id}-shiny`
 export const CARD: Record<string, Card> = Object.fromEntries([...CARDS, ...SHINIES].map((c) => [c.id, c]));
 
 export const cardNumber = (c: Card) =>
-  c.num > 400 ? `LEGEND ${c.num - 400}/3` : c.num > 200 ? `EVO ${String(c.num - 200).padStart(2, '0')}${c.variant ? '★' : ''}` : c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;
+  c.num > 403 ? 'THE TORN PAGE' : c.num > 400 ? `LEGEND ${c.num - 400}/3` : c.num > 200 ? `EVO ${String(c.num - 200).padStart(2, '0')}${c.variant ? '★' : ''}` : c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;
