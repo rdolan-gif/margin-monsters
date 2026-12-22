@@ -1,7 +1,8 @@
 // Set 2 Manchester evolution art (batch K).
 //   hedgehog Pebbledash → hedgehog2 Stone Roller (a pebbledashed boulder, rolling, still asleep)
 //                       → hedgehog3 Pebble Tank (armoured hedgehog the size of a semi: chimney, dish, the lot)
-//   heron Frozen Stiff  → heron2 Ice Stalker (ice-shard crest and cloak, freezes the canal… forgets why)
+//   heron Frozen Stiff  → heron2 Ice Stalker (crouched, neck coiled to strike, icicle-hemmed cloak wing, canal
+//                         freezing in a ring round its feet… forgets why)
 //                       → heron3 Glacier Heron (stood still so long it became a glacier; climbers' flag on its back)
 import type { ReactNode } from 'react';
 import type { Recipe } from './monsters';
@@ -299,95 +300,98 @@ const hedgehog3: Recipe = ({ bare }) => (
 
 // ───────────────────────────── 257 ICE STALKER (stage 2)
 
+/** A crouched heron leg: hip → backward-bent ankle → foot, frosted at the joint. */
+function CrouchLeg({ pts }: { pts: [P, P, P] }) {
+  const pen = usePen();
+  const col = pen.redpen ? pen.ink : HR.leg;
+  const [, ankle, foot] = pts;
+  return (
+    <g>
+      <Line pts={pts} sw={7.5} jitter={0.4} smoothIt={false} />
+      <Line pts={pts} sw={3.4} color={col} jitter={0} smoothIt={false} />
+      {[-1, 0, 1].map((k) => (
+        <g key={k}>
+          <Line pts={[foot, [foot[0] + k * 10 + 4, foot[1] + 2]]} sw={6.5} jitter={0.3} />
+          <Line pts={[foot, [foot[0] + k * 10 + 4, foot[1] + 2]]} sw={2.8} color={col} jitter={0} />
+        </g>
+      ))}
+      <Blob cx={ankle[0]} cy={ankle[1]} rx={5.5} ry={4.5} fill={HR.ice} sw={2.4} />
+    </g>
+  );
+}
+
+const STALK_WING: P[] = [[112, 120], [104, 90], [86, 62], [58, 46], [32, 46], [16, 58], [8, 80], [10, 104], [18, 116], [26, 108], [34, 124], [44, 116], [54, 132], [66, 124], [78, 138], [90, 130], [114, 134]];
+const STALK_HEM: [number, number, number][] = [[18, 114, 13], [34, 122, 16], [54, 130, 18], [78, 136, 14], [98, 134, 10]];
+
 const heron2: Recipe = ({ bare }) => (
   <>
     {!bare && (
       <>
-        {/* the canal, freezing outward from its feet */}
-        <Ink d={blob(104, 184, 90, 10, { wob: 0.03 })} fill="#dcf6fb" sw={3} />
-        {[[20, 184], [178, 182]].map(([x, y], i) => (
-          <Line key={i} pts={[[x, y], [x + 8, y - 2], [x + 14, y + 2]]} sw={1.6} jitter={0} opacity={0.6} />
-        ))}
-        <Fish x={160} y={186} s={0.45} rot={-8} />
-        <Snowflake x={26} y={36} s={0.8} />
-        <Snowflake x={186} y={108} s={0.6} />
+        <Ink d={blob(100, 186, 96, 9, { wob: 0.03, seed: 4 })} fill="#bfe6f2" sw={3} />
+        <Snowflake x={22} y={30} s={0.7} />
+        <Snowflake x={186} y={132} s={0.6} />
       </>
     )}
-    {/* ice crystals sprouting where it stands */}
-    {[[78, 184, 18, -16], [92, 186, 24, -4], [118, 186, 22, 8], [132, 184, 15, 20]].map(([x, y, l, r], i) => (
+    {/* the canal freezing solid in a ring spreading out from its feet */}
+    <Ink d={blob(104, 186, 70, 9, { wob: 0.05, seed: 7 })} fill="#e6f8fd" sw={3} />
+    <Ink d={blob(104, 186, 40, 5.5, { wob: 0.05, seed: 9 })} fill="#d3f1ff" sw={2} offset={false} />
+    {[[[74, 186], [56, 182], [42, 186]], [[134, 186], [152, 190], [168, 185]], [[90, 189], [76, 193]], [[120, 183], [136, 181]]].map((pts, i) => (
+      <Line key={i} pts={pts as P[]} sw={1.6} jitter={0} smoothIt={false} opacity={0.7} />
+    ))}
+    {[[40, 184, 12, -24], [58, 186, 16, -12], [150, 186, 15, 12], [166, 184, 11, 24]].map(([x, y, l, r], i) => (
       <g key={i} transform={`rotate(${r} ${x} ${y})`}>
-        <Poly pts={[[x - 4, y], [x, y - l], [x + 4, y]]} fill={HR.ice} sw={2.6} />
+        <Poly pts={[[x - 3.5, y], [x, y - l], [x + 3.5, y]]} fill={HR.ice} sw={2.4} />
       </g>
     ))}
+    {/* the fish it came for, frozen in, staring back */}
+    <IceBlock x={176} y={170} w={30} h={20} rot={6}>
+      <Fish x={0} y={0} s={0.6} rot={-10} />
+    </IceBlock>
     {/* tail plumes, frozen into blades */}
-    <Poly pts={[[64, 118], [22, 140], [40, 142], [26, 156], [54, 146], [72, 132]]} fill={HR.wing} sw={3.6} />
-    {/* longer, meaner legs */}
-    <BirdLegIce x={94} y={128} len={56} lean={-3} />
-    <BirdLegIce x={114} y={128} len={56} lean={3} />
-    <Blob cx={98} cy={110} rx={44} ry={28} rot={-18} fill={HR.body} sketch />
-    {/* wing held like a cloak, hem hung with icicles */}
-    <Shape pts={[[56, 98], [80, 86], [118, 96], [124, 114], [110, 132], [86, 140], [60, 136], [48, 118]]} fill={HR.wing} sketch />
-    {[[66, 104], [84, 100], [102, 106]].map(([x, y], i) => (
-      <Line key={i} pts={[[x - 6, y + 6], [x, y + 13], [x + 6, y + 6]]} sw={2.2} jitter={0.4} color={HR.wingDark} />
-    ))}
-    {[[60, 134, 14], [72, 138, 20], [86, 139, 12], [100, 135, 18], [112, 128, 11]].map(([x, y, l], i) => (
+    <Poly pts={[[52, 138], [14, 150], [30, 153], [18, 166], [46, 158], [62, 146]]} fill={HR.wing} sw={3.4} />
+    {/* crouched, legs bent, creeping */}
+    <CrouchLeg pts={[[88, 144], [74, 162], [86, 184]]} />
+    <CrouchLeg pts={[[106, 144], [98, 164], [118, 184]]} />
+    <Blob cx={88} cy={132} rx={42} ry={20} rot={-10} fill={HR.body} sketch />
+    {/* wing raised over its back like a cloak, its hem fringed with icicles */}
+    {STALK_HEM.map(([x, y, l], i) => (
       <Icicle key={i} x={x} y={y} len={l} w={6} />
     ))}
-    {/* crystal shoulder */}
-    <Poly pts={[[70, 92], [60, 70], [76, 86]]} fill={HR.ice} sw={2.8} />
-    <Poly pts={[[78, 90], [76, 62], [88, 88]]} fill={HR.ice2} sw={2.8} />
-    <Poly pts={[[88, 90], [96, 70], [96, 92]]} fill={HR.ice} sw={2.8} />
-    <Scribble x={58} y={112} w={26} h={8} n={6} color={HR.frost} opacity={0.9} sw={2.4} />
+    <Shape pts={STALK_WING} fill={HR.wing} sketch />
+    <Shape pts={[[110, 120], [102, 92], [84, 68], [62, 60], [70, 90], [84, 116], [100, 126]]} fill={HR.wingDark} sw={0} />
+    {/* long flight feathers sweeping down to the hem */}
+    {[[[56, 52], [30, 80], [26, 106]], [[70, 60], [46, 88], [44, 116]], [[80, 74], [62, 100], [66, 124]]].map((pts, i) => (
+      <Line key={i} pts={pts as P[]} sw={2.2} jitter={0.4} opacity={0.6} />
+    ))}
+    <Scribble x={40} y={70} w={30} h={8} n={7} color={HR.frost} opacity={0.9} sw={2.4} />
+    <Line pts={[[22, 56], [40, 48], [62, 50]]} sw={2.4} color="#ffffff" jitter={0.3} opacity={0.9} />
     {/* frost-beard chest plumes */}
-    <Shape pts={[[120, 96], [138, 108], [138, 126], [132, 120], [128, 138], [122, 124], [116, 134], [112, 118]]} fill={HR.white} />
-    <Icicle x={132} y={124} len={10} w={4} />
-    <Icicle x={124} y={130} len={8} w={4} />
-    {/* taller S-neck */}
-    <Ink d="M112,104 Q142,92 130,72 Q118,56 128,40 L146,42 Q134,56 146,72 Q160,98 130,114Z" fill={HR.neck} />
-    <Line pts={[[137, 60], [139, 72], [144, 84]]} sw={2.2} jitter={0.3} opacity={0.7} />
-    {/* head */}
-    <Blob cx={140} cy={38} rx={20} ry={15} fill={HR.white} sketch />
-    {/* the crest has grown into icicle plumes */}
-    <Shape pts={[[124, 34], [138, 26], [156, 32], [140, 36]]} fill={HR.crest} sw={3} />
-    <Poly pts={[[126, 30], [84, 18], [92, 24], [70, 30], [100, 32], [88, 40], [126, 36]]} fill={HR.ice2} sw={3} />
-    <Blob cx={138} cy={24} rx={11} ry={4.5} fill="#ffffff" sw={2.6} />
-    {/* beak with an ice-spear tip */}
-    <Poly pts={[[154, 34], [178, 40], [154, 50]]} fill={HR.beak} sw={3.4} />
-    <Poly pts={[[176, 39.5], [199, 44], [176, 46]]} fill={HR.ice} sw={3} />
-    <Line pts={[[156, 42], [176, 43]]} sw={1.6} jitter={0} />
-    <Icicle x={166} y={46} len={12} w={5} />
-    <Eye x={144} y={38} r={8} kind="wide" look={[0.1, -0.6]} />
-    <Blush x={136} y={48} r={5} />
+    <Shape pts={[[118, 120], [134, 124], [136, 142], [130, 136], [126, 148], [120, 136], [114, 144], [112, 128]]} fill={HR.white} />
+    <Icicle x={130} y={138} len={9} w={4} />
+    {/* the neck coiled right back, ready to strike */}
+    <Ink d="M118,132 Q82,116 94,92 Q106,70 138,78 L140,94 Q116,86 110,98 Q104,112 132,124Z" fill={HR.neck} />
+    <Line pts={[[100, 108], [100, 96], [110, 86]]} sw={2.2} jitter={0.3} opacity={0.7} />
+    {/* swept-back icicle crest */}
+    <Poly pts={[[132, 78], [96, 64], [106, 72], [84, 76], [108, 80], [98, 88], [128, 86]]} fill={HR.ice2} sw={3} />
+    {/* head, low and level */}
+    <Blob cx={143} cy={84} rx={18} ry={14} fill={HR.white} sketch />
+    <Shape pts={[[130, 80], [142, 74], [158, 78], [144, 82]]} fill={HR.crest} sw={3} />
+    <Blob cx={142} cy={72} rx={10} ry={4} fill="#ffffff" sw={2.4} />
+    {/* the long spear beak, tipped with ice, aimed at the fish */}
+    <Poly pts={[[156, 78], [186, 93], [156, 94]]} fill={HR.beak} sw={3.4} />
+    <Poly pts={[[183, 90], [199, 103], [181, 97]]} fill={HR.ice} sw={3} />
+    <Line pts={[[158, 87], [184, 93]]} sw={1.6} jitter={0} />
+    <Icicle x={168} y={92} len={10} w={4} />
+    <Eye x={148} y={83} r={7} kind="angry" look={[0.8, 0.3]} />
+    <Blush x={138} y={92} r={4.5} />
+    {/* frost breath curling off the beak */}
+    <Scribble x={176} y={110} w={22} h={7} n={6} color={HR.frost} opacity={0.95} sw={2.4} rot={24} />
+    <Line pts={[[160, 100], [168, 108], [164, 116], [174, 122]]} sw={2} color={HR.frost} jitter={0.3} />
     {/* …why did it come here again? */}
-    <Scrawl x={170} y={22} size={18} text="?" rot={12} fill={HR.ice} />
-    {/* freezing breath */}
-    <Scribble x={178} y={56} w={18} h={6} n={5} color={HR.frost} opacity={0.9} sw={2.2} rot={20} />
-    {!bare && <Sparkle x={58} y={58} s={0.45} fill="#d3f1ff" />}
+    <Scrawl x={158} y={62} size={26} text="?" rot={12} fill={HR.ice} />
+    {!bare && <Sparkle x={124} y={40} s={0.45} fill="#d3f1ff" />}
   </>
 );
-
-/** A long heron leg, frosted at the knee. */
-function BirdLegIce({ x, y, len, lean }: { x: number; y: number; len: number; lean: number }) {
-  const pen = usePen();
-  const col = pen.redpen ? pen.ink : HR.leg;
-  const fx = x + lean;
-  const fy = y + len;
-  const kx = x + lean * 0.5;
-  const ky = y + len * 0.5;
-  return (
-    <g>
-      <Line pts={[[x, y], [fx, fy]]} sw={7.5} jitter={0.5} />
-      <Line pts={[[x, y], [fx, fy]]} sw={3.4} color={col} jitter={0} />
-      {[-1, 0, 1].map((k) => (
-        <g key={k}>
-          <Line pts={[[fx, fy], [fx + k * 10 + 3, fy + 2]]} sw={6.5} jitter={0.3} />
-          <Line pts={[[fx, fy], [fx + k * 10 + 3, fy + 2]]} sw={2.8} color={col} jitter={0} />
-        </g>
-      ))}
-      <Blob cx={kx} cy={ky} rx={5.5} ry={4} fill={HR.ice} sw={2.4} />
-    </g>
-  );
-}
 
 // ───────────────────────────── 258 GLACIER HERON (stage 3)
 

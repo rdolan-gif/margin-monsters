@@ -2,13 +2,14 @@
 // 042 Sparky Coo → 205 Thunder Coo → 244 Tram Titan (a storm pigeon as big as a tram, one foot on a tram
 // going each way, head scraping the overhead wire, still no ticket).
 // 041 The Grafter → 245 Hive Grafter (four arms, three jobs, one brew, building a honeycomb terrace)
-// → 246 Grafter Supreme (the great bee of Manchester: honeycomb wings, six busy arms, a swarm for a halo).
+// → 246 Grafter Supreme (the great bee of Manchester: a tall regal bee, honeycomb crown over the flat cap,
+// royal sash with the worker-bee badge, huge glowing comb wings, six arms, commanding its swarm).
 // Family looks: the pigeon keeps its grey body, green/purple iridescent neck, swirly eyes, dark beak with
 // the white cere and pink legs; the bee keeps its round yellow body with dark stripes, brown flat cap,
 // googly eyes, antennae through the cap, pale blue wings and its brew.
 import type { ReactNode } from 'react';
 import type { Recipe } from './monsters';
-import { Blob, Blush, Bolt, Drop, Eye, Ground, Ink, Leaf, Line, Mouth, Poly, Scribble, Sparkle, Ticks, usePen } from './parts';
+import { Blob, Blush, Bolt, Drop, Eye, Ground, Ink, Leaf, Line, Mouth, Poly, Scribble, Shape, Sparkle, Ticks, usePen } from './parts';
 import { Bricks, Cloud, Mon, Rain, Sky, Tone, Water, Windows, type P, type Scene } from './scenekit';
 
 const PG = { body: '#a7b0c8', dark: '#6f7896', wing: '#8d97b2', tail: '#7d86a1', light: '#c3cadd', neck: '#9ad9b5', neck2: '#b38be6', beak: '#3b3848', leg: '#ff8aa8', zap: '#fff04d', tram: '#ffe14d', tram2: '#c9cdd8', glass: '#bfe4ff' };
@@ -90,77 +91,100 @@ function Tram({ x, y, w, h, dir = 1, pantograph = true, lit = false }: { x: numb
 
 // ───────────────────────────── 244 TRAM TITAN
 
+const CLOUD: [number, number, number, number][] = [[14, 42, 13, 10], [28, 30, 15, 13], [50, 28, 14, 12], [66, 40, 11, 9], [40, 44, 20, 9]];
+
+/** A storm-cloud wing: a raised feather fan topped with a billow of thundercloud, bolts dripping off it. */
+function StormWing({ dir }: { dir: 1 | -1 }) {
+  const X = (x: number) => (dir === 1 ? x : 200 - x);
+  const pts = (a: P[]): P[] => a.map(([x, y]) => [X(x), y]);
+  return (
+    <g>
+      {/* the feather fan, primaries splayed up and out */}
+      <Poly pts={pts([[86, 82], [70, 56], [52, 34], [30, 22], [34, 40], [12, 40], [24, 56], [4, 64], [22, 74], [8, 88], [32, 90], [28, 104], [56, 98], [78, 104]])} fill={PG.wing} sw={4.2} />
+      <Line pts={pts([[72, 80], [32, 46]])} sw={2} jitter={0.4} opacity={0.6} />
+      <Line pts={pts([[72, 92], [24, 74]])} sw={2} jitter={0.4} opacity={0.6} />
+      {/* thundercloud billowing off the top of it: outlined puffs, then the same puffs again un-outlined to merge them */}
+      {CLOUD.map(([x, y, rx, ry], i) => <Blob key={i} cx={X(x)} cy={y} rx={rx} ry={ry} fill="#7a83a3" sw={4} seed={11 + i} />)}
+      {CLOUD.map(([x, y, rx, ry], i) => <Blob key={i} cx={X(x)} cy={y} rx={rx - 2.6} ry={ry - 2.6} fill="#7a83a3" sw={0} seed={11 + i} />)}
+      <Patch cx={X(38)} cy={46} rx={26} ry={5} fill="#5d6585" opacity={0.85} />
+      <Patch cx={X(30)} cy={22} rx={10} ry={3.5} fill="#b9c0d6" opacity={0.85} />
+      <Patch cx={X(54)} cy={26} rx={7} ry={3} fill="#b9c0d6" opacity={0.85} />
+      {/* bolts forking off the trailing feathers */}
+      <Crackle pts={pts([[30, 102], [24, 114], [32, 116], [24, 130]])} sw={2.6} />
+      <Crackle pts={pts([[10, 90], [6, 102], [12, 104], [6, 114]])} sw={2.2} />
+    </g>
+  );
+}
+
 const pigeon3: Recipe = ({ bare }) => (
   <>
-    {!bare && <Glow id="pg3-glow" cx={104} cy={60} rx={96} ry={66} color="#fff27a" opacity={0.6} />}
+    {!bare && <Glow id="pg3-glow" cx={104} cy={70} rx={96} ry={70} color="#fff27a" opacity={0.6} />}
     {/* the overhead wire it is far too tall for */}
-    <Line pts={[[0, 20], [200, 14]]} sw={2.6} jitter={0} />
-    {/* two great storm wings flung wide, trailing edges forked like lightning */}
-    <Poly pts={[[80, 100], [66, 70], [44, 44], [4, 22], [22, 46], [2, 54], [24, 64], [4, 78], [28, 84], [10, 100], [38, 102], [26, 118], [68, 114]]} fill={PG.wing} sw={4.4} />
-    <Line pts={[[62, 74], [24, 52]]} sw={2.2} jitter={0.4} opacity={0.7} />
-    <Line pts={[[64, 90], [22, 72]]} sw={2.2} jitter={0.4} opacity={0.7} />
-    <Poly pts={[[58, 100], [26, 88], [40, 96], [30, 104], [52, 108]]} fill={PG.zap} sw={2.6} />
-    <Poly pts={[[124, 100], [138, 70], [160, 44], [198, 22], [182, 46], [200, 54], [178, 64], [198, 78], [174, 84], [192, 100], [164, 102], [176, 118], [134, 114]]} fill={PG.wing} sw={4.4} />
-    <Line pts={[[142, 74], [180, 52]]} sw={2.2} jitter={0.4} opacity={0.7} />
-    <Line pts={[[140, 90], [182, 72]]} sw={2.2} jitter={0.4} opacity={0.7} />
-    <Poly pts={[[146, 100], [178, 88], [164, 96], [174, 104], [152, 108]]} fill={PG.zap} sw={2.6} />
+    <Line pts={[[0, 24], [200, 16]]} sw={2.6} jitter={0} />
+    {/* both wings flung up like storm clouds */}
+    <StormWing dir={1} />
+    <StormWing dir={-1} />
+    {/* a tram going each way, a foot planted on each: it rides the whole network at once */}
+    <Tram x={-8} y={150} w={100} h={38} dir={-1} pantograph={false} />
+    <Tram x={108} y={150} w={100} h={38} dir={1} pantograph={false} />
     {/* jagged storm tail flicking down behind */}
-    <Poly pts={[[64, 134], [24, 140], [36, 148], [10, 156], [40, 158], [30, 170], [74, 150]]} fill={PG.tail} sw={4} />
-    <Line pts={[[26, 152], [60, 146]]} sw={2} color={PG.zap} jitter={0} />
-    {/* one tram going each way, a foot on each: it rides the whole network at once */}
-    <Tram x={2} y={152} w={92} h={30} dir={-1} pantograph={false} />
-    <Tram x={106} y={152} w={92} h={30} dir={1} pantograph={false} />
-    {/* sturdy pink legs, splayed */}
+    <Poly pts={[[84, 116], [56, 128], [66, 134], [44, 142], [70, 144], [60, 154], [92, 130]]} fill={PG.tail} sw={3.8} />
+    {/* long pink legs straddling the two trams, feathered thighs */}
     <g>
-      <Line pts={[[82, 134], [58, 150]]} sw={12} jitter={0.4} />
-      <Line pts={[[82, 134], [58, 150]]} sw={6} color={PG.leg} jitter={0} />
-      <Line pts={[[118, 134], [142, 150]]} sw={12} jitter={0.4} />
-      <Line pts={[[118, 134], [142, 150]]} sw={6} color={PG.leg} jitter={0} />
+      <Line pts={[[86, 124], [68, 138], [56, 150]]} sw={13} jitter={0.4} />
+      <Line pts={[[86, 124], [68, 138], [56, 150]]} sw={7} color={PG.leg} jitter={0} />
+      <Line pts={[[114, 124], [132, 138], [144, 150]]} sw={13} jitter={0.4} />
+      <Line pts={[[114, 124], [132, 138], [144, 150]]} sw={7} color={PG.leg} jitter={0} />
       {[-1, 0, 1].map((k) => (
         <g key={k}>
-          <Line pts={[[58, 150], [54 + k * 10, 155]]} sw={9} jitter={0.3} />
-          <Line pts={[[58, 150], [54 + k * 10, 155]]} sw={4.4} color={PG.leg} jitter={0} />
-          <Line pts={[[142, 150], [146 + k * 10, 155]]} sw={9} jitter={0.3} />
-          <Line pts={[[142, 150], [146 + k * 10, 155]]} sw={4.4} color={PG.leg} jitter={0} />
+          <Line pts={[[56, 150], [52 + k * 11, 154]]} sw={9} jitter={0.3} />
+          <Line pts={[[56, 150], [52 + k * 11, 154]]} sw={4.4} color={PG.leg} jitter={0} />
+          <Line pts={[[144, 150], [148 + k * 11, 154]]} sw={9} jitter={0.3} />
+          <Line pts={[[144, 150], [148 + k * 11, 154]]} sw={4.4} color={PG.leg} jitter={0} />
         </g>
       ))}
+      <Blob cx={84} cy={122} rx={12} ry={10} fill={PG.wing} sw={3.4} />
+      <Blob cx={116} cy={122} rx={12} ry={10} fill={PG.wing} sw={3.4} />
     </g>
-    {/* huge puffed chest */}
-    <Blob cx={100} cy={112} rx={48} ry={36} fill={PG.body} sketch />
-    <Blob cx={100} cy={122} rx={28} ry={14} fill={PG.light} sw={0} />
-    <Crackle pts={[[66, 120], [76, 112], [84, 122], [94, 114]]} sw={2.4} />
-    <Crackle pts={[[134, 120], [124, 112], [116, 122], [106, 114]]} sw={2.4} />
+    {/* tall barrel chest, broad shoulders tapering to the hips */}
+    <Shape pts={[[70, 72], [100, 62], [134, 66], [144, 86], [138, 110], [122, 126], [100, 132], [80, 126], [68, 108], [64, 88]]} fill={PG.body} sketch />
+    <Shape pts={[[96, 76], [124, 74], [136, 90], [130, 110], [114, 120], [100, 112], [94, 94]]} fill={PG.light} sw={0} />
+    {/* pecs and a hint of abs */}
+    <Line pts={[[94, 80], [102, 94], [114, 96]]} sw={3} jitter={0.3} opacity={0.75} />
+    <Line pts={[[114, 96], [128, 94], [138, 82]]} sw={3} jitter={0.3} opacity={0.75} />
+    <Line pts={[[108, 104], [112, 110]]} sw={2.4} jitter={0} opacity={0.6} />
+    <Line pts={[[120, 104], [118, 110]]} sw={2.4} jitter={0} opacity={0.6} />
+    <Line pts={[[108, 114], [112, 118]]} sw={2.4} jitter={0} opacity={0.6} />
+    <Crackle pts={[[78, 108], [86, 100], [92, 110], [100, 102]]} sw={2.2} />
     {/* electric iridescent ruff */}
-    <Blob cx={100} cy={84} rx={36} ry={22} fill={PG.neck} sketch />
-    <Scribble x={78} y={82} w={42} h={9} n={9} color={PG.neck2} opacity={0.85} sw={2.8} />
-    <Crackle pts={[[70, 90], [80, 82], [88, 94], [100, 80], [110, 94], [120, 82], [130, 92]]} sw={2.6} />
-    {/* a crown of lightning, the middle prong scraping the wire */}
-    <Poly pts={[[84, 44], [70, 24], [80, 28], [76, 16], [94, 36]]} fill={PG.zap} sw={3.2} />
-    <Poly pts={[[116, 40], [132, 22], [124, 26], [130, 14], [108, 34]]} fill={PG.zap} sw={3.2} />
-    <Poly pts={[[96, 38], [92, 24], [100, 26], [98, 14], [110, 30], [102, 30], [106, 38]]} fill={PG.zap} sw={3.4} />
-    {/* head, up and proud */}
-    <Blob cx={104} cy={54} rx={31} ry={26} fill={PG.body} sketch />
+    <Blob cx={104} cy={66} rx={26} ry={15} fill={PG.neck} sketch />
+    <Scribble x={92} y={65} w={30} h={8} n={8} color={PG.neck2} opacity={0.85} sw={2.6} />
+    <Crackle pts={[[82, 70], [92, 62], [100, 72], [110, 60], [120, 72], [128, 64]]} sw={2.4} />
+    {/* a crown of lightning, prongs scraping the wire */}
+    <Poly pts={[[90, 30], [80, 16], [88, 20], [86, 12], [100, 26]]} fill={PG.zap} sw={3} />
+    <Poly pts={[[120, 28], [134, 14], [128, 18], [134, 10], [112, 24]]} fill={PG.zap} sw={3} />
+    <Poly pts={[[102, 26], [98, 16], [104, 18], [104, 8], [114, 22], [108, 22], [110, 28]]} fill={PG.zap} sw={3.2} />
+    {/* head, high up and proud */}
+    <Blob cx={108} cy={42} rx={26} ry={21} fill={PG.body} sketch />
     {/* beak and cere */}
-    <Poly pts={[[130, 54], [156, 62], [130, 68]]} fill={PG.beak} sw={3.4} />
-    <circle cx={130} cy={52} r={4.6} fill="#fff" stroke="#1d1a2b" strokeWidth={1.8} />
-    <Line pts={[[128, 68], [134, 70]]} sw={2.6} jitter={0} />
+    <Poly pts={[[128, 40], [152, 48], [128, 54]]} fill={PG.beak} sw={3.2} />
+    <circle cx={128} cy={38} r={4.2} fill="#fff" stroke="#1d1a2b" strokeWidth={1.8} />
     {/* the same swirly eyes, smug lids */}
-    <Eye x={114} y={52} r={11} kind="swirl" />
-    <Eye x={92} y={52} r={9.5} kind="swirl" />
-    <Lid x={114} y={52} r={11} fill={PG.body} tilt={-1} />
-    <Lid x={92} y={52} r={9.5} fill={PG.body} tilt={1} />
-    <Line pts={[[80, 38], [92, 35], [100, 38]]} sw={3.4} jitter={0.3} />
-    <Line pts={[[106, 36], [118, 33], [128, 37]]} sw={3.4} jitter={0.3} />
-    <Blush x={84} y={68} r={5.5} />
-    <Blush x={122} y={70} r={5} />
+    <Eye x={116} y={42} r={9.5} kind="swirl" />
+    <Eye x={97} y={42} r={8} kind="swirl" />
+    <Lid x={116} y={42} r={9.5} fill={PG.body} tilt={-1} />
+    <Lid x={97} y={42} r={8} fill={PG.body} tilt={1} />
+    <Line pts={[[88, 30], [97, 28], [104, 31]]} sw={3.2} jitter={0.3} />
+    <Line pts={[[110, 30], [118, 27], [126, 30]]} sw={3.2} jitter={0.3} />
+    <Blush x={92} y={54} r={4.5} />
+    <Blush x={122} y={55} r={4.5} />
     {/* sparks where crown meets wire */}
-    <Sparkle x={100} y={16} s={1.1} />
-    <Crackle pts={[[114, 14], [124, 6], [132, 14], [142, 4]]} sw={2.4} />
-    <Crackle pts={[[86, 16], [76, 8], [70, 16], [58, 10]]} sw={2.4} />
-    {!bare && <Bolt x={20} y={130} s={0.6} rot={-14} />}
-    {!bare && <Bolt x={186} y={132} s={0.6} rot={16} />}
-    <Sparkle x={54} y={156} s={0.6} />
-    <Sparkle x={146} y={156} s={0.6} />
+    <Sparkle x={104} y={14} s={0.9} />
+    <Crackle pts={[[136, 16], [144, 8], [150, 16], [160, 8]]} sw={2.2} />
+    <Crackle pts={[[78, 18], [70, 10], [64, 18], [54, 12]]} sw={2.2} />
+    {!bare && <Bolt x={100} y={180} s={0.5} rot={8} />}
+    <Sparkle x={52} y={156} s={0.6} />
+    <Sparkle x={148} y={156} s={0.6} />
   </>
 );
 
@@ -366,73 +390,82 @@ function CombWing({ cx, cy, rx, ry, rot, id }: { cx: number; cy: number; rx: num
   );
 }
 
+/** The swarm it commands: a stream of worker bees flying where it points. */
 const SWARM: [number, number, number, number][] = [
-  [22, 22, 0.8, -20], [176, 24, 0.85, 20], [8, 104, 0.7, -40], [192, 110, 0.75, 30], [30, 150, 0.7, 10], [174, 156, 0.7, -10], [58, 16, 0.6, 5], [146, 14, 0.6, -5],
+  [186, 60, 0.8, -10], [174, 42, 0.7, -20], [192, 30, 0.65, -5], [160, 22, 0.6, -25], [184, 14, 0.5, 0], [140, 14, 0.5, -15],
+  [16, 150, 0.65, 20], [184, 150, 0.65, -20], [14, 22, 0.6, 10],
 ];
 
 const bee3: Recipe = ({ bare }) => (
   <>
-    {!bare && <Glow id="bee3-glow" cx={100} cy={100} rx={100} ry={96} color="#ffd86b" opacity={0.6} />}
-    {/* four great honeycomb wings */}
-    <CombWing id="bee3-w1" cx={46} cy={58} rx={46} ry={28} rot={-26} />
-    <CombWing id="bee3-w2" cx={154} cy={58} rx={46} ry={28} rot={26} />
-    <CombWing id="bee3-w3" cx={40} cy={104} rx={32} ry={18} rot={18} />
-    <CombWing id="bee3-w4" cx={160} cy={104} rx={32} ry={18} rot={-18} />
-    {/* stinger */}
-    <Poly pts={[[92, 172], [108, 172], [100, 192]]} fill={BE.stripe} sw={3.4} />
-    {/* six busy arms behind the body */}
-    <Arm pts={[[62, 108], [34, 92], [26, 70]]} />
-    <Arm pts={[[138, 108], [166, 92], [174, 70]]} />
-    <Arm pts={[[56, 134], [28, 136], [16, 120]]} />
-    <Arm pts={[[144, 134], [172, 136], [184, 120]]} />
-    {/* big golden body with the stripes */}
-    <Blob cx={100} cy={132} rx={50} ry={46} fill={BE.body} sketch />
-    <Patch cx={86} cy={120} rx={18} ry={10} fill="#fff1a8" opacity={0.7} />
-    <Ink d="M52,114 Q100,100 148,114 L150,128 Q100,116 50,130Z" fill={BE.stripe} sw={3.4} offset={false} />
-    <Ink d="M54,148 Q100,136 146,148 L140,162 Q100,152 60,164Z" fill={BE.stripe} sw={3.4} offset={false} />
-    {/* the gold hex medal of the great bee */}
-    <Glow id="bee3-medal" cx={100} cy={136} rx={22} ry={22} color="#fff4b0" opacity={0.9} />
-    <Ink d={hexD(100, 136, 13)} fill={BE.gold} sw={3.4} />
-    <Ink d={hexD(100, 136, 7)} fill={BE.honey} sw={2.2} offset={false} />
-    {/* bottom arms hugging a dripping honeycomb (a whole terrace of it) */}
-    <Arm pts={[[66, 156], [58, 172], [74, 178]]} />
-    <Arm pts={[[134, 156], [142, 172], [126, 178]]} />
-    <g>
-      <Comb x={80} y={168} r={7} cols={4} rows={2} full={[1, 4]} />
-      <Drop x={82} y={190} s={0.45} fill={BE.honey} />
-      <Drop x={116} y={192} s={0.4} fill={BE.honey} />
-    </g>
-    {/* head */}
-    <Blob cx={100} cy={78} rx={38} ry={32} fill={BE.body} sketch />
-    {/* the flat cap, gold-trimmed, crowned with honeycomb */}
-    <Comb x={88} y={28} r={5.5} cols={3} rows={1} full={[1]} />
-    <Ink d="M60,64 Q66,34 102,34 Q136,36 140,58 Q154,60 158,68 Q124,72 60,68Z" fill={BE.cap} sw={4} />
-    <Line pts={[[62, 62], [138, 60]]} sw={3.6} color={BE.gold} jitter={0.3} />
-    <Line pts={[[76, 44], [124, 42]]} sw={1.6} jitter={0.5} opacity={0.6} />
-    {/* antennae, tips glowing */}
-    <Line pts={[[82, 40], [66, 20]]} sw={3.2} />
-    <Line pts={[[118, 40], [134, 20]]} sw={3.2} />
-    <Sparkle x={64} y={18} s={0.65} />
-    <Sparkle x={136} y={18} s={0.65} />
-    {/* googly eyes, proud brows */}
-    <Eye x={86} y={84} r={11.5} kind="googly" look={[0, -0.3]} />
-    <Eye x={114} y={84} r={11.5} kind="googly" look={[0, -0.3]} />
-    <Line pts={[[74, 70], [90, 68]]} sw={3.4} jitter={0.3} />
-    <Line pts={[[110, 68], [126, 70]]} sw={3.4} jitter={0.3} />
-    <Mouth x={100} y={102} w={20} kind="grin" />
-    <Blush x={70} y={98} />
-    <Blush x={130} y={98} />
-    {/* top arms aloft: a brew and a trowel. Middle arms: spanner and hammer */}
-    <Brew x={26} y={58} s={0.95} rot={-8} />
-    <Trowel x={174} y={70} s={1} rot={14} />
-    <Spanner x={12} y={108} s={0.75} rot={-30} />
-    <Hammer x={184} y={122} s={0.8} rot={20} />
-    {/* the swarm that is its buzz */}
+    {!bare && <Glow id="bee3-glow" cx={100} cy={92} rx={100} ry={96} color="#ffd86b" opacity={0.65} />}
+    {/* four huge glowing honeycomb wings, spread the full width of the sky */}
+    <CombWing id="bee3-w1" cx={46} cy={58} rx={52} ry={30} rot={-22} />
+    <CombWing id="bee3-w2" cx={154} cy={58} rx={52} ry={30} rot={22} />
+    <CombWing id="bee3-w3" cx={42} cy={110} rx={38} ry={20} rot={20} />
+    <CombWing id="bee3-w4" cx={158} cy={110} rx={38} ry={20} rot={-20} />
+    {/* hovering, stinger trailing */}
+    <Poly pts={[[93, 178], [107, 178], [100, 194]]} fill={BE.stripe} sw={3.4} />
+    {/* the long heroic abdomen, hanging below like a royal robe of stripes */}
+    <Blob cx={100} cy={146} rx={33} ry={36} fill={BE.body} sketch />
+    <Patch cx={88} cy={140} rx={10} ry={16} fill="#fff1a8" opacity={0.7} />
+    <Ink d="M68,132 Q100,142 132,132 L133,143 Q100,153 67,143Z" fill={BE.stripe} sw={3.2} offset={false} />
+    <Ink d="M69,154 Q100,164 131,154 L127,165 Q100,175 73,165Z" fill={BE.stripe} sw={3.2} offset={false} />
+    <Ink d="M80,173 Q100,180 120,173 L113,180 Q100,185 87,180Z" fill={BE.stripe} sw={3} offset={false} />
+    {/* broad fuzzy thorax, chest out */}
+    <Blob cx={100} cy={106} rx={33} ry={23} fill={BE.body} sketch />
+    <Scribble x={100} y={104} w={34} h={12} n={7} color="#e0a800" opacity={0.5} />
+    {/* the royal sash with the worker-bee hex badge */}
+    <Ink d="M70,96 L82,88 L134,148 L124,156Z" fill="#c8324a" sw={3.2} />
+    <Line pts={[[74, 96], [127, 152]]} sw={1.8} color={BE.gold} jitter={0} />
+    <Line pts={[[80, 91], [131, 147]]} sw={1.8} color={BE.gold} jitter={0} />
+    <Glow id="bee3-badge" cx={104} cy={122} rx={20} ry={20} color="#fff4b0" opacity={0.9} />
+    <Ink d={hexD(104, 122, 12)} fill={BE.gold} sw={3.2} />
+    <TinyBee x={104} y={123} s={0.9} cap />
+    {/* lower hands planted on its hips */}
+    <Arm pts={[[74, 118], [56, 132], [68, 146]]} r={5} />
+    <Arm pts={[[126, 118], [144, 132], [132, 146]]} r={5} />
+    {/* middle hands: the trowel sceptre and the hammer of office */}
+    <Arm pts={[[70, 106], [44, 118], [30, 110]]} />
+    <Trowel x={30} y={112} s={0.95} rot={-20} />
+    <Arm pts={[[130, 106], [156, 118], [170, 112]]} />
+    <Hammer x={170} y={116} s={0.85} rot={24} />
+    {/* top hands: a brew raised high, and an arm flung out commanding the swarm */}
+    <Arm pts={[[72, 96], [50, 80], [44, 60]]} />
+    <Brew x={44} y={48} s={0.95} rot={-6} />
+    <Arm pts={[[128, 96], [152, 82], [174, 76]]} />
+    <Line pts={[[180, 74], [190, 70]]} sw={5} jitter={0} />
+    <Line pts={[[180, 74], [190, 70]]} sw={1.8} color="#5a5668" jitter={0} />
+    {/* head, held high */}
+    <Blob cx={100} cy={64} rx={31} ry={27} fill={BE.body} sketch />
+    {/* antennae, tips glowing, poking out past the crown */}
+    <Line pts={[[84, 40], [64, 22]]} sw={3.2} />
+    <Line pts={[[116, 40], [136, 22]]} sw={3.2} />
+    <Sparkle x={62} y={20} s={0.7} />
+    <Sparkle x={138} y={20} s={0.7} />
+    {/* the same flat cap, and on top of it the honeycomb crown */}
+    <Ink d="M66,54 Q70,32 102,32 Q130,34 136,50 Q150,52 154,60 Q120,64 66,58Z" fill={BE.cap} sw={4} />
+    <Line pts={[[68, 55], [136, 53]]} sw={3.2} color={BE.gold} jitter={0.3} />
+    <Poly pts={[[78, 42], [74, 22], [86, 30], [92, 16], [100, 28], [108, 16], [114, 30], [126, 22], [122, 42]]} fill={BE.gold} sw={3.4} />
+    <Ink d="M78,42 Q100,46 122,42 L122,36 Q100,40 78,36Z" fill={BE.honey} sw={2.4} offset={false} />
+    <Ink d={hexD(100, 32, 4.5)} fill={BE.honey} sw={2} offset={false} />
+    <Ink d={hexD(86, 36, 3.2)} fill="#c8324a" sw={1.6} offset={false} />
+    <Ink d={hexD(114, 36, 3.2)} fill="#c8324a" sw={1.6} offset={false} />
+    {/* googly eyes, a proud regal brow */}
+    <Eye x={87} y={68} r={11} kind="googly" look={[0.4, -0.2]} />
+    <Eye x={113} y={68} r={11} kind="googly" look={[0.4, -0.2]} />
+    <Line pts={[[76, 56], [92, 59]]} sw={3.4} jitter={0.3} />
+    <Line pts={[[108, 59], [124, 56]]} sw={3.4} jitter={0.3} />
+    <Mouth x={101} y={84} w={18} kind="grin" />
+    <Blush x={73} y={80} />
+    <Blush x={127} y={80} />
+    {/* its buzz: a whole swarm doing what it says */}
+    <Line pts={[[192, 66], [184, 50], [188, 36], [176, 24]]} sw={1.6} jitter={0.4} opacity={0.45} />
     {SWARM.map(([x, y, s, r], i) => <TinyBee key={i} x={x} y={y} s={s} rot={r} cap={i % 2 === 0} />)}
     {!bare && (
       <>
         <Sparkle x={40} y={178} s={0.5} />
-        <Sparkle x={164} y={184} s={0.45} />
+        <Sparkle x={162} y={182} s={0.45} />
       </>
     )}
   </>
@@ -496,8 +529,8 @@ const pigeon3Rare: Scene = {
       <Glow id="pg3s-glow" cx={110} cy={70} rx={100} ry={70} color="#fff27a" opacity={0.45} />
       {/* the Titan, a foot on each tram */}
       <Mon id="pigeon3" x={14} y={4} s={0.92} />
-      {/* the inspector, very small, very cross */}
-      <g>
+      {/* the inspector, very small, very cross, stood between the trams right under it */}
+      <g transform="translate(-96 6)">
         <Blob cx={204} cy={176} rx={5} ry={7} fill="#2e3a5a" sw={2.4} />
         <Blob cx={204} cy={166} rx={4} ry={4} fill="#ffd9b8" sw={2.2} />
         <Ink d="M199,163 L209,163 L208,160 L200,160Z" fill="#2e3a5a" sw={1.8} offset={false} />
@@ -551,7 +584,7 @@ const bee3Rare: Scene = {
       <Water y={176} w={220} h={200} fill="#6fa3c8" amp={2.2} period={18} />
       <Tone d="M70,186 Q110,182 150,186 Q110,190 70,186Z" fill="#ffd86b" opacity={0.6} />
       {/* the great bee over it all */}
-      <Mon id="bee3" x={38} y={-2} s={0.72} />
+      <Mon id="bee3" x={32} y={-2} s={0.78} />
       {/* worker bees streaming in and out of the city */}
       {([[12, 88, 0.55, -20], [6, 160, 0.5, 10], [204, 90, 0.55, 20], [212, 176, 0.45, -10], [120, 190, 0.45, 0], [60, 192, 0.4, 10], [100, 6, 0.45, 0], [188, 6, 0.4, -20]] as [number, number, number, number][]).map(([x, y, s, r], i) => (
         <TinyBee key={i} x={x} y={y} s={s} rot={r} cap={i % 3 === 0} />

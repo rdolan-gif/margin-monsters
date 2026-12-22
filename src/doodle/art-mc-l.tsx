@@ -117,66 +117,104 @@ function FrozenBread({ x, y, s = 1, rot = 0, loaf }: { x: number; y: number; s?:
   );
 }
 
+/** A busking wing: lifted off the back and arched right over in a wave, its top curling back, a fringe of
+ *  long fluffed-up feathers trailing down to the tail, frost along every edge. (dx, dy) shifts it. */
+const BUSK_OUT: P[] = [
+  [114, 146], [114, 118], [106, 90], [90, 66], [70, 52], [50, 50], [36, 58], [32, 72], [40, 80], [26, 86], [30, 98], [16, 102], [22, 114], [8, 118], [16, 130], [6, 138], [24, 144], [60, 150], [96, 150],
+];
+const BUSK_ROWS: P[][] = [
+  [[104, 140], [102, 112], [92, 88], [76, 70], [56, 62], [42, 68]],
+  [[88, 146], [86, 120], [76, 98], [60, 84], [44, 86]],
+  [[70, 148], [68, 126], [56, 110], [40, 104]],
+];
+/** A row of feathers: each one a little rounded tip, overlapping the next along the path. */
+function FeatherRow({ pts }: { pts: P[] }) {
+  let d = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const n = Math.max(1, Math.round(len / 10));
+    const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+    for (let k = 0; k < n; k++) {
+      const a: P = [x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n];
+      const b: P = [x0 + ((x1 - x0) * (k + 1)) / n, y0 + ((y1 - y0) * (k + 1)) / n];
+      const c: P = [(a[0] + b[0]) / 2 + nx * 9, (a[1] + b[1]) / 2 + ny * 9];
+      d += `M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${c[0].toFixed(1)},${c[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)} `;
+    }
+  }
+  return <Ink d={d} fill="none" sw={2.2} offset={false} opacity={0.75} />;
+}
+function BuskWing({ dx = 0, dy = 0, fill = SW.wing, detail = true }: { dx?: number; dy?: number; fill?: string; detail?: boolean }) {
+  const t = (pts: P[]): P[] => pts.map(([x, y]) => [x + dx, y + dy]);
+  return (
+    <g>
+      <Shape pts={t(BUSK_OUT)} fill={fill} sw={4} tension={1} sketch />
+      {/* frost on the feather tips */}
+      {[[[40, 60], [36, 68], [40, 76]], [[34, 86], [32, 94]], [[22, 100], [22, 110]], [[12, 116], [16, 126]], [[10, 134], [20, 140]]].map((pts, i) => (
+        <Line key={i} pts={t(pts as P[])} sw={3.4} color={SW.ice} jitter={0} />
+      ))}
+      {detail && (
+        <>
+          {/* rows of overlapping feathers following the arch, ruffled up */}
+          {BUSK_ROWS.map((row, r) => <FeatherRow key={r} pts={t(row)} />)}
+          {/* the splits between the long trailing feathers */}
+          {[[[40, 90], [30, 84]], [[34, 104], [18, 98]], [[30, 118], [10, 114]], [[32, 132], [8, 133]]].map((pts, i) => (
+            <Line key={i} pts={t(pts as P[])} sw={2.2} jitter={0.3} opacity={0.75} />
+          ))}
+          <Line pts={t([[110, 128], [106, 102], [94, 80], [78, 64]])} sw={2.8} color={SW.ice} jitter={0.3} />
+        </>
+      )}
+    </g>
+  );
+}
+
 const swan2: Recipe = ({ bare }) => (
   <>
     {!bare && (
       <>
         {/* the puddle, frozen solid */}
-        <Ink d={blob(100, 180, 94, 13, { wob: 0.03 })} fill="#d3f3fc" sw={3.2} />
+        <Ink d={blob(100, 178, 94, 13, { wob: 0.03 })} fill="#d3f3fc" sw={3.2} />
         <Line pts={[[22, 180], [40, 176], [50, 184]]} sw={1.6} jitter={0} opacity={0.6} />
-        <Line pts={[[120, 186], [132, 180], [150, 184]]} sw={1.6} jitter={0} opacity={0.6} />
-        <Snowflake x={22} y={30} s={0.9} />
-        <Snowflake x={98} y={18} s={0.6} />
-        <Snowflake x={194} y={110} s={0.55} />
+        <Line pts={[[110, 188], [124, 182], [140, 186]]} sw={1.6} jitter={0} opacity={0.6} />
+        <Snowflake x={186} y={108} s={0.55} />
+        <Snowflake x={196} y={24} s={0.6} />
       </>
     )}
-    <Glow id="sw2-glow" cx={92} cy={96} rx={80} ry={60} color="#bfeeff" opacity={0.6} />
+    <Glow id="sw2-glow" cx={90} cy={100} rx={84} ry={70} color="#bfeeff" opacity={0.6} />
+    {/* the far wing, peeking up behind */}
+    <BuskWing dx={-12} dy={-12} fill="#dfe8f4" detail={false} />
     {/* tail point, now an icicle */}
-    <Poly pts={[[30, 150], [4, 128], [12, 124], [36, 136]]} fill={SW.body} sw={3.8} />
-    <Icicle x={14} y={132} len={14} w={6} />
-    <Ink d="M24,148 Q36,120 82,118 Q134,116 164,134 Q184,150 164,168 Q104,186 46,176 Q20,168 24,148Z" fill={SW.body} sketch />
-    {/* both shoulders up, armoured in ice: the coldest shoulder in Manchester */}
-    <Poly pts={[[40, 96], [14, 70], [46, 84]]} fill={SW.ice} sw={3} />
-    <Poly pts={[[58, 80], [44, 40], [70, 74]]} fill={SW.ice} sw={3} />
-    <Poly pts={[[80, 72], [82, 28], [96, 70]]} fill={SW.ice} sw={3} />
-    <Poly pts={[[104, 72], [124, 40], [116, 80]]} fill={SW.ice} sw={3} />
-    <Shape pts={[[44, 142], [30, 120], [32, 100], [44, 88], [58, 78], [78, 70], [100, 70], [120, 78], [136, 94], [146, 116], [144, 138]]} fill={SW.wing} sketch tension={0.8} />
-    {/* scalloped feather rows */}
-    {[[44, 108, 4], [52, 124, 5]].map(([x0, y0, n], r) =>
-      Array.from({ length: n }, (_, i) => {
-        const x = x0 + i * 20 + r * 2;
-        const y = y0 - (r === 0 ? Math.sin((i / (n - 1)) * Math.PI) * 14 : 0);
-        return <Line key={r + '-' + i} pts={[[x - 9, y - 4], [x - 4, y + 5], [x + 4, y + 6], [x + 9, y - 3]]} sw={2.4} jitter={0.3} />;
-      }),
-    )}
-    <Scribble x={64} y={82} w={46} h={8} n={9} color={SW.iceDeep} opacity={0.9} sw={2.6} rot={-6} />
-    <Patch cx={98} cy={96} rx={22} ry={6} fill={SW.ice} opacity={0.7} rot={10} />
-    <Icicle x={48} y={138} len={16} w={7} />
-    <Icicle x={70} y={140} len={22} w={7} />
-    <Icicle x={94} y={141} len={14} w={6} />
-    <Icicle x={118} y={139} len={18} w={6} />
-    {/* frosty breeze off the shoulders */}
-    <Line pts={[[14, 104], [4, 112]]} sw={2.2} opacity={0.6} />
-    {/* neck, held VERY high */}
-    <Ink d="M136,146 Q168,120 150,94 Q138,72 148,52 L172,54 Q164,72 174,94 Q192,126 166,150Z" fill={SW.body} />
-    <Line pts={[[156, 100], [162, 112]]} sw={1.6} opacity={0.5} jitter={0} />
-    <Blob cx={160} cy={48} rx={26} ry={19} rot={-10} fill={SW.body} sketch />
+    <Poly pts={[[30, 158], [6, 140], [14, 136], [36, 148]]} fill={SW.body} sw={3.8} />
+    <Icicle x={16} y={144} len={12} w={5} />
+    {/* the body, riding low on the ice */}
+    <Ink d="M24,158 Q32,136 76,136 Q128,134 154,150 Q168,162 152,172 Q100,184 46,178 Q20,172 24,158Z" fill={SW.body} sketch />
+    {/* the near wing: raised and arched in full threat display */}
+    <BuskWing />
+    {[[22, 142, 12], [40, 148, 16], [62, 151, 12], [84, 151, 18], [104, 150, 11]].map(([x, y, l], i) => (
+      <Icicle key={i} x={x} y={y} len={l} w={6} />
+    ))}
+    {/* long S-neck, nose VERY high */}
+    <Ink d="M126,156 Q152,128 138,100 Q126,76 138,56 L162,58 Q152,76 162,98 Q178,130 154,160Z" fill={SW.body} />
+    <Line pts={[[146, 104], [152, 116]]} sw={1.6} opacity={0.5} jitter={0} />
+    <Blob cx={152} cy={48} rx={24} ry={18} rot={-10} fill={SW.body} sketch />
     {/* the frost crest: it's growing a tiara */}
-    <Poly pts={[[144, 36], [146, 22], [152, 31], [158, 16], [164, 30], [170, 21], [172, 34]]} fill={SW.ice} sw={2.8} />
-    {/* nose in the air */}
-    <Shape pts={[[172, 38], [192, 22], [198, 30], [178, 54]]} fill={SW.beak} tension={0.5} />
-    <Blob cx={174} cy={43} rx={5} ry={6.5} fill={SW.knob} sw={2.4} />
+    <Poly pts={[[136, 36], [138, 24], [144, 32], [150, 18], [156, 31], [162, 22], [164, 35]]} fill={SW.ice} sw={2.8} />
+    {/* nose in the air, beak zipped */}
+    <Shape pts={[[164, 38], [186, 22], [192, 30], [170, 54]]} fill={SW.beak} tension={0.5} />
+    <Blob cx={166} cy={43} rx={5} ry={6.5} fill={SW.knob} sw={2.4} />
     {[0, 1, 2].map((i) => (
-      <Line key={i} pts={[[178 + i * 5, 36 - i * 3.5], [182 + i * 5, 42 - i * 3.5]]} sw={1.6} jitter={0} />
+      <Line key={i} pts={[[171 + i * 5, 36 - i * 3.5], [175 + i * 5, 42 - i * 3.5]]} sw={1.6} jitter={0} />
     ))}
     {/* the stare that freezes puddles. and bread. and you. */}
-    <FrostRays x={154} y={48} r={11} angs={[95, 125, 155, 185]} />
-    <IceEye x={154} y={48} r={11} look={[0.2, 0.8]} />
-    <Blush x={148} y={66} r={5} />
+    <Line pts={[[150, 60], [166, 104], [176, 146]]} sw={5} color="#bfeeff" jitter={0} opacity={0.7} />
+    <Line pts={[[150, 60], [166, 104], [176, 146]]} sw={1.6} color={SW.iceDeep} jitter={0} opacity={0.9} />
+    <FrostRays x={146} y={48} r={11} angs={[95, 125, 155, 185]} />
+    <IceEye x={146} y={48} r={11} look={[0.3, 0.8]} />
+    <Blush x={140} y={66} r={5} />
     {/* the bread in question, frozen solid where it landed */}
-    <FrozenBread x={172} y={166} s={0.8} rot={8} />
-    <Snowflake x={186} y={134} s={0.45} />
-    {!bare && <Sparkle x={30} y={170} s={0.4} fill="#fff" />}
+    <FrozenBread x={176} y={166} s={0.72} rot={8} />
+    <Snowflake x={190} y={136} s={0.45} />
+    {!bare && <Sparkle x={24} y={190} s={0.4} fill="#fff" />}
   </>
 );
 
@@ -235,25 +273,26 @@ const swan3: Recipe = ({ bare }) => (
     {/* the blizzard she brings with her */}
     <Swirl x={18} y={124} s={0.8} rot={-30} />
     <Swirl x={182} y={120} s={0.7} rot={200} />
-    <IceWing x={78} y={108} side={1} />
-    <IceWing x={122} y={108} side={-1} />
-    {/* the gown: a skirt of packed snow and ice facets */}
-    <Shape pts={[[64, 140], [136, 140], [164, 182], [140, 190], [118, 184], [100, 192], [82, 184], [60, 190], [36, 182]]} fill="#dff5fd" sw={4} tension={0.6} />
-    <Line pts={[[78, 146], [62, 184]]} sw={2} opacity={0.5} jitter={0} />
-    <Line pts={[[100, 148], [100, 188]]} sw={2} opacity={0.5} jitter={0} />
-    <Line pts={[[122, 146], [138, 184]]} sw={2} opacity={0.5} jitter={0} />
-    <Sparkle x={86} y={170} s={0.35} fill="#fff" />
-    <Sparkle x={124} y={164} s={0.3} fill="#fff" />
-    {/* body */}
-    <Blob cx={100} cy={132} rx={38} ry={30} fill={SW.body} sketch />
-    <Scribble x={84} y={140} w={26} h={8} n={6} color={SW.iceDeep} opacity={0.7} sw={2.2} rot={-10} />
-    <Line pts={[[110, 146], [124, 140]]} sw={1.8} opacity={0.5} jitter={0} />
+    <IceWing x={80} y={122} side={1} />
+    <IceWing x={120} y={122} side={-1} />
+    {/* a proper swan body, floating: low and wide, the breast pushed proudly forward */}
+    <Blob cx={100} cy={160} rx={50} ry={22} fill={SW.body} sketch />
+    <Line pts={[[58, 154], [72, 162], [80, 172]]} sw={2.2} jitter={0.3} opacity={0.6} />
+    <Line pts={[[142, 154], [128, 162], [120, 172]]} sw={2.2} jitter={0.3} opacity={0.6} />
+    <Blob cx={100} cy={146} rx={26} ry={24} fill={SW.body} sketch />
+    <Scribble x={90} y={156} w={20} h={7} n={5} color={SW.iceDeep} opacity={0.7} sw={2.2} rot={-14} />
+    {/* the ice she floats on, freezing up round her */}
+    <Line pts={[[46, 172], [70, 178], [100, 180], [130, 178], [154, 172]]} sw={3} color={SW.ice} jitter={0.3} />
+    {[[62, 176, 9], [88, 180, 12], [112, 180, 8], [138, 176, 10]].map(([x, y, l], i) => (
+      <Icicle key={i} x={x} y={y} len={l} w={5} />
+    ))}
     {/* a snowflake brooch */}
-    <Blob cx={100} cy={116} rx={9} ry={9} fill={SW.ice} sw={2.8} />
-    <Snowflake x={100} y={116} s={0.6} />
-    {/* neck, regally S-curved */}
-    <Ink d="M86,114 Q78,92 90,78 Q100,66 92,56 L114,54 Q120,70 110,82 Q100,94 114,114Z" fill={SW.body} />
-    <Blob cx={104} cy={46} rx={23} ry={17} rot={-8} fill={SW.body} sketch />
+    <Blob cx={100} cy={146} rx={8} ry={8} fill={SW.ice} sw={2.8} />
+    <Snowflake x={100} y={146} s={0.55} />
+    {/* the long, elegant S of a neck */}
+    <Ink d="M90,136 Q76,110 92,90 Q106,72 96,56 L114,52 Q126,72 110,94 Q98,112 110,134Z" fill={SW.body} />
+    <Line pts={[[110, 72], [106, 84]]} sw={1.6} opacity={0.5} jitter={0} />
+    <Blob cx={104} cy={46} rx={21} ry={16} rot={-8} fill={SW.body} sketch />
     {/* ice tiara */}
     <Poly pts={[[86, 36], [86, 24], [93, 30], [99, 14], [105, 28], [112, 18], [116, 32]]} fill={SW.ice} sw={3} />
     <Blob cx={99} cy={28} rx={3} ry={3} fill="#7fd7ff" sw={1.8} />
@@ -370,6 +409,8 @@ function CourtCloud({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
+const CAPE: [number, number, number, number][] = [[20, 132, 14, 12], [36, 116, 17, 15], [60, 104, 19, 16], [86, 102, 16, 14], [104, 112, 11, 10], [48, 134, 26, 14], [80, 126, 24, 14]];
+
 const slug2: Recipe = ({ bare }) => (
   <>
     {!bare && <Ground x={100} y={186} w={170} />}
@@ -386,19 +427,25 @@ const slug2: Recipe = ({ bare }) => (
     <Scribble x={60} y={164} w={40} h={8} n={8} color={SL.dark} opacity={0.6} />
     {/* slime trail sheen */}
     <Line pts={[[124, 96], [118, 120]]} sw={3} color="#fff4dc" jitter={0} opacity={0.8} />
-    {/* the cloud cape, draped over the back */}
-    <Ink d="M106,108 Q96,150 52,156 Q24,160 14,150 Q4,140 16,134 Q10,122 24,120 Q28,108 44,112 Q52,100 66,108 Q76,98 88,106 Q98,96 106,108Z" fill={SL.cloud} sw={3.6} />
-    {/* puffs along the top of the cape */}
-    {[[24, 122, 12], [44, 112, 13], [66, 106, 13], [88, 104, 12], [104, 110, 9]].map(([x, y, r], i) => (
-      <Blob key={i} cx={x} cy={y} rx={r} ry={r * 0.85} fill={SL.cloud} sw={3.2} />
+    {/* the cloud cape: a proper puffy rain cloud, draped over its back and pinned at the neck */}
+    {CAPE.map(([x, y, rx, ry], i) => <Blob key={i} cx={x} cy={y} rx={rx} ry={ry} fill="#eef1f7" sw={4} seed={20 + i} />)}
+    {CAPE.map(([x, y, rx, ry], i) => <Blob key={'f' + i} cx={x} cy={y} rx={rx - 3} ry={ry - 3} fill="#eef1f7" sw={0} seed={20 + i} />)}
+    {/* grey, heavy underside */}
+    <Ink d="M10,142 Q20,152 40,150 Q60,156 80,148 Q96,150 108,136 Q96,140 80,138 Q60,144 40,140 Q22,142 10,142Z" fill={SL.cloudDark} sw={0} offset={false} />
+    <Patch cx={56} cy={136} rx={34} ry={6} fill={SL.cloud} opacity={0.9} />
+    <Patch cx={40} cy={108} rx={9} ry={4} fill="#ffffff" opacity={0.95} />
+    <Patch cx={68} cy={98} rx={8} ry={3.5} fill="#ffffff" opacity={0.95} />
+    <Patch cx={90} cy={98} rx={6} ry={3} fill="#ffffff" opacity={0.95} />
+    {/* the clasp: a gold raindrop */}
+    <Blob cx={110} cy={112} rx={6} ry={6} fill={SL.gold} sw={2.6} />
+    <Drop x={110} y={113} s={0.35} fill="#7fd7ff" />
+    {/* drizzle, streaming off the cape onto the royal person and the ground */}
+    {[[18, 152], [30, 156], [44, 156], [58, 158], [72, 154], [86, 152], [98, 146]].map(([x, y], i) => (
+      <g key={i}>
+        <Line pts={[[x, y], [x - 3, y + 10]]} sw={2.2} jitter={0} color="#5b8fc7" />
+        <Line pts={[[x - 5, y + 16], [x - 7, y + 23]]} sw={2.2} jitter={0} color="#5b8fc7" />
+      </g>
     ))}
-    <Patch cx={60} cy={140} rx={30} ry={8} fill={SL.cloudDark} opacity={0.5} />
-    <Line pts={[[30, 136], [60, 140], [90, 130]]} sw={1.8} opacity={0.5} jitter={0.4} />
-    {[[22, 156], [40, 160], [60, 158], [80, 150]].map(([x, y], i) => (
-      <Line key={i} pts={[[x, y], [x - 3, y + 9]]} sw={2.2} jitter={0} />
-    ))}
-    <Icicle x={30} y={156} len={10} w={5} />
-    <Icicle x={70} y={154} len={12} w={5} />
     {/* stalk eyes */}
     <Line pts={[[140, 82], [126, 40]]} sw={4.4} />
     <Line pts={[[164, 82], [176, 42]]} sw={4.4} />
