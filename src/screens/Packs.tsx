@@ -1,4 +1,4 @@
-// Pick a pack (Booster or a region) and rip it.
+// Pick a pack (Set 1 or Set 2 Booster) and rip it.
 import { PACK_KINDS, type PackKind } from '../engine/packs';
 import { useSave } from '../engine/save';
 import { sfx } from '../engine/sfx';
@@ -10,7 +10,7 @@ export function Packs({ onOpen, onPlay, kind, setKind }: { onOpen: () => void; o
   return (
     <div className="mx-auto flex max-w-[440px] flex-col items-center px-4 pt-2">
       <h1 className="marker text-4xl">Open Packs</h1>
-      <p className="text-center text-base leading-snug opacity-80">{first ? 'Your first pack has a special guest inside…' : 'Pick where to explore, then tear it open!'}</p>
+      <p className="text-center text-base leading-snug opacity-80">{first ? 'Your first pack has a special guest inside…' : 'Pick a set, then tear it open!'}</p>
       {save.packs > 0 && !first && (
         <div className="mt-3 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Pack type">
           {PACK_KINDS.map((p) => (
@@ -25,7 +25,7 @@ export function Packs({ onOpen, onPlay, kind, setKind }: { onOpen: () => void; o
                 setKind(p.kind);
               }}
             >
-              {p.kind === 'fylde' ? 'Fylde' : p.name}
+              {p.name}
             </button>
           ))}
         </div>

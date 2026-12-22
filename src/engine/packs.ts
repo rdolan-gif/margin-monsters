@@ -1,17 +1,15 @@
 import { CARDS, MONSTER, RARITY, shinyOf, type Card, type Rarity } from '../data/cards';
-import type { Region } from '../data/elements';
 
-export type PackKind = 'standard' | Region;
+/** 'standard' is the Set 1 Booster; 'set2' is the Set 2 (Evolutions) Booster. */
+export type PackKind = 'standard' | 'set2';
 
 export const PACK_KINDS: { kind: PackKind; name: string; blurb: string }[] = [
-  { kind: 'standard', name: 'Booster', blurb: 'Monsters from everywhere' },
-  { kind: 'cornwall', name: 'Cornwall', blurb: 'Mostly Cornish monsters' },
-  { kind: 'manchester', name: 'Manchester', blurb: 'Mostly Manc monsters' },
-  { kind: 'fylde', name: 'Fleetwood & Blackpool', blurb: 'Mostly Fylde monsters' },
+  { kind: 'standard', name: 'Set 1 Booster', blurb: 'The 120 Set 1 monsters, plus Holos, Full Arts and Red Pens' },
+  { kind: 'set2', name: 'Set 2 Booster', blurb: 'Evolutions! Stage 2s, with a chance of a stage 3 or a Holo' },
 ];
+export const isPackKind = (k: unknown): k is PackKind => PACK_KINDS.some((p) => p.kind === k);
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const regionOf = (c: Card) => MONSTER[c.monster]?.region;
 
 /** Hit-slot odds: the fifth card is always Rare or better. */
 export const HIT_ODDS: [Rarity, number][] = [
@@ -22,8 +20,6 @@ export const HIT_ODDS: [Rarity, number][] = [
 ];
 /** Chance that any card comes out as its Shiny colour variant. */
 export const SHINY_ODDS = 0.016;
-/** In a region pack, how often each card comes from that region. */
-const REGION_BIAS = 0.85;
 
 function rollHit(): Rarity {
   const r = Math.random();
@@ -38,12 +34,13 @@ function rollHit(): Rarity {
 /** Five cards: three commons (one may upgrade), one uncommon, one hit. The hit always comes last. */
 export function makePack(opts: { first?: boolean; kind?: PackKind; hitFloor?: Rarity; shiny?: boolean } = {}): Card[] {
   const kind = opts.kind ?? 'standard';
+  if (kind === 'set2' && !opts.first && !opts.hitFloor && !opts.shiny) {
+    const set2 = makeSet2Pack();
+    if (set2) return set2;
+  }
   const out: Card[] = [];
   const pool = (r: Rarity) => {
-    const all = CARDS.filter((c) => c.rarity === r && c.num <= 200); // evolutions come from evolving, not packs
-    if (kind === 'standard' || Math.random() > REGION_BIAS) return all;
-    const local = all.filter((c) => regionOf(c) === kind);
-    return local.length ? local : all;
+    return CARDS.filter((c) => c.rarity === r && c.num <= 200); // Set 1 only
   };
   const take = (cards: Card[]) => {
     const fresh = cards.filter((c) => !out.some((o) => o.id === c.id));
@@ -69,3 +66,25 @@ export function makePack(opts: { first?: boolean; kind?: PackKind; hitFloor?: Ra
 
 const rankOf = (c: Card) => RARITY[c.rarity].rank + (c.shiny ? 0.5 : 0);
 export const bestOf = (cards: Card[]) => cards.reduce((b, c) => (rankOf(c) > rankOf(b) ? c : b), cards[0]);
+
+/** Set 2 odds for the last card: the Holo printing of an evolution, else a stage 3, else another stage 2. */
+export const SET2_HIT = { holo: 0.12, stage3: 0.3 };
+
+/** Four stage 2 evolutions plus a hit. Returns null if Set 2 has no cards yet. */
+function makeSet2Pack(): Card[] | null {
+  const evo = CARDS.filter((c) => c.num > 200);
+  const stage = (c: Card) => MONSTER[c.monster]?.stage ?? 2;
+  const two = evo.filter((c) => !c.variant && stage(c) === 2);
+  const three = evo.filter((c) => !c.variant && stage(c) === 3);
+  const holos = evo.filter((c) => c.variant === 'holo');
+  if (two.length < 5) return null;
+  const out: Card[] = [];
+  const take = (cards: Card[]) => {
+    const fresh = cards.filter((c) => !out.some((o) => o.id === c.id));
+    out.push(pick(fresh.length ? fresh : cards));
+  };
+  for (let i = 0; i < 4; i++) take(two);
+  const r = Math.random();
+  take(r < SET2_HIT.holo && holos.length ? holos : r < SET2_HIT.holo + SET2_HIT.stage3 && three.length ? three : two);
+  return out;
+}

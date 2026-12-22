@@ -19,7 +19,7 @@ const LOOKS: Record<PackKind, Look> = {
   standard: {
     bg: 'linear-gradient(160deg, #b39cf2, #7f6ad8 45%, #5d4bb8)',
     disc: '#e3d6ff',
-    label: 'Booster · 5 cards',
+    label: 'Set 1 Booster · 5 cards',
     pattern: DOTS,
     mascot: (
       <>
@@ -29,39 +29,23 @@ const LOOKS: Record<PackKind, Look> = {
       </>
     ),
   },
-  cornwall: {
-    bg: 'linear-gradient(170deg, #8fd3ff, #3f8fd0 50%, #2a5f9e)',
-    disc: '#cdeeff',
-    label: 'Cornwall · 5 cards',
-    pattern: 'repeating-radial-gradient(circle at 50% 120%, transparent 0 14px, rgba(255,255,255,.22) 14px 17px)',
-    mascot: <MonsterImg id="jackdaw" className="relative w-full" />,
-    // St Piran's flag: a white cross on black
-    badge: (
-      <div className="relative h-[26px] w-[38px] rotate-6 border-[2.5px] border-ink bg-[#1d1a2b]">
-        <div className="absolute inset-x-0 top-1/2 h-[5px] -translate-y-1/2 bg-white" />
-        <div className="absolute inset-y-0 left-1/2 w-[5px] -translate-x-1/2 bg-white" />
-      </div>
+  set2: {
+    bg: 'linear-gradient(165deg, #8ee07a, #2fae8f 50%, #1f6f7a)',
+    disc: '#dcfbd2',
+    label: 'Set 2 · Evolutions',
+    pattern: 'repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,255,255,.2) 0 10deg, transparent 10deg 20deg)',
+    mascot: (
+      <>
+        <MonsterImg id="fox3" className="absolute -left-[16%] top-[16%] w-[54%] -rotate-12" />
+        <MonsterImg id="crab2" className="absolute -right-[16%] top-[16%] w-[54%] rotate-12" />
+        <MonsterImg id="jackdaw3" className="relative w-full" />
+      </>
     ),
-  },
-  manchester: {
-    bg: 'linear-gradient(170deg, #ffe066, #f5b82e 55%, #d98a2a)',
-    disc: '#fff6c9',
-    label: 'Manchester · 5 cards',
-    pattern: 'repeating-linear-gradient(-30deg, transparent 0 18px, rgba(29,26,43,.18) 18px 26px)',
-    mascot: <MonsterImg id="bee" className="relative w-full" />,
-    badge: <div className="marker rotate-6 rounded border-[2.5px] border-ink bg-[#d94a3a] px-1.5 pt-0.5 text-sm text-white">🐝 MCR</div>,
-  },
-  fylde: {
-    bg: 'linear-gradient(170deg, #ffb3d6, #ef6f9b 55%, #b94a8a)',
-    disc: '#ffe1ef',
-    label: 'Fleetwood & Blackpool',
-    pattern: 'radial-gradient(circle, #fff35c 2.2px, transparent 3px) 0 0 / 26px 18px, radial-gradient(circle, #8dffda 2.2px, transparent 3px) 13px 9px / 26px 18px',
-    mascot: <MonsterImg id="starling" className="relative w-full" />,
-    badge: <div className="marker rotate-6 rounded border-[2.5px] border-ink bg-[#fffaf0] px-1.5 pt-0.5 text-sm text-[#d7263d]">🎢 FYLDE</div>,
+    badge: <div className="marker rotate-6 rounded border-[2.5px] border-ink bg-[#ffd84d] px-1.5 pt-0.5 text-sm">🧬 SET 2</div>,
   },
 };
 
-/** The foil booster wrapper, with a perforated strip to tear across the top. One design per pack type. */
+/** The foil booster wrapper, with a perforated strip to tear across the top. One design per set. */
 export function PackWrapper({ tear = 0, ripped = false, small = false, kind = 'standard' }: { tear?: number; ripped?: boolean; small?: boolean; kind?: PackKind }) {
   const look = LOOKS[kind];
   return (

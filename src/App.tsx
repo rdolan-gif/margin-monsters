@@ -6,7 +6,7 @@ import { ChallengeWatcher } from './components/Challenge';
 import type { SwapDeal } from './engine/swapshop';
 import { Swap } from './components/Swap';
 import { TrophyWatcher } from './components/Trophies';
-import { makePack, type PackKind } from './engine/packs';
+import { isPackKind, makePack, type PackKind } from './engine/packs';
 import { isMuted, setMuted, sfx } from './engine/sfx';
 import { warmUp } from './doodle/render';
 import { SCENES } from './doodle/registry';
@@ -42,7 +42,8 @@ export default function App() {
   const [pack, setPack] = useState<{ cards: Card[]; isNew: boolean[]; key: number; kind: PackKind } | null>(null);
   const [kind, setKindState] = useState<PackKind>(() => {
     try {
-      return (localStorage.getItem('mm-pack-kind') as PackKind) || 'standard';
+      const k = localStorage.getItem('mm-pack-kind');
+      return isPackKind(k) ? k : 'standard';
     } catch {
       return 'standard';
     }
