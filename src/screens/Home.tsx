@@ -6,6 +6,7 @@ import type { Region } from '../data/elements';
 import { MonsterImg } from '../doodle/render';
 import { claimDaily, patch, today, useSave } from '../engine/save';
 import { ChallengeCard } from '../components/Challenge';
+import { legendHint } from '../engine/legends';
 import { canPrompt, isIOS, isStandalone, onInstallChange, promptInstall } from '../engine/install';
 import { sfx } from '../engine/sfx';
 import { goldConfetti } from '../engine/fx';
@@ -41,6 +42,9 @@ export function Home({ go }: { go: (d: Dest) => void }) {
     if (save.lastScratch !== today()) t.push("Today's scratch card is ready in Play.");
     if (save.fresh.length) t.push(`${save.fresh.length} new monster${save.fresh.length > 1 ? 's are' : ' is'} waiting in your binder.`);
     if (save.outbox.length) t.push('A trade is waiting for its confirm code in Swap.');
+    const lh = legendHint();
+    // an awake legend jumps the queue; otherwise the hint is Snatchdaw's second tip
+    if (lh) t.splice(lh.startsWith('Something old') ? 0 : Math.min(1, t.length), 0, lh);
     t.push(`${owned} of ${CARDS.length} cards found. ${JOKES[new Date().getDate() % JOKES.length]}`);
     return t;
   }, [save, owned]);

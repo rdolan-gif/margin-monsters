@@ -103,7 +103,7 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
   return (
     <div
       ref={ref}
-      className={`mm-card r-${r} ${card.shiny ? 'is-shiny' : ''} ${pen === 'blue' ? 'is-bluepen' : ''} ${className}`}
+      className={`mm-card r-${r} ${r === 'legendary' ? 'r-fullart' : ''} ${card.shiny ? 'is-shiny' : ''} ${pen === 'blue' ? 'is-bluepen' : ''} ${className}`}
       style={vars}
       onPointerMove={move}
       onPointerDown={move}
@@ -134,10 +134,10 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
         <div className="mm-info">
           <span className="mm-animal">{m.animal}</span>
           <span className="mm-region">
-            {reg.icon} {reg.short}
+            {m.id === 'tornpage' ? '🗺️ Everywhere' : `${reg.icon} ${reg.short}`}
           </span>
         </div>
-        {(flavour ?? width >= 160) && r !== 'fullart' && <div className="mm-flav">{m.flavour}</div>}
+        {(flavour ?? width >= 160) && r !== 'fullart' && r !== 'legendary' && <div className="mm-flav">{m.flavour}</div>}
         <div className="mm-foot">
           <span className="mm-num">{cardNumber(card)}</span>
           <span className="mm-rar" title={RARITY[r].name}>
@@ -146,6 +146,7 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
         </div>
       </div>
       {r === 'fullart' && <div className="mm-fa-tag">FULL ART</div>}
+      {r === 'legendary' && <div className="mm-fa-tag mm-legend-tag">♛ LEGENDARY</div>}
       {card.shiny && <div className="mm-shiny-tag">✨ SHINY</div>}
       {r === 'secret' && (
         <>
@@ -153,7 +154,7 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
           {!scene && <div className="mm-tick">✓✓ See me!</div>}
         </>
       )}
-      {(r === 'rare' || r === 'holo' || r === 'secret' || card.shiny) &&
+      {(r === 'rare' || r === 'holo' || r === 'secret' || r === 'legendary' || card.shiny) &&
         SPARKS.map(([x, y, d], i) => <i key={i} className="mm-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
       {(rareUp || card.shiny) && <div className="mm-sheen" />}
       {interactive && <div className="mm-glare" />}

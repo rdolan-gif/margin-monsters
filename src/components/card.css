@@ -414,3 +414,11 @@ html.lite .mm-holo::before { animation: none; }
 /* In the binder, dozens of cards are on screen: keep the holo shimmer, drop the extra sparkle and sheen loops. */
 .binder .mm-sheen,
 .binder .mm-spark { display: none; }
+
+/* ── Legendary: a full-art card with a thick gold foil frame */
+.r-legendary .mm-frame {
+  border: 0.45em solid transparent;
+  background: linear-gradient(#000, #000) padding-box, linear-gradient(135deg, #fff3a0, #f5c518 25%, #b8860b 45%, #fff3a0 60%, #e0a81e 80%, #fff8c8) border-box;
+  box-shadow: 0 0 0 0.12em var(--ink), inset 0 0 0 0.12em var(--ink);
+}
+.mm-legend-tag { background: linear-gradient(90deg, #fff3a0, #f5c518, #fff3a0) !important; }

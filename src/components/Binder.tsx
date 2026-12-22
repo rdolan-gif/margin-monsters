@@ -12,16 +12,18 @@ import { sfx } from '../engine/sfx';
 import { CardView } from './Card';
 import { BinderCover } from './Trophies';
 
-type SectionKey = Region | 'special' | 'evo';
+type SectionKey = Region | 'special' | 'evo' | 'legend';
 const SECTIONS: { key: SectionKey; title: string; short: string; icon: string; colour: string }[] = [
   { key: 'cornwall', title: REGIONS.cornwall.name, short: 'Cornwall', icon: REGIONS.cornwall.icon, colour: '#7fd4f2' },
   { key: 'manchester', title: REGIONS.manchester.name, short: 'Manc', icon: REGIONS.manchester.icon, colour: '#ffd84d' },
   { key: 'fylde', title: REGIONS.fylde.name, short: 'Fylde', icon: REGIONS.fylde.icon, colour: '#ff8fc7' },
   { key: 'special', title: 'Holos, Full Arts & Secrets', short: 'Specials', icon: '✨', colour: '#c2adff' },
   { key: 'evo', title: 'Evolutions', short: 'Evolved', icon: '🧬', colour: '#8ee07a' },
+  { key: 'legend', title: 'The Torn Page', short: 'Legends', icon: '📜', colour: '#ffd84d' },
 ];
 
-const isEvo = (c: Card) => c.num > 200;
+const isLegend = (c: Card) => c.num > 400;
+const isEvo = (c: Card) => c.num > 200 && !isLegend(c);
 const isSpecial = (c: Card) => !isEvo(c) && (c.variant === 'holo' || c.num > 120);
 
 type Page = { kind: 'cover' } | { kind: 'cards'; section: (typeof SECTIONS)[number]; cards: Card[]; n: number; of: number; got: number; total: number };
@@ -29,7 +31,7 @@ type Page = { kind: 'cover' } | { kind: 'cards'; section: (typeof SECTIONS)[numb
 function buildPages(save: Save): Page[] {
   const pages: Page[] = [{ kind: 'cover' }];
   for (const s of SECTIONS) {
-    const list = CARDS.filter((c) => (s.key === 'evo' ? isEvo(c) : s.key === 'special' ? isSpecial(c) : !isEvo(c) && !isSpecial(c) && MONSTER[c.monster].region === s.key)).sort((a, b) => a.num - b.num);
+    const list = CARDS.filter((c) => (s.key === 'legend' ? isLegend(c) : s.key === 'evo' ? isEvo(c) : s.key === 'special' ? isSpecial(c) : !isLegend(c) && !isEvo(c) && !isSpecial(c) && MONSTER[c.monster].region === s.key)).sort((a, b) => a.num - b.num);
     const got = list.filter((c) => save.cards[c.id]).length;
     const of = Math.ceil(list.length / 9);
     for (let i = 0; i < of; i++) pages.push({ kind: 'cards', section: s, cards: list.slice(i * 9, i * 9 + 9), n: i + 1, of, got, total: list.length });

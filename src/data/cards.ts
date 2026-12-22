@@ -10,11 +10,12 @@ import { FYLDE_A_CARDS, FYLDE_A_MONSTERS } from './set-fylde-a';
 import { FYLDE_B_CARDS, FYLDE_B_MONSTERS } from './set-fylde-b';
 import { FULLART_CARDS } from './set-fullarts';
 import { EVO_CARDS, EVO_MONSTERS, SET2_SPECIALS } from './set-evo';
+import { LEGEND_CARDS, LEGEND_MONSTERS } from './set-legend';
 
 export const GAME_NAME = 'Margin Monsters';
 export const SET_SIZE = 120;
 
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'holo' | 'fullart' | 'secret';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'holo' | 'fullart' | 'secret' | 'legendary';
 
 export interface Monster {
   id: string;
@@ -46,7 +47,8 @@ export const RARITY: Record<Rarity, { name: string; mark: string; rank: number }
   rare: { name: 'Rare', mark: '★', rank: 2 },
   holo: { name: 'Holo Rare', mark: '✦', rank: 3 },
   fullart: { name: 'Full Art', mark: '✪', rank: 4 },
-  secret: { name: 'Red Pen Secret', mark: 'A+', rank: 5 },
+  secret: { name: 'Secret', mark: 'A+', rank: 5 },
+  legendary: { name: 'Legendary', mark: '♛', rank: 6 },
 };
 
 export const MONSTERS: Monster[] = [
@@ -80,7 +82,7 @@ MONSTERS.push(...CORNWALL_MONSTERS, ...MANCHESTER_MONSTERS, ...FYLDE_MONSTERS, .
 
 /** Evolved monsters live apart from MONSTERS (the 120 Set 1 base monsters the games pick from). */
 export const EVOLUTIONS: Monster[] = EVO_MONSTERS;
-export const MONSTER: Record<string, Monster> = Object.fromEntries([...MONSTERS, ...EVO_MONSTERS].map((m) => [m.id, m]));
+export const MONSTER: Record<string, Monster> = Object.fromEntries([...MONSTERS, ...EVO_MONSTERS, ...LEGEND_MONSTERS].map((m) => [m.id, m]));
 
 const BASE: [string, number, Rarity][] = [
   ['jackdaw', 1, 'rare'],
@@ -130,6 +132,8 @@ export const CARDS: Card[] = [
   ...EVO_CARDS.map(([monster, num]) => ({ id: `${monster}-holo`, monster, num, rarity: 'holo' as Rarity, variant: 'holo' as const })),
   // Set 2 Full Arts and Blue Pen secrets
   ...SET2_SPECIALS.map(([monster, num, rarity]) => ({ id: `${monster}-${num}`, monster, num, rarity })),
+  // the Legends (earned in Legendary Encounters, never in packs)
+  ...LEGEND_CARDS.map(([monster, num, rarity]) => ({ id: `${monster}-${num}`, monster, num, rarity })),
 ];
 
 /** Every main-set card (001–120, not the specials) also exists as a Shiny. */
@@ -140,4 +144,4 @@ export const shinyOf = (c: Card) => SHINIES.find((s) => s.id === `${c.id}-shiny`
 export const CARD: Record<string, Card> = Object.fromEntries([...CARDS, ...SHINIES].map((c) => [c.id, c]));
 
 export const cardNumber = (c: Card) =>
-  c.num > 200 ? `EVO ${String(c.num - 200).padStart(2, '0')}${c.variant ? '★' : ''}` : c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;
+  c.num > 400 ? `LEGEND ${c.num - 400}/3` : c.num > 200 ? `EVO ${String(c.num - 200).padStart(2, '0')}${c.variant ? '★' : ''}` : c.variant === 'holo' ? `${String(c.num).padStart(3, '0')}★` : `${String(c.num).padStart(3, '0')}/${SET_SIZE}${c.shiny ? ' ✨' : ''}`;

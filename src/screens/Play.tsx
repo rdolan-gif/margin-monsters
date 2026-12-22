@@ -3,6 +3,45 @@ import { useState } from 'react';
 import { MonsterImg } from '../doodle/render';
 import { ElementChart } from '../components/ElementChart';
 import { ChallengeCard } from '../components/Challenge';
+import { CARD, MONSTER } from '../data/cards';
+import { REGIONS } from '../data/elements';
+import { LEGENDS, legendStatus, type Legend } from '../engine/legends';
+
+function Legends({ onLegend }: { onLegend: (l: Legend) => void }) {
+  useSave();
+  return (
+    <>
+      <h2 className="marker mb-1 mt-7 text-2xl">📜 Legends</h2>
+      <p className="mb-3 text-[15px] leading-snug opacity-80">A page was torn in three and thrown to the wind…</p>
+      <div className="flex flex-col gap-3">
+        {LEGENDS.map((l) => {
+          const s = legendStatus(l);
+          const m = MONSTER[CARD[l.cardId].monster];
+          const R = REGIONS[l.region];
+          return (
+            <button
+              key={l.cardId}
+              disabled={!s.unlocked}
+              onClick={() => onLegend(l)}
+              className="flex items-center gap-3 rounded-[20px] border-[3px] border-ink p-3 text-left text-white disabled:opacity-90"
+              style={{ background: s.caught ? 'linear-gradient(135deg,#4b3f78,#b8860b)' : '#2c2747', boxShadow: '0 5px 0 #1d1a2b' }}
+              data-legend={l.region}
+            >
+              <MonsterImg id={m.id} className="h-16 w-16 flex-none" style={s.caught ? undefined : { filter: 'brightness(0) drop-shadow(0 0 8px #ffd84d)' }} />
+              <div className="min-w-0 flex-1">
+                <div className="marker text-xl leading-tight">{s.caught ? m.name : '???'}</div>
+                <div className="text-sm leading-tight opacity-90">
+                  {s.caught ? `${R.icon} Caught! Face it again any time.` : s.unlocked ? `${R.icon} Something stirs in ${R.short}…` : `${R.icon} Collect ${s.need} ${R.short} cards to wake it (${Math.min(s.have, s.need)}/${s.need})`}
+                </div>
+              </div>
+              <div className="marker grid h-11 w-11 flex-none place-items-center rounded-full border-[3px] border-ink bg-[#ffd84d] text-xl text-ink">{s.unlocked ? '▶' : '🔒'}</div>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
 import { today, useSave } from '../engine/save';
 
 export type Game = 'catch' | 'pairs' | 'duo' | 'dash' | 'scratch' | 'quickdraw' | 'tug' | 'showdown' | null;
@@ -51,7 +90,7 @@ function Row({ g, onPlay, best }: { g: Entry; onPlay: (g: Game) => void; best?: 
   );
 }
 
-export function Play({ onPlay }: { onPlay: (g: Game) => void }) {
+export function Play({ onPlay, onLegend }: { onPlay: (g: Game) => void; onLegend: (l: Legend) => void }) {
   const save = useSave();
   const ready = save.lastScratch !== today();
   const [chart, setChart] = useState(false);
@@ -105,6 +144,7 @@ export function Play({ onPlay }: { onPlay: (g: Game) => void }) {
           <Row key={g.id} g={g} onPlay={onPlay} />
         ))}
       </div>
+      <Legends onLegend={onLegend} />
     </div>
   );
 }

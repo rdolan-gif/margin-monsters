@@ -3,6 +3,8 @@ import { EVOLUTIONS, MONSTERS, type Card } from './data/cards';
 import { TOKENS_PER_PACK, addPacks, bump, bumpMax, getSave, openPack, spendScratch, useSave } from './engine/save';
 import { reportChallenge } from './engine/challenge';
 import { ChallengeWatcher } from './components/Challenge';
+import { LegendEncounter } from './games/Legend';
+import type { Legend } from './engine/legends';
 import type { SwapDeal } from './engine/swapshop';
 import { Swap } from './components/Swap';
 import { TrophyWatcher } from './components/Trophies';
@@ -57,6 +59,7 @@ export default function App() {
     }
   };
   const [game, setGame] = useState<Game>(null);
+  const [legend, setLegend] = useState<Legend | null>(null);
   const [gameKey, setGameKey] = useState(0);
   const [reward, setReward] = useState<RewardInfo | null>(null);
   const [muted, setMute] = useState(isMuted());
@@ -150,7 +153,7 @@ export default function App() {
         )}
         {tab === 'home' && <Home go={setTab} />}
         {tab === 'packs' && !pack && <Packs onOpen={() => startPack()} onPlay={() => setTab('play')} kind={kind} setKind={setKind} />}
-        {tab === 'play' && <Play onPlay={play} />}
+        {tab === 'play' && <Play onPlay={play} onLegend={(l) => (sfx.unlock(), sfx.select(), setLegend(l))} />}
         {tab === 'swap' && (
           <Swap
             onInspect={setInspect}
@@ -193,8 +196,9 @@ export default function App() {
         ))}
       </nav>
 
+      {legend && <LegendEncounter key={legend.cardId} legend={legend} onDone={() => setLegend(null)} />}
       <TrophyWatcher />
-      <ChallengeWatcher hidden={!!game || (!!pack && tab === 'packs')} />
+      <ChallengeWatcher hidden={!!game || !!legend || (!!pack && tab === 'packs')} />
       {inspect && <Inspect key={inspect.id} card={inspect} onClose={() => setInspect(null)} onSwap={setInspect} />}
 
       {game === 'catch' && (

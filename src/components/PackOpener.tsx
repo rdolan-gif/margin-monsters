@@ -20,6 +20,7 @@ const GLOW: Record<Rarity, string> = {
   holo: 'conic-gradient(#ff9fd8, #9fe3ff, #fff59a, #b8a2ff, #9fffd8, #ff9fd8)',
   fullart: 'conic-gradient(#fff35c, #ff9fd8, #fff35c, #ffb86b, #fff35c)',
   secret: '#d7263d',
+  legendary: '#f5c518',
 };
 
 interface Props {
