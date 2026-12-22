@@ -245,3 +245,23 @@ export const EVO_CARDS: [string, number, Rarity][] = [
   ['sandlizard2', 315, 'uncommon'],
   ['shelduck2', 316, 'uncommon'],
 ];
+
+/** Set 2 specials: Full Arts (the scene fills the whole card) and Blue Pen secrets (redrawn by the
+ *  teacher in blue). Kept apart from EVO_CARDS so they don't get Holo printings of their own. */
+export const SET2_SPECIALS: [string, number, Rarity][] = [
+  ['octopus3', 317, 'fullart'],
+  ['chough3', 318, 'fullart'],
+  ['shark3', 319, 'fullart'],
+  ['otter2', 320, 'fullart'],
+  ['bee3', 321, 'fullart'],
+  ['canalcat3', 322, 'fullart'],
+  ['hedgehog3', 323, 'fullart'],
+  ['rat2', 324, 'fullart'],
+  ['donkey3', 325, 'fullart'],
+  ['jelly3', 326, 'fullart'],
+  ['gull3', 327, 'fullart'],
+  ['cod3', 328, 'fullart'],
+  ['jackdaw3', 329, 'secret'],
+  ['fox3', 330, 'secret'],
+  ['starling3', 331, 'secret'],
+];

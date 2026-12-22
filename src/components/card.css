@@ -286,17 +286,17 @@
 
 /* ── Red Pen secret: redrawn by the teacher on lined paper, with a gold star */
 .r-secret .mm-frame {
-  border-color: #d7263d;
+  border-color: var(--pen, #d7263d);
   background:
-    linear-gradient(90deg, transparent 2.4em, #f28b8b 2.4em 2.55em, transparent 2.55em),
+    linear-gradient(90deg, transparent 2.4em, var(--pen-margin, #f28b8b) 2.4em 2.55em, transparent 2.55em),
     repeating-linear-gradient(transparent 0 1.6em, #a9c8ee 1.6em 1.7em),
     #fffdf6;
-  color: #d7263d;
+  color: var(--pen, #d7263d);
 }
-.r-secret .mm-name { color: #d7263d; padding-left: 1.3em; }
-.r-secret .mm-el { border-color: #d7263d; }
-.r-secret .mm-art { border-color: #d7263d; border-style: dashed; background: transparent; }
-.r-secret .mm-animal { border-color: #d7263d; }
+.r-secret .mm-name { color: var(--pen, #d7263d); padding-left: 1.3em; }
+.r-secret .mm-el { border-color: var(--pen, #d7263d); }
+.r-secret .mm-art { border-color: var(--pen, #d7263d); border-style: dashed; background: transparent; }
+.r-secret .mm-animal { border-color: var(--pen, #d7263d); }
 .r-secret .mm-info, .r-secret .mm-foot, .r-secret .mm-flav { padding-left: 1.3em; }
 .r-secret .mm-rar { visibility: hidden; }
 .r-secret .mm-flav { padding-right: 4.6em; }
@@ -325,7 +325,7 @@
   top: 15.5em;
   font-family: 'Permanent Marker', cursive;
   font-size: 1.6em;
-  color: #d7263d;
+  color: var(--pen, #d7263d);
   transform: rotate(-14deg);
 }
 .mm-tick {
@@ -335,9 +335,12 @@
   top: 5.2em;
   font-family: 'Permanent Marker', cursive;
   font-size: 1.4em;
-  color: #d7263d;
+  color: var(--pen, #d7263d);
   transform: rotate(8deg);
 }
+
+/* Set 2's secrets: the same, in blue pen */
+.is-bluepen { --pen: #2350c8; --pen-margin: #8fb0f2; }
 
 /* ── card back: an exercise-book cover */
 .mm-back {

@@ -87,7 +87,7 @@ interface Look {
   sub?: string;
 }
 
-const LOOKS: Record<'rare' | 'holo' | 'fullart' | 'secret' | 'shiny', Look> = {
+const LOOKS: Record<'rare' | 'holo' | 'fullart' | 'secret' | 'bluepen' | 'shiny', Look> = {
   rare: { glow: 'rgba(255, 226, 120, .85)', sparks: ['#ffd84d', '#fff', '#ffb3d9'], n: 14, medal: ['★', '#ffcf3a'], text: 'Rare Find!', fill: '#ffcf3a', tails: '#e0a81e' },
   holo: {
     glow: 'rgba(200, 170, 255, .9)',
@@ -101,6 +101,7 @@ const LOOKS: Record<'rare' | 'holo' | 'fullart' | 'secret' | 'shiny', Look> = {
   },
   fullart: { glow: 'rgba(255, 200, 90, .95)', sparks: ['#ffd84d', '#fff', '#ff9f5a'], n: 28, beams: true, medal: ['✪', '#ff9f3a'], text: 'Legendary Find!', fill: '#ffa53a', tails: '#e07c1e', sub: 'Full Art' },
   secret: { glow: 'rgba(255, 120, 120, .85)', sparks: ['#ffd84d', '#fff', '#ff6b6b'], n: 26, beams: true, medal: ['A+', '#e8344b'], text: 'Secret Discovery!', fill: '#e8344b', tails: '#a81c30', sub: 'Redrawn in red pen' },
+  bluepen: { glow: 'rgba(120, 160, 255, .85)', sparks: ['#ffd84d', '#fff', '#6b8cff'], n: 26, beams: true, medal: ['A+', '#2f5fd0'], text: 'Secret Discovery!', fill: '#2f5fd0', tails: '#1c3a8f', sub: 'Redrawn in blue pen' },
   shiny: {
     glow: 'rgba(170, 240, 255, .9)',
     sparks: ['#ff9fd8', '#fff35c', '#9fe3ff', '#c58cff', '#fff'],
@@ -115,7 +116,7 @@ const LOOKS: Record<'rare' | 'holo' | 'fullart' | 'secret' | 'shiny', Look> = {
 };
 
 /** The full-screen moment shown when a special card flips (or a puff of sparkle when a pack opens). */
-export function DiscoveryTell({ rarity }: { rarity: Rarity | 'rip' | 'shiny' }) {
+export function DiscoveryTell({ rarity }: { rarity: Rarity | 'rip' | 'shiny' | 'bluepen' }) {
   if (rarity === 'rip' || rarity === 'common' || rarity === 'uncommon')
     return (
       <div className="absolute inset-0 overflow-hidden">

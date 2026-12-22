@@ -26,6 +26,18 @@ export const RED_PEN: Pen = {
   },
   redpen: true,
 };
+/** Set 2's secrets: redrawn by the teacher in blue biro. */
+export const BLUE_PEN: Pen = {
+  ink: '#2350c8',
+  fill: (c) => {
+    if (c === 'none' || c === 'transparent') return c;
+    const l = lum(c);
+    if (l < 0.35) return '#b8cdf7';
+    if (l < 0.7) return '#dde8ff';
+    return '#f6f9ff';
+  },
+  redpen: true,
+};
 export const PenContext = createContext<Pen>(NORMAL_PEN);
 export const usePen = () => useContext(PenContext);
 

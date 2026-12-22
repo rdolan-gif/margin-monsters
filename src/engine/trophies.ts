@@ -35,7 +35,7 @@ export const TROPHIES: Trophy[] = [
   { id: 'holo', title: 'Ooh, Shiny Mosaic', desc: 'Pull a Holo Rare', sticker: '✦', reward: 0, tokens: 40, progress: (s) => flag(owned(s).some((c) => c.rarity === 'holo')) },
   { id: 'fullart', title: 'Off the Page', desc: 'Pull a Full Art', sticker: 'puffin', reward: 0, tokens: 50, progress: (s) => flag(owned(s).some((c) => c.rarity === 'fullart')) },
   { id: 'shiny', title: 'Colour Me Lucky', desc: 'Find a Shiny colour variant', sticker: '✨', reward: 0, tokens: 60, progress: (s) => flag(SHINIES.some((c) => s.cards[c.id])) },
-  { id: 'redpen', title: 'See Me After Class', desc: 'Find a Red Pen secret', sticker: '🖍️', reward: 0, tokens: 60, progress: (s) => flag(owned(s).some((c) => c.rarity === 'secret')) },
+  { id: 'redpen', title: 'See Me After Class', desc: 'Find a Red Pen secret', sticker: '🖍️', reward: 0, tokens: 60, progress: (s) => flag(owned(s).some((c) => c.rarity === 'secret' && c.num <= 200)) },
   {
     id: 'all-redpen',
     title: "Teacher's Pet",
@@ -44,7 +44,7 @@ export const TROPHIES: Trophy[] = [
     reward: 3,
     unlocks: "Teacher's Pet",
     progress: (s) => {
-      const all = CARDS.filter((c) => c.rarity === 'secret');
+      const all = CARDS.filter((c) => c.rarity === 'secret' && c.num <= 200);
       return [all.filter((c) => s.cards[c.id]).length, all.length];
     },
   },

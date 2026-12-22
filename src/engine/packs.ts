@@ -68,14 +68,16 @@ const rankOf = (c: Card) => RARITY[c.rarity].rank + (c.shiny ? 0.5 : 0);
 export const bestOf = (cards: Card[]) => cards.reduce((b, c) => (rankOf(c) > rankOf(b) ? c : b), cards[0]);
 
 /** Set 2 odds for the last card: the Holo printing of an evolution, else a stage 3, else another stage 2. */
-export const SET2_HIT = { holo: 0.12, stage3: 0.3 };
+export const SET2_HIT = { secret: 0.025, fullart: 0.06, holo: 0.12, stage3: 0.3 };
 
 /** Four stage 2 evolutions plus a hit. Returns null if Set 2 has no cards yet. */
 function makeSet2Pack(): Card[] | null {
   const evo = CARDS.filter((c) => c.num > 200);
   const stage = (c: Card) => MONSTER[c.monster]?.stage ?? 2;
-  const two = evo.filter((c) => !c.variant && stage(c) === 2);
-  const three = evo.filter((c) => !c.variant && stage(c) === 3);
+  const two = evo.filter((c) => !c.variant && c.rarity === 'uncommon' && stage(c) === 2);
+  const three = evo.filter((c) => !c.variant && c.rarity === 'rare' && stage(c) === 3);
+  const fa = evo.filter((c) => c.rarity === 'fullart');
+  const sec = evo.filter((c) => c.rarity === 'secret');
   const holos = evo.filter((c) => c.variant === 'holo');
   if (two.length < 5) return null;
   const out: Card[] = [];
@@ -84,7 +86,13 @@ function makeSet2Pack(): Card[] | null {
     out.push(pick(fresh.length ? fresh : cards));
   };
   for (let i = 0; i < 4; i++) take(two);
-  const r = Math.random();
-  take(r < SET2_HIT.holo && holos.length ? holos : r < SET2_HIT.holo + SET2_HIT.stage3 && three.length ? three : two);
+  // the hit: Blue Pen, then Full Art, then a Holo printing, then a stage 3, else another stage 2
+  let r = Math.random();
+  const tiers: [number, Card[]][] = [[SET2_HIT.secret, sec], [SET2_HIT.fullart, fa], [SET2_HIT.holo, holos], [SET2_HIT.stage3, three]];
+  for (const [p, pool] of tiers) {
+    if (r < p && pool.length) return take(pool), out;
+    r -= p;
+  }
+  take(two);
   return out;
 }

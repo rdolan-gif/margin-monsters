@@ -11,7 +11,11 @@ import permanentMarker from '@fontsource/permanent-marker/files/permanent-marker
 // An <img> SVG can't see the page's web fonts, so any drawing with lettering carries its own copy.
 const FONTS = `<style>@font-face{font-family:'Patrick Hand';src:url(${patrickHand}) format('woff2')}@font-face{font-family:'Permanent Marker';src:url(${permanentMarker}) format('woff2')}</style>`;
 const withFonts = (svg: string) => (svg.includes('<text') ? svg.replace('<defs>', '<defs>' + FONTS) : svg);
-import { PenContext, RED_PEN, SharedDefs } from './parts';
+import { BLUE_PEN, PenContext, RED_PEN, SharedDefs } from './parts';
+
+/** false = normal biro, true = the red pen (Set 1 secrets), 'blue' = the blue pen (Set 2 secrets). */
+export type PenKind = boolean | 'blue';
+const penOf = (p: PenKind) => (p === 'blue' ? BLUE_PEN : p ? RED_PEN : { ink: '#1d1a2b', fill: (c: string) => c, redpen: false });
 
 const SEEDS: Record<string, number> = {};
 let n = 0;
@@ -62,12 +66,12 @@ function shinyFilter(style: ShinyStyle) {
   return lift('c');
 }
 
-export function monsterSvg(id: string, opts: { redpen?: boolean; size?: number; shiny?: boolean } = {}) {
+export function monsterSvg(id: string, opts: { redpen?: PenKind; size?: number; shiny?: boolean } = {}) {
   const Recipe = RECIPES[id];
   const seed = seedFor(id);
   const size = opts.size ?? 400;
   const body = renderToStaticMarkup(
-    <PenContext.Provider value={opts.redpen ? RED_PEN : { ink: '#1d1a2b', fill: (c) => c, redpen: false }}>
+    <PenContext.Provider value={penOf(opts.redpen ?? false)}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 212 212" width={size} height={size}>
         <defs>
           <filter id="wob" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
@@ -85,7 +89,7 @@ export function monsterSvg(id: string, opts: { redpen?: boolean; size?: number; 
 }
 
 const cache = new Map<string, string>();
-export function monsterUri(id: string, redpen = false, shiny = false, crisp = false) {
+export function monsterUri(id: string, redpen: PenKind = false, shiny = false, crisp = false) {
   if (!redpen && !shiny && !crisp) {
     const png = baked.get(id);
     if (png) return png;
@@ -93,8 +97,8 @@ export function monsterUri(id: string, redpen = false, shiny = false, crisp = fa
   return svgUri(id, redpen, shiny);
 }
 
-function svgUri(id: string, redpen: boolean, shiny: boolean) {
-  const key = id + (redpen ? ':red' : '') + (shiny ? ':shiny' : '');
+function svgUri(id: string, redpen: PenKind, shiny: boolean) {
+  const key = id + (redpen === 'blue' ? ':blue' : redpen ? ':red' : '') + (shiny ? ':shiny' : '');
   let uri = cache.get(key);
   if (!uri) {
     uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(monsterSvg(id, { redpen, shiny }));
@@ -104,17 +108,17 @@ function svgUri(id: string, redpen: boolean, shiny: boolean) {
 }
 
 /** `crisp` skips the baked bitmap and uses the vector drawing (for the big close-up view). */
-export function MonsterImg({ id, redpen, shiny, crisp, className, style }: { id: string; redpen?: boolean; shiny?: boolean; crisp?: boolean; className?: string; style?: React.CSSProperties }) {
+export function MonsterImg({ id, redpen, shiny, crisp, className, style }: { id: string; redpen?: PenKind; shiny?: boolean; crisp?: boolean; className?: string; style?: React.CSSProperties }) {
   const m = MONSTER[id];
   return <img src={monsterUri(id, redpen, shiny, crisp)} alt={m ? `${m.name} the ${m.animal}` : id} className={className} style={style} draggable={false} />;
 }
 
 /** Scene art for a special card (see scenes.tsx), as an image. */
-export function sceneSvg(cardId: string, redpen = false) {
+export function sceneSvg(cardId: string, redpen: PenKind = false) {
   const scene = SCENES[cardId];
   if (!scene) return '';
   return withFonts(renderToStaticMarkup(
-    <PenContext.Provider value={redpen ? RED_PEN : { ink: '#1d1a2b', fill: (c) => c, redpen: false }}>
+    <PenContext.Provider value={penOf(redpen)}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${scene.w} ${scene.h}`} width={scene.w * 2} height={scene.h * 2} preserveAspectRatio="xMidYMid slice">
         <defs>
           <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
@@ -131,7 +135,7 @@ export function sceneSvg(cardId: string, redpen = false) {
   ));
 }
 
-export function sceneUri(cardId: string, redpen = false, crisp = false) {
+export function sceneUri(cardId: string, redpen: PenKind = false, crisp = false) {
   const png = crisp ? undefined : baked.get('scene:' + cardId);
   if (png) return png;
   const key = 'scene:' + cardId;
@@ -171,7 +175,7 @@ function bake(id: string): Promise<void> {
     };
     img.onerror = () => resolve();
     // the Red Pen scenes are drawn in red ink, the rest normally
-    img.src = scene ? sceneUri(id.slice(6), CARD_RARITY(id.slice(6)) === 'secret') : svgUri(id, false, false);
+    img.src = scene ? sceneUri(id.slice(6), CARD_RARITY(id.slice(6)) === 'secret' ? (CARD[id.slice(6)].num > 200 ? 'blue' : true) : false) : svgUri(id, false, false);
   });
 }
 

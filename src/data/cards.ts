@@ -9,7 +9,7 @@ import { MANCHESTER_B_CARDS, MANCHESTER_B_MONSTERS } from './set-manchester-b';
 import { FYLDE_A_CARDS, FYLDE_A_MONSTERS } from './set-fylde-a';
 import { FYLDE_B_CARDS, FYLDE_B_MONSTERS } from './set-fylde-b';
 import { FULLART_CARDS } from './set-fullarts';
-import { EVO_CARDS, EVO_MONSTERS } from './set-evo';
+import { EVO_CARDS, EVO_MONSTERS, SET2_SPECIALS } from './set-evo';
 
 export const GAME_NAME = 'Margin Monsters';
 export const SET_SIZE = 120;
@@ -128,6 +128,8 @@ export const CARDS: Card[] = [
   { id: 'starling-125', monster: 'starling', num: 125, rarity: 'secret' },
   // every evolution also comes as a Holo printing
   ...EVO_CARDS.map(([monster, num]) => ({ id: `${monster}-holo`, monster, num, rarity: 'holo' as Rarity, variant: 'holo' as const })),
+  // Set 2 Full Arts and Blue Pen secrets
+  ...SET2_SPECIALS.map(([monster, num, rarity]) => ({ id: `${monster}-${num}`, monster, num, rarity })),
 ];
 
 /** Every main-set card (001–120, not the specials) also exists as a Shiny. */

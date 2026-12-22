@@ -78,6 +78,8 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
   const r = card.rarity;
   const rareUp = RARITY[r].rank >= 2;
   const scene = card.shiny ? undefined : SCENES[card.id];
+  /** Set 1 secrets are redrawn in red pen, Set 2 secrets in blue. */
+  const pen = r === 'secret' ? (card.num > 200 ? ('blue' as const) : true) : false;
 
   const vars = {
     fontSize: width / 25,
@@ -101,7 +103,7 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
   return (
     <div
       ref={ref}
-      className={`mm-card r-${r} ${card.shiny ? 'is-shiny' : ''} ${className}`}
+      className={`mm-card r-${r} ${card.shiny ? 'is-shiny' : ''} ${pen === 'blue' ? 'is-bluepen' : ''} ${className}`}
       style={vars}
       onPointerMove={move}
       onPointerDown={move}
@@ -124,9 +126,9 @@ export const CardView = memo(function CardView({ card: c, width, interactive, fl
             <img className="mm-scene mm-bg" src={sceneUri('bg:' + m.element, false, interactive)} alt="" draggable={false} />
           )}
           {scene ? (
-            <img className="mm-scene" src={sceneUri(card.id, r === 'secret', interactive)} alt={`${m.name}: ${scene.title}`} draggable={false} />
+            <img className="mm-scene" src={sceneUri(card.id, pen, interactive)} alt={`${m.name}: ${scene.title}`} draggable={false} />
           ) : (
-            <MonsterImg id={m.id} redpen={r === 'secret'} shiny={card.shiny} crisp={interactive} />
+            <MonsterImg id={m.id} redpen={pen} shiny={card.shiny} crisp={interactive} />
           )}
         </div>
         <div className="mm-info">

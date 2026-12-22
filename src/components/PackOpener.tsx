@@ -38,7 +38,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
   const [stage, setStage] = useState<Stage>('sealed');
   const [flipped, setFlipped] = useState<boolean[]>(() => cards.map(() => false));
   const [charging, setCharging] = useState<number | null>(null);
-  const [tell, setTell] = useState<{ key: number; rarity: Rarity | 'rip' | 'shiny' } | null>(null);
+  const [tell, setTell] = useState<{ key: number; rarity: Rarity | 'rip' | 'shiny' | 'bluepen' } | null>(null);
   const [tear, setTear] = useState(0);
   const timers = useRef<number[]>([]);
   const drag = useRef<{ x: number; w: number } | null>(null);
@@ -115,7 +115,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
       shakeScreen('heavy');
     }
     if (r === 'secret') {
-      redConfetti();
+      if (cards[i].num <= 200) redConfetti();
       goldConfetti(0.8);
       shakeScreen('heavy');
     }
@@ -138,7 +138,7 @@ export function PackOpener({ cards, isNew, onInspect, onRip, packsLeft, onNext, 
     }
     if (RARITY[r].rank >= 2) {
       sfx.stinger(r === 'rare' ? 'rare' : (r as 'holo'));
-      setTell({ key: Date.now(), rarity: r });
+      setTell({ key: Date.now(), rarity: r === 'secret' && cards[i].num > 200 ? 'bluepen' : r });
       later(r === 'rare' ? 1000 : 1700, () => setTell(null));
     } else {
       sfx.flip();
