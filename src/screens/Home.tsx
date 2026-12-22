@@ -124,6 +124,9 @@ export function Home({ go }: { go: (d: Dest) => void }) {
       </div>
 
       <ExpeditionMap onRegion={() => go('binder')} />
+      <div className="mt-4 text-xs opacity-50" data-version>
+        Version {__BUILD__}
+      </div>
     </div>
   );
 }

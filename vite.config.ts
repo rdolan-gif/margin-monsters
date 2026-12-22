@@ -9,13 +9,15 @@ const base = single ? './' : process.env.BASE_PATH || '/margin-monsters/';
 
 export default defineConfig({
   base,
+  define: { __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ')) },
   plugins: single
     ? [react(), viteSingleFile()]
     : [
         react(),
         VitePWA({
           registerType: 'autoUpdate',
-          injectRegister: 'auto',
+          // registered by hand in src/main.tsx so phones check for updates whenever the app comes back
+          injectRegister: false,
           includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
           manifest: {
             name: 'Margin Monsters',
