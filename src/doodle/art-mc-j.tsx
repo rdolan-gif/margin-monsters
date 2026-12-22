@@ -251,9 +251,9 @@ const magpie2: Recipe = ({ bare }) => (
     <Line pts={[[54, 96], [80, 98]]} sw={1.8} color={MP.sheen2} jitter={0} />
     {/* the white shoulder patch */}
     <Blob cx={100} cy={112} rx={12} ry={10} rot={-10} fill={MP.white} sw={3.2} />
-    {/* swept crest, new with the evolution */}
-    <Shape pts={[[114, 48], [82, 38], [98, 36], [86, 24], [106, 32], [106, 20], [124, 42]]} fill={MP.black} sw={3.6} />
-    <Line pts={[[92, 37], [110, 42]]} sw={1.8} color={MP.sheen} jitter={0} />
+    {/* a single swept-back crest feather, new with the evolution */}
+    <Shape pts={[[130, 46], [114, 36], [96, 30], [80, 30], [72, 35], [80, 37], [96, 40], [112, 48], [122, 56]]} fill={MP.black} sw={3.6} tension={0.75} />
+    <Line pts={[[80, 33], [98, 35], [116, 43]]} sw={1.8} color={MP.sheen} jitter={0} />
     {/* head */}
     <Blob cx={130} cy={70} rx={32} ry={28} fill={MP.black} sketch />
     <Line pts={[[106, 84], [112, 92]]} sw={1.6} color={MP.sheen2} jitter={0} opacity={0.8} />
@@ -725,11 +725,14 @@ const kingfisher3Rare: Scene = {
       <Bricks x={160} y={56} w={66} h={44} />
       <Windows x={168} y={64} cols={4} rows={2} dx={14} dy={16} w={7} h={10} fill="#ffe9a8" />
       <Ink d="M166,56 L168,18 L178,18 L180,56Z" fill="#a85a42" sw={2.6} />
-      {/* a row of chippies along the far bank, every one lit up */}
-      <Chippy x={-4} y={96} w={58} h={56} fascia="#3f8ac4" name="CHIPS" size={10} />
-      <Chippy x={54} y={100} w={56} h={52} fascia="#d94848" name="FISH BAR" size={8} />
-      <Chippy x={110} y={100} w={56} h={52} fascia="#3e9a5a" name="COD BLESS" size={7.5} />
-      <Chippy x={166} y={96} w={58} h={56} fascia="#8a4fc0" name="BATTER UP" size={7.5} />
+      {/* a row of chippies along the far bank, every one lit up: two each side of a ginnel, so the
+          kingfisher can hover in the gap without blotting out a single name */}
+      <Ink d="M74,100 L138,100 L138,152 L74,152Z" fill="#3a3263" sw={3} />
+      <Ink d="M88,152 L88,118 Q106,104 124,118 L124,152Z" fill="#241f45" sw={2.6} />
+      <Chippy x={-4} y={96} w={40} h={56} fascia="#3f8ac4" name="CHIPS" size={9} />
+      <Chippy x={34} y={100} w={42} h={52} fascia="#d94848" name="FISH BAR" size={7} />
+      <Chippy x={136} y={100} w={42} h={52} fascia="#3e9a5a" name="COD BLESS" size={6.4} />
+      <Chippy x={178} y={96} w={46} h={56} fascia="#8a4fc0" name="BATTER UP" size={6.4} />
       {/* towpath and the canal */}
       <Ink d="M-6,152 L226,152 L226,162 L-6,162Z" fill="#c8bca6" sw={3} />
       {[20, 54, 88, 122, 156, 190].map((x) => (
@@ -737,7 +740,7 @@ const kingfisher3Rare: Scene = {
       ))}
       <Water y={162} w={220} h={200} fill="#3e5f8a" amp={1.8} period={16} />
       {/* reflections of the glowing shops */}
-      {[24, 80, 136, 194].map((x) =>
+      {[16, 55, 157, 199].map((x) =>
         [170, 178, 186, 194].map((y, j) => <Line key={`${x}-${y}`} pts={[[x - 14 + j * 2, y], [x + 14 - j * 2, y]]} sw={2.4} color="#ffe56b" jitter={0} opacity={0.7 - j * 0.12} />),
       )}
       {/* battered fish leaping out of the canal */}
@@ -753,7 +756,7 @@ const kingfisher3Rare: Scene = {
       <Seasoning x={40} y={30} w={60} h={70} seed={11} />
       <Seasoning x={182} y={30} w={60} h={70} seed={13} />
       <Seasoning x={110} y={140} w={200} h={50} seed={17} />
-      <Mon id="kingfisher3" x={34} y={2} s={0.76} />
+      <Mon id="kingfisher3" x={30} y={2} s={0.76} />
     </>
   ),
 };

@@ -6,7 +6,7 @@
 import type { Recipe } from './monsters';
 import type { Scene } from './scenekit';
 import {
-  Blob, BirdLeg, Blush, Bolt, Eye, Flame, Ground, INK, Ink, Leaf, Line, Mouth, Poly, Scribble, Shape, Sparkle, Stub, Swirl, Wing, blob, usePen,
+  Blob, BirdLeg, Blush, Bolt, Eye, Flame, Ground, INK, Ink, Leaf, Line, Mouth, Poly, Scribble, Shape, Sparkle, Stub, Wing, blob, usePen,
 } from './parts';
 
 type P = [number, number];
@@ -112,71 +112,96 @@ function PuffCloud({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
+/** A loose feather tearing off in the gale. */
+function LooseFeather({ x, y, rot = 0, s = 1 }: { x: number; y: number; rot?: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      <Shape pts={[[-12, 0], [-4, -4], [8, -3], [13, 0], [8, 3], [-4, 4]]} fill={CR.wing} sw={2.6} tension={0.7} />
+      <Line pts={[[-14, 0], [9, 0]]} sw={1.3} color={CR.hi} jitter={0} />
+    </g>
+  );
+}
+
 const crow2: Recipe = ({ bare }) => (
   <>
-    {!bare && <Ground x={98} y={190} w={100} />}
+    {!bare && <Ground x={104} y={190} w={100} />}
     {/* the wind, giving it everything, and bending round it */}
-    <PuffCloud x={30} y={28} s={0.85} />
-    <Line pts={[[56, 30], [92, 24], [134, 22], [176, 30], [198, 40]]} sw={2.8} opacity={0.7} />
-    <Line pts={[[4, 108], [12, 104]]} sw={2.6} opacity={0.6} />
+    <PuffCloud x={30} y={30} s={0.85} />
+    <Line pts={[[58, 26], [96, 22], [140, 24], [180, 34], [198, 44]]} sw={2.8} opacity={0.7} />
+    <Line pts={[[2, 124], [22, 120]]} sw={2.6} opacity={0.6} />
     <Line pts={[[2, 168], [28, 164], [46, 170]]} sw={2.6} opacity={0.65} />
-    <Line pts={[[150, 178], [176, 176], [198, 182]]} sw={2.4} opacity={0.6} />
-    <Swirl x={176} y={60} s={0.6} rot={10} />
+    <Line pts={[[156, 180], [180, 178], [198, 184]]} sw={2.4} opacity={0.6} />
     {!bare && (
       <>
-        <Leaf x={182} y={150} s={0.7} rot={30} />
-        <Leaf x={10} y={136} s={0.55} rot={-20} />
+        <Leaf x={186} y={160} s={0.6} rot={30} />
+        <Leaf x={12} y={146} s={0.5} rot={-20} />
       </>
     )}
-    {/* streaming tail */}
-    <Poly pts={[[128, 146], [178, 146], [196, 140], [186, 154], [198, 160], [176, 164], [126, 162]]} fill={CR.wing} sw={4} />
-    <Line pts={[[140, 154], [184, 154]]} sw={1.8} color={CR.hi} jitter={0} />
-    {/* planted feet: not going anywhere */}
-    <BirdLeg x={84} y={168} len={18} fill="#3b3848" toe={9} lean={-6} />
-    <BirdLeg x={114} y={168} len={18} fill="#3b3848" toe={9} lean={4} />
-    {/* back wing, flapping like a flag behind it */}
-    <Poly pts={[[118, 96], [158, 70], [196, 66], [184, 80], [198, 92], [180, 98], [194, 112], [170, 114], [178, 128], [134, 128]]} fill={CR.wing} sw={4} />
-    {[[150, 84, 188, 76], [150, 100, 186, 104], [146, 116, 170, 122]].map(([a, b, c, d], i) => (
-      <Line key={i} pts={[[a, b], [c, d]]} sw={1.8} color={CR.hi} jitter={0.3} />
-    ))}
-    {/* big puffed chest */}
-    <Blob cx={100} cy={128} rx={46} ry={44} rot={-6} fill={CR.body} sketch />
-    <Poly pts={[[132, 108], [160, 100], [146, 114], [168, 118], [146, 126], [162, 138], [136, 138]]} fill={CR.body} sw={3.6} />
-    <Scribble x={86} y={138} w={24} h={8} n={5} color={CR.hi} opacity={0.6} />
-    {/* front wing tucked round its jam supply */}
-    <Shape pts={[[78, 104], [50, 118], [36, 134], [44, 146], [80, 160], [92, 130]]} fill={CR.wing} />
-    <Line pts={[[64, 126], [72, 150]]} sw={1.8} color={CR.hi} jitter={0} />
-    <g transform="rotate(-12 34 142)">
-      <Ink d="M20,128 L48,128 L48,162 L20,162Z" fill={CR.jam} sw={3.6} />
-      <Ink d="M18,120 L50,120 L50,128 L18,128Z" fill="#c9ced9" sw={3} />
-      <Ink d="M23,136 L45,136 L45,152 L23,152Z" fill="#fff7ee" sw={2} offset={false} />
-      <Txt x={34} y={148} s={9}>JAM</Txt>
+    {/* planted feet, braced: front foot dug in, back leg shoving */}
+    <BirdLeg x={98} y={160} len={24} fill="#3b3848" toe={9} lean={-12} />
+    <BirdLeg x={128} y={156} len={26} fill="#3b3848" toe={9} lean={20} />
+    {/* the whole bird leant hard into it */}
+    <g transform="translate(24 4) rotate(-22 100 170)">
+      {/* streaming tail */}
+      <Poly pts={[[128, 146], [172, 140], [192, 128], [184, 146], [196, 152], [172, 160], [126, 162]]} fill={CR.wing} sw={4} />
+      <Line pts={[[140, 152], [182, 142]]} sw={1.8} color={CR.hi} jitter={0} />
+      {/* back wing, flapping like a flag behind it */}
+      <Poly pts={[[118, 96], [158, 70], [196, 62], [182, 78], [200, 88], [180, 96], [196, 110], [170, 114], [180, 128], [134, 128]]} fill={CR.wing} sw={4} />
+      {[[150, 84, 188, 72], [150, 100, 188, 102], [146, 116, 172, 122]].map(([a, b, c, d], i) => (
+        <Line key={i} pts={[[a, b], [c, d]]} sw={1.8} color={CR.hi} jitter={0.3} />
+      ))}
+      {/* big puffed chest */}
+      <Blob cx={100} cy={128} rx={46} ry={44} rot={-6} fill={CR.body} sketch />
+      <Poly pts={[[132, 108], [164, 98], [146, 114], [172, 116], [146, 126], [166, 138], [136, 138]]} fill={CR.body} sw={3.6} />
+      <Scribble x={86} y={138} w={24} h={8} n={5} color={CR.hi} opacity={0.6} />
+      {/* front wing tucked round its jam supply */}
+      <Shape pts={[[78, 104], [52, 112], [40, 124], [46, 136], [80, 152], [92, 128]]} fill={CR.wing} />
+      <Line pts={[[64, 120], [72, 142]]} sw={1.8} color={CR.hi} jitter={0} />
+      <g transform="rotate(4 36 128)">
+        <Ink d="M22,114 L50,114 L50,148 L22,148Z" fill={CR.jam} sw={3.6} />
+        <Ink d="M20,106 L52,106 L52,114 L20,114Z" fill="#c9ced9" sw={3} />
+        <Ink d="M25,122 L47,122 L47,138 L25,138Z" fill="#fff7ee" sw={2} offset={false} />
+        <Txt x={36} y={134} s={9}>JAM</Txt>
+      </g>
+      {/* wing-tip fingers gripping the jar */}
+      <Shape pts={[[44, 120], [58, 116], [60, 128], [46, 134]]} fill={CR.wing} sw={3.4} />
+      {/* windswept head feathers, ripped straight back */}
+      <Poly pts={[[106, 56], [156, 40], [128, 60], [164, 60], [124, 74], [104, 74]]} fill={CR.body} sw={3.4} />
+      {/* head, chin up into it */}
+      <Blob cx={86} cy={78} rx={32} ry={28} fill={CR.body} sketch />
+      {/* huge pale beak, straight into the gale */}
+      <Shape pts={[[60, 68], [18, 72], [6, 81], [18, 84], [60, 92]]} fill="#c3c0d4" sw={4} tension={0.4} />
+      <Ink d="M58,82 L18,82 L10,82 L20,85 L58,91Z" fill="#8f8ba6" sw={0} offset={false} />
+      <Line pts={[[56, 81], [14, 81]]} sw={2.6} jitter={0} />
+      <Line pts={[[52, 73], [24, 76]]} sw={2.4} color="#f4f2ff" jitter={0} />
+      {/* smug: the wind has lost */}
+      <Eye x={78} y={76} r={10} kind="sleepy" look={[-0.7, 0.2]} lid={CR.body} />
+      <Eye x={99} y={74} r={8} kind="sleepy" look={[-0.7, 0.2]} lid={CR.body} />
+      <Line pts={[[66, 64], [88, 66]]} sw={3.6} jitter={0} />
+      <Line pts={[[92, 64], [108, 62]]} sw={3.6} jitter={0} />
+      <Blush x={98} y={92} r={5} />
+      {/* the flat cap. stuck on with jam. it is staying */}
+      <Ink d="M56,58 Q58,32 88,30 Q118,30 122,54 Q90,48 56,58Z" fill="#c9a571" sw={3.8} />
+      <Ink d="M62,56 Q42,52 26,60 Q46,68 72,60Z" fill="#b48f5c" sw={3.4} />
+      {[[70, 50, 76, 34], [84, 50, 88, 31], [98, 49, 102, 32], [112, 51, 114, 38]].map(([a, b, c, d], i) => (
+        <Line key={'v' + i} pts={[[a, b], [c, d]]} sw={1.4} color="#7d5f3a" jitter={0} opacity={0.75} />
+      ))}
+      {[[62, 46, 118, 44], [68, 38, 112, 36]].map(([a, b, c, d], i) => (
+        <Line key={'h' + i} pts={[[a, b], [c, d]]} sw={1.4} color="#7d5f3a" jitter={0} opacity={0.75} />
+      ))}
+      <Blob cx={89} cy={31} rx={4} ry={3} fill="#c9a571" sw={2.4} />
+      {/* a fat smear of jam all round the band, dripping */}
+      <Ink d="M56,58 Q90,46 122,54 L122,60 Q90,52 58,64Z" fill={CR.jam} sw={2.4} offset={false} />
+      {[[64, 60, 10], [80, 56, 13], [98, 54, 9], [114, 56, 11]].map(([x, y, h], i) => (
+        <path key={i} d={`M${x - 3.4},${y} q0,${h} 3.4,${h} q3.4,0 3.4,-${h}Z`} fill={CR.jam} stroke={INK} strokeWidth={1.6} />
+      ))}
     </g>
-    {/* wing-tip fingers gripping the jar */}
-    <Shape pts={[[42, 132], [56, 128], [58, 140], [44, 146]]} fill={CR.wing} sw={3.4} />
-    {/* windswept head feathers */}
-    <Poly pts={[[106, 56], [150, 44], [126, 62], [156, 64], [122, 76], [104, 74]]} fill={CR.body} sw={3.4} />
-    {/* head, chin up into it */}
-    <Blob cx={86} cy={78} rx={32} ry={28} fill={CR.body} sketch />
-    {/* huge beak, straight into the gale */}
-    <Shape pts={[[60, 70], [16, 74], [8, 82], [18, 82], [60, 90]]} fill={CR.beak} tension={0.4} />
-    <Line pts={[[54, 80], [20, 80]]} sw={2.4} jitter={0} />
-    <Line pts={[[50, 74], [26, 76]]} sw={1.8} color="#a9a6bd" jitter={0} />
-    {/* smug: the wind has lost */}
-    <Eye x={78} y={76} r={10} kind="sleepy" look={[-0.7, 0.2]} lid={CR.body} />
-    <Eye x={99} y={74} r={8} kind="sleepy" look={[-0.7, 0.2]} lid={CR.body} />
-    <Line pts={[[66, 64], [88, 66]]} sw={3.6} jitter={0} />
-    <Line pts={[[92, 64], [108, 62]]} sw={3.6} jitter={0} />
-    <Line pts={[[60, 92], [70, 96], [80, 92]]} sw={3} jitter={0} />
-    <Blush x={98} y={92} r={5} />
-    {/* the flat cap. stuck on with jam. it is staying */}
-    <Ink d="M58,58 Q60,36 88,34 Q116,34 120,54 Q90,50 58,58Z" fill={CR.cap} sw={3.8} />
-    <Ink d="M64,56 Q44,54 30,62 Q48,68 72,60Z" fill={CR.cap} sw={3.4} />
-    <Line pts={[[74, 44], [106, 42]]} sw={1.5} jitter={0.4} opacity={0.6} />
-    <Blob cx={90} cy={36} rx={4} ry={3} fill={CR.cap} sw={2.4} />
-    {[[66, 57, 9], [86, 54, 12], [108, 53, 8], [117, 55, 6]].map(([x, y, h], i) => (
-      <path key={i} d={`M${x - 3},${y} q0,${h} 3,${h} q3,0 3,-${h}Z`} fill={CR.jam} stroke={INK} strokeWidth={1.6} />
-    ))}
+    {/* feathers ripping off and streaming away downwind */}
+    <LooseFeather x={184} y={170} rot={8} s={0.85} />
+    <LooseFeather x={160} y={186} rot={-4} s={0.7} />
+    <LooseFeather x={146} y={30} rot={-6} s={0.75} />
+    <Line pts={[[150, 166], [170, 164]]} sw={2} opacity={0.55} />
+    <Line pts={[[120, 186], [146, 184]]} sw={2} opacity={0.55} />
   </>
 );
 
@@ -292,16 +317,16 @@ const BT = { fur: '#9b7660', wing: '#7d5f52', web: '#b48f7c', pink: '#ffb3c1', b
 
 function shriekWing(s: 1 | -1) {
   const x = (v: number) => 100 + s * (v - 100);
-  const pts: P[] = [[82, 100], [50, 50], [4, 60], [14, 84], [0, 100], [20, 112], [8, 134], [34, 132], [36, 156], [60, 144], [82, 134]];
-  const fingers: P[][] = [[[74, 92], [14, 84]], [[74, 100], [20, 112]], [[76, 106], [34, 132]], [[80, 112], [60, 144]]];
+  const pts: P[] = [[82, 104], [56, 44], [8, 26], [16, 50], [0, 64], [20, 76], [8, 96], [32, 96], [34, 114], [58, 110], [80, 124]];
+  const fingers: P[][] = [[[74, 92], [16, 50]], [[74, 100], [20, 76]], [[76, 106], [32, 96]], [[80, 112], [58, 110]]];
   return (
     <g>
       <Poly pts={pts.map(([a, b]) => [x(a), b] as P)} fill={BT.web} sw={4} />
-      <Line pts={[[x(84), 100], [x(50), 52], [x(4), 62]]} sw={3.6} />
+      <Line pts={[[x(84), 104], [x(56), 46], [x(8), 28]]} sw={3.6} />
       {fingers.map((f, i) => (
         <Line key={i} pts={f.map(([a, b]) => [x(a), b] as P)} sw={2.2} jitter={0.3} />
       ))}
-      <Bolt x={x(6)} y={50} s={0.5} rot={s * -24} />
+      <Bolt x={x(10)} y={30} s={0.45} rot={s * -24} />
     </g>
   );
 }
@@ -345,15 +370,8 @@ const bat2: Recipe = ({ bare }) => (
     <Blob cx={100} cy={112} rx={6} ry={4} fill="#ff8aa8" sw={2} />
     <path d="M90,99 l3,7 l3,-7Z" fill="#fff" stroke={INK} strokeWidth={1.6} />
     <path d="M104,99 l3,7 l3,-7Z" fill="#fff" stroke={INK} strokeWidth={1.6} />
-    {/* sound waves, crackling */}
-    {[0, 1, 2].map((i) => (
-      <g key={i}>
-        <Spark pts={[[130 + i * 16, 102 - i * 4], [134 + i * 16, 92 - i * 8], [138 + i * 16, 106 + i * 2], [142 + i * 16, 94 - i * 8], [146 + i * 16, 104 + i * 4]]} sw={4.6} />
-        <Spark pts={[[70 - i * 16, 102 - i * 4], [66 - i * 16, 92 - i * 8], [62 - i * 16, 106 + i * 2], [58 - i * 16, 94 - i * 8], [54 - i * 16, 104 + i * 4]]} sw={4.6} />
-      </g>
-    ))}
     {/* mic on a stand, wired straight into the tram wires */}
-    <Cord pts={[[104, 186], [140, 178], [172, 150], [190, 100], [186, 50], [178, 34]]} sw={5} color="#55526a" />
+    <Cord pts={[[104, 186], [150, 188], [188, 178], [196, 130], [194, 70], [184, 38]]} sw={5} color="#55526a" />
     <Line pts={[[100, 188], [100, 140]]} sw={6} />
     <Line pts={[[100, 188], [100, 140]]} sw={2.4} color="#c9ced9" jitter={0} />
     <Line pts={[[84, 190], [100, 184], [116, 190]]} sw={4} />
@@ -361,7 +379,23 @@ const bat2: Recipe = ({ bare }) => (
     <Blob cx={100} cy={122} rx={9} ry={8} fill="#c9ced9" sw={3} />
     <Line pts={[[93, 120], [107, 120]]} sw={1.4} jitter={0} opacity={0.6} />
     <Line pts={[[94, 124], [106, 124]]} sw={1.4} jitter={0} opacity={0.6} />
-    <Txt x={156} y={176} s={20} rot={-8} fill="#fff04d">SKREE!</Txt>
+    {/* the sound waves, blasting out of the mic and down both sides, clear of the wings */}
+    {[0, 1, 2].map((i) => {
+      const r = 50 + i * 16;
+      const arc = (side: 1 | -1): P[] =>
+        Array.from({ length: 8 }, (_, k) => {
+          const a = ((20 + k * 6.5) * Math.PI) / 180;
+          const rr = r + (k % 2 ? 3.4 : -3.4);
+          return [100 + side * rr * Math.cos(a), 116 + rr * Math.sin(a)] as P;
+        });
+      return (
+        <g key={i} opacity={1 - i * 0.14}>
+          <Spark pts={arc(-1)} sw={4.6 - i * 0.5} />
+          <Spark pts={arc(1)} sw={4.6 - i * 0.5} />
+        </g>
+      );
+    })}
+    <Txt x={164} y={126} s={18} rot={-10} fill="#fff04d">SKREE!</Txt>
   </>
 );
 
@@ -668,33 +702,69 @@ const housemouse2: Recipe = ({ bare }) => (
 
 const DF = { body: '#ff7a45', scale: '#c4532a', tip: '#ffcf5a', wing: '#fff0e0', eye: '#4fc3b0', edge: '#ffc28a' };
 
+/** Offsets a centre line into a tapering outline (w0 wide at the start, w1 at the end). */
+function taper(c: P[], w0: number, w1: number): { outline: P[]; left: P[]; right: P[]; norms: P[] } {
+  const n = c.length;
+  const norms: P[] = c.map((_, i) => {
+    const [ax, ay] = c[Math.max(0, i - 1)];
+    const [bx, by] = c[Math.min(n - 1, i + 1)];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l = Math.hypot(dx, dy) || 1;
+    return [-dy / l, dx / l];
+  });
+  const half = (i: number) => (w0 + (w1 - w0) * (i / (n - 1))) / 2;
+  const left = c.map(([x, y], i) => [x + norms[i][0] * half(i), y + norms[i][1] * half(i)] as P);
+  const right = c.map(([x, y], i) => [x - norms[i][0] * half(i), y - norms[i][1] * half(i)] as P);
+  return { outline: [...left, ...right.slice().reverse()], left, right, norms };
+}
+
+const DF_TAIL: P[] = [[108, 100], [124, 118], [136, 138], [144, 158], [154, 174], [170, 182], [184, 178]];
+const DF_BODY = taper(DF_TAIL, 40, 12);
+
 const dragonfly2: Recipe = ({ bare }) => (
   <>
-    {!bare && <Ground x={100} y={192} w={120} />}
-    {/* four big wings, scorched at the tips */}
-    <GlassWing cx={150} cy={44} rx={50} ry={15} rot={-30} fill={DF.wing} edge={DF.edge} />
-    <GlassWing cx={156} cy={84} rx={44} ry={14} rot={6} fill={DF.wing} edge={DF.edge} />
+    {!bare && <Ground x={104} y={192} w={130} />}
+    {/* four huge wings, scorched at the tips */}
     <g transform="scale(-1 1) translate(-200 0)">
-      <GlassWing cx={140} cy={30} rx={32} ry={12} rot={-28} fill={DF.wing} edge={DF.edge} />
+      <GlassWing cx={142} cy={34} rx={44} ry={14} rot={-30} fill={DF.wing} edge={DF.edge} />
     </g>
-    {/* long tail with a spiky dragon ridge and a pilot-light tip */}
-    {[[126, 118], [138, 136], [146, 154], [156, 170]].map(([x, y], i) => (
-      <Poly key={i} pts={[[x - 4, y - 6], [x + 12, y - 10], [x + 6, y + 4]]} fill={DF.tip} sw={3} />
+    <GlassWing cx={148} cy={42} rx={58} ry={19} rot={-24} fill={DF.wing} edge={DF.edge} />
+    <GlassWing cx={154} cy={88} rx={46} ry={16} rot={10} fill={DF.wing} edge={DF.edge} />
+    {/* a ridge of dragon spikes all down the back of the tail */}
+    {DF_BODY.right.slice(1, -1).map(([x, y], i) => {
+      const [nx, ny] = DF_BODY.norms[i + 1];
+      const L = 17 - i * 1.8;
+      return <Poly key={i} pts={[[x - ny * 6 + nx * 2, y + nx * 6 + ny * 2], [x - nx * L - ny * 3, y - ny * L + nx * 3], [x + ny * 6 + nx * 2, y - nx * 6 + ny * 2]]} fill={DF.tip} sw={3} />;
+    })}
+    {/* the fat, armoured, segmented tail */}
+    <Shape pts={DF_BODY.outline} fill={DF.body} sw={4.2} tension={0.7} />
+    {DF_TAIL.slice(1, -1).map(([x, y], i) => {
+      const [nx, ny] = DF_BODY.norms[i + 1];
+      const h = (40 + (12 - 40) * ((i + 1) / (DF_TAIL.length - 1))) / 2;
+      return (
+        <g key={i}>
+          <Line pts={[[x + nx * h * 0.9, y + ny * h * 0.9], [x - ny * 3, y + nx * 3], [x - nx * h * 0.9, y - ny * h * 0.9]]} sw={2.4} jitter={0} />
+          <path d={`M${x - nx * h * 0.5 + ny * 5},${y - ny * h * 0.5 - nx * 5} q${-nx * 3},${-ny * 3} ${-ny * 6},${nx * 6}`} fill="none" stroke={DF.scale} strokeWidth={2.2} strokeLinecap="round" />
+          <path d={`M${x + nx * h * 0.3 + ny * 5},${y + ny * h * 0.3 - nx * 5} q${-nx * 3},${-ny * 3} ${-ny * 6},${nx * 6}`} fill="none" stroke={DF.scale} strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      );
+    })}
+    {/* pale belly plates down the underside */}
+    {DF_BODY.left.slice(1, -2).map(([x, y], i) => (
+      <Blob key={i} cx={x - DF_BODY.norms[i + 1][0] * 5} cy={y - DF_BODY.norms[i + 1][1] * 5} rx={5 - i * 0.6} ry={3.4 - i * 0.3} fill={DF.tip} sw={1.8} />
     ))}
-    <Ink d="M108,104 Q130,132 138,160 Q144,180 158,184 Q172,184 168,172 Q154,166 150,150 Q142,124 120,98Z" fill={DF.body} sketch />
-    {[[122, 122], [132, 140], [140, 158], [150, 174]].map(([x, y], i) => (
-      <Line key={i} pts={[[x - 7, y + 3], [x + 7, y - 3]]} sw={2.6} jitter={0} />
+    <Flame x={188} y={170} s={0.55} rot={70} />
+    {/* chunky scaled thorax */}
+    <Blob cx={106} cy={98} rx={30} ry={26} fill={DF.body} sketch />
+    {[[94, 88], [106, 85], [118, 88], [100, 100], [112, 100], [106, 112], [118, 111]].map(([x, y], i) => (
+      <path key={i} d={`M${x - 5},${y} q5,6 10,0`} fill="none" stroke={DF.scale} strokeWidth={2.4} strokeLinecap="round" />
     ))}
-    <Flame x={170} y={178} s={0.6} rot={70} />
-    {/* thorax with scales */}
-    <Blob cx={104} cy={98} rx={24} ry={21} fill={DF.body} sketch />
-    {[[96, 92], [108, 90], [102, 104], [114, 102]].map(([x, y], i) => (
-      <path key={i} d={`M${x - 4},${y} q4,5 8,0`} fill="none" stroke={DF.scale} strokeWidth={2.2} strokeLinecap="round" />
-    ))}
-    <GlassWing cx={60} cy={92} rx={36} ry={12} rot={-12} fill={DF.wing} edge={DF.edge} />
-    {/* legs holding the fryer basket */}
-    <Leg pts={[[96, 114], [88, 132], [78, 140]]} sw={4.6} />
-    <Leg pts={[[108, 116], [104, 136], [84, 146]]} sw={4.6} />
+    <Poly pts={[[96, 74], [102, 62], [108, 74]]} fill={DF.tip} sw={2.8} />
+    <Poly pts={[[110, 74], [118, 64], [122, 78]]} fill={DF.tip} sw={2.8} />
+    {/* stout clawed legs holding the fryer basket */}
+    <Leg pts={[[94, 118], [86, 134], [76, 140]]} sw={6} />
+    <Leg pts={[[108, 120], [104, 138], [84, 148]]} sw={6} />
     <Line pts={[[84, 144], [60, 150]]} sw={6} />
     <Line pts={[[84, 144], [60, 150]]} sw={2.4} color="#c9ced9" jitter={0} />
     {/* fish and chips, frying in mid-air */}
@@ -715,36 +785,40 @@ const dragonfly2: Recipe = ({ bare }) => (
     {[158, 168].map((y) => (
       <Line key={y} pts={[[14, y], [60, y]]} sw={1.6} jitter={0} opacity={0.7} />
     ))}
-    {/* the fire it fries with: straight out of its mouth */}
-    <Shape pts={[[50, 86], [62, 96], [60, 110], [66, 122], [54, 120], [50, 134], [40, 124], [30, 136], [26, 120], [14, 124], [22, 108], [32, 98]]} fill="#ff9f5a" sw={3.6} />
-    <Shape pts={[[48, 96], [54, 106], [52, 118], [44, 114], [38, 122], [32, 112], [38, 102]]} fill="#ffe066" sw={2.4} />
-    {/* head with horns and whopping goggle eyes */}
-    <Shape pts={[[50, 60], [36, 40], [26, 22], [44, 36], [62, 52]]} fill={DF.tip} sw={3.4} tension={0.5} />
-    <Shape pts={[[98, 54], [110, 34], [124, 20], [116, 40], [104, 62]]} fill={DF.tip} sw={3.4} tension={0.5} />
-    <Blob cx={74} cy={76} rx={28} ry={22} fill={DF.body} sketch />
-    <Blob cx={60} cy={60} rx={17} ry={16} fill={DF.eye} sw={3.6} />
-    <Blob cx={90} cy={58} rx={17} ry={16} fill={DF.eye} sw={3.6} />
-    <circle cx={57} cy={63} r={7} fill={INK} />
-    <circle cx={87} cy={61} r={7} fill={INK} />
-    <circle cx={55} cy={60} r={2.4} fill="#fff" />
-    <circle cx={85} cy={58} r={2.4} fill="#fff" />
+    {/* the fire it fries with: straight out of its jaws */}
+    <Shape pts={[[30, 100], [44, 106], [42, 118], [56, 126], [44, 130], [42, 142], [32, 132], [22, 142], [18, 126], [6, 128], [12, 114], [20, 104]]} fill="#ff9f5a" sw={3.6} />
+    <Shape pts={[[30, 108], [36, 116], [34, 126], [26, 122], [20, 128], [16, 118], [22, 110]]} fill="#ffe066" sw={2.4} />
+    {/* big swept-back dragon horns */}
+    <Shape pts={[[52, 56], [36, 40], [24, 18], [46, 32], [66, 50]]} fill={DF.tip} sw={3.6} tension={0.5} />
+    <Shape pts={[[96, 50], [112, 30], [134, 18], [122, 38], [104, 60]]} fill={DF.tip} sw={3.6} tension={0.5} />
+    <Line pts={[[40, 36], [48, 40]]} sw={1.6} color={DF.scale} jitter={0} />
+    <Line pts={[[118, 32], [112, 40]]} sw={1.6} color={DF.scale} jitter={0} />
+    {/* cheek frill */}
+    <Poly pts={[[96, 76], [118, 70], [108, 82], [120, 88], [100, 92]]} fill={DF.tip} sw={3} />
+    {/* bigger head with a proper dragon snout */}
+    <Blob cx={72} cy={78} rx={33} ry={26} fill={DF.body} sketch />
+    <Shape pts={[[52, 72], [30, 80], [18, 90], [22, 102], [42, 104], [62, 98]]} fill={DF.body} sw={3.8} tension={0.7} />
+    <circle cx={26} cy={88} r={2} fill={INK} />
+    <circle cx={33} cy={86} r={2} fill={INK} />
+    <path d="M68,88 q4,4 8,0 M76,96 q4,4 8,0" fill="none" stroke={DF.scale} strokeWidth={2.2} strokeLinecap="round" />
+    <Blob cx={58} cy={58} rx={18} ry={17} fill={DF.eye} sw={3.6} />
+    <Blob cx={90} cy={56} rx={18} ry={17} fill={DF.eye} sw={3.6} />
+    <circle cx={55} cy={61} r={7.4} fill={INK} />
+    <circle cx={87} cy={59} r={7.4} fill={INK} />
+    <circle cx={53} cy={58} r={2.6} fill="#fff" />
+    <circle cx={85} cy={56} r={2.6} fill="#fff" />
     {/* one fine eyebrow, one very singed eyebrow */}
-    <Line pts={[[92, 40], [106, 44]]} sw={3.6} />
-    <Line pts={[[44, 44], [48, 40], [52, 44], [56, 39], [60, 43]]} sw={2.4} smoothIt={false} jitter={0} />
-    <Line pts={[[50, 36], [46, 28], [52, 22], [48, 14]]} sw={2} opacity={0.5} />
+    <Line pts={[[90, 37], [106, 42]]} sw={3.6} />
+    <Line pts={[[40, 42], [44, 38], [48, 42], [52, 37], [56, 41]]} sw={2.4} smoothIt={false} jitter={0} />
+    <Line pts={[[46, 34], [42, 26], [48, 20]]} sw={2} opacity={0.5} />
     {/* paper chippy hat, perched between the horns */}
-    <Ink d="M64,40 L90,37 L87,14 L66,17Z" fill="#fff" sw={3.2} />
-    <Ink d="M64,40 L90,37 L89,31 L64,34Z" fill="#8fd3ff" sw={2.4} offset={false} />
-    {/* snout and grin with a fang */}
-    <Ink d="M48,84 Q56,98 76,94 Q62,92 48,84Z" fill="#5b2236" sw={3} offset={false} />
-    <path d="M66,93 l2,5 l3,-5Z" fill="#fff" stroke={INK} strokeWidth={1.4} />
-    <circle cx={50} cy={78} r={1.8} fill={INK} />
-    <Blush x={88} y={82} r={5} />
-    {!bare && (
-      <>
-        <Sparkle x={186} y={128} s={0.4} fill="#ffcf8a" />
-      </>
-    )}
+    <Ink d="M62,38 L88,35 L85,14 L64,17Z" fill="#fff" sw={3.2} />
+    <Ink d="M62,38 L88,35 L87,29 L62,32Z" fill="#8fd3ff" sw={2.4} offset={false} />
+    {/* toothy grin with fangs */}
+    <Ink d="M24,100 Q44,110 68,100 Q46,104 24,100Z" fill="#5b2236" sw={3} offset={false} />
+    <path d="M36,103 l2,5 l3,-5Z M54,103 l2,5 l3,-5Z" fill="#fff" stroke={INK} strokeWidth={1.4} />
+    <Blush x={90} y={84} r={5} />
+    {!bare && <Sparkle x={186} y={128} s={0.4} fill="#ffcf8a" />}
   </>
 );
 

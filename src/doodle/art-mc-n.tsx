@@ -9,8 +9,8 @@
 import type { ReactNode } from 'react';
 import type { Recipe } from './monsters';
 import type { Scene } from './scenekit';
-import { Blob, Blush, Bolt, Drop, Eye, Flame, Ground, INK, Ink, Leaf, Line, Mouth, Pebble, Poly, Scribble, Shape, Sparkle, Stub, Ticks, Wisp, Wing, blob, smooth, usePen } from './parts';
-import { Bricks, Cloud, Flower, Rain, Ripples } from './scenekit';
+import { Blob, Blush, Bolt, Drop, Eye, Flame, Ground, INK, Ink, Leaf, Line, Mouth, Pebble, Poly, Scribble, Shape, Sparkle, Stub, Ticks, Wisp, blob, smooth, usePen } from './parts';
+import { Bricks, Flower, Rain, Ripples } from './scenekit';
 
 type P = [number, number];
 
@@ -415,6 +415,31 @@ function RockArm({ pts, fist, dark }: { pts: P[]; fist: P; dark?: boolean }) {
   );
 }
 
+/** The folded wing as a stack of cracked roof slates, longest at the bottom, fanning back from the shoulder. */
+function SlateWing() {
+  const slabs: { a: number; L: number; fill: string }[] = [
+    { a: 170, L: 64, fill: '#555c70' },
+    { a: 158, L: 60, fill: '#646b80' },
+    { a: 146, L: 54, fill: '#555c70' },
+    { a: 134, L: 46, fill: '#646b80' },
+  ];
+  return (
+    <g>
+      {slabs.map(({ a, L, fill }, i) => (
+        <g key={i} transform={`translate(${96 - i * 2} ${104 + i * 4}) rotate(${a})`}>
+          <Poly pts={[[0, -7], [L - 10, -8], [L, -1], [L - 6, 7], [0, 7]]} fill={fill} sw={3} />
+          <Line pts={[[6, -4.5], [L - 12, -5.5]]} sw={1.8} color="#9ea6bb" jitter={0} />
+          <Line pts={[[L * 0.45, -7], [L * 0.52, -1], [L * 0.48, 4]]} sw={1.4} jitter={0} smoothIt={false} opacity={0.7} />
+        </g>
+      ))}
+      {/* the covert slab over the shoulder */}
+      <Poly pts={[[104, 104], [96, 96], [70, 102], [56, 114], [62, 126], [90, 124], [106, 116]]} fill="#7a8297" sw={3.4} />
+      <Line pts={[[66, 112], [94, 104]]} sw={1.6} color="#d4d9e4" jitter={0} />
+      <Line pts={[[82, 108], [86, 116], [80, 122]]} sw={1.4} jitter={0} smoothIt={false} opacity={0.7} />
+    </g>
+  );
+}
+
 const woodpigeon2: Recipe = ({ bare }) => (
   <>
     {!bare && <Ground x={100} y={190} w={150} />}
@@ -438,8 +463,8 @@ const woodpigeon2: Recipe = ({ bare }) => (
     <Blob cx={98} cy={120} rx={60} ry={52} n={8} wob={0.08} fill={WP.grout} sketch />
     <Cobbles cx={98} cy={120} rx={60} ry={52} chest={[128, 126, 32]} />
     <Blob cx={98} cy={120} rx={60} ry={52} n={8} wob={0.08} fill="none" />
-    {/* slate wing */}
-    <Wing cx={72} cy={124} rx={34} ry={18} rot={16} fill={WP.dark} feathers={3} />
+    {/* slate wing: overlapping roof-slate flight feathers under a big covert slab */}
+    <SlateWing />
     {/* moss in the cracks, a weed on the shoulder */}
     <Blob cx={140} cy={156} rx={7} ry={3.4} fill="#9be38f" sw={2.2} />
     <Leaf x={68} y={74} s={0.7} rot={-60} />
@@ -486,77 +511,103 @@ function Sign({ x, y, w, text, dir }: { x: number; y: number; w: number; text: s
   );
 }
 
+/** A big digging paw with long pale claws, pointing along +x from 0,0. */
+function DigPaw({ x, y, rot, s = 1 }: { x: number; y: number; rot: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      {[-9, -3, 3, 9].map((k, i) => (
+        <Poly key={i} pts={[[10, k - 3.4], [30 - Math.abs(k) * 0.5, k + 1], [10, k + 3.4]]} fill="#fffaf0" sw={2.4} />
+      ))}
+      <Shape pts={[[-16, -10], [4, -14], [16, -8], [16, 8], [4, 14], [-16, 10]]} fill={ML.paw} sw={3.6} tension={0.6} />
+      <Line pts={[[0, -6], [6, 0], [0, 6]]} sw={1.8} jitter={0} opacity={0.6} smoothIt={false} />
+    </g>
+  );
+}
+
 const mole2: Recipe = ({ bare }) => (
   <>
-    {!bare && <Ground x={100} y={190} w={160} />}
+    {!bare && <Ground x={100} y={192} w={170} />}
     {/* the signpost of everywhere it's already been */}
-    <Line pts={[[18, 16], [18, 176]]} sw={7} jitter={0.3} />
-    <Line pts={[[18, 16], [18, 176]]} sw={3.4} color="#c69a5e" jitter={0} />
+    <Line pts={[[18, 16], [18, 180]]} sw={7} jitter={0.3} />
+    <Line pts={[[18, 16], [18, 180]]} sw={3.4} color="#c69a5e" jitter={0} />
     <Sign x={18} y={24} w={42} text="SALFORD" dir={1} />
     <Sign x={18} y={39} w={38} text="BOLTON" dir={1} />
     <Sign x={18} y={54} w={36} text="WIGAN" dir={1} />
-    {/* bursting out of a crater */}
-    <Shape pts={[[8, 190], [24, 166], [60, 154], [136, 154], [176, 164], [194, 190]]} fill="#a47c5b" tension={0.8} />
-    <Scribble x={28} y={174} w={26} h={8} color="#6e4f37" opacity={0.6} rot={-10} />
-    <Scribble x={150} y={174} w={24} h={8} color="#6e4f37" opacity={0.6} rot={10} />
-    {/* velvet body, leaning into the dig */}
-    <Blob cx={100} cy={120} rx={50} ry={52} fill={ML.fur} sketch rot={-8} />
-    <Patch d={blob(104, 146, 28, 20)} fill={ML.belly} />
-    <Scribble x={62} y={110} w={18} h={10} n={4} color="#2f2a3a" opacity={0.5} rot={70} />
-    {/* back paw braced on the ground */}
-    <Shape pts={[[66, 150], [44, 148], [34, 160], [42, 172], [62, 172], [74, 162]]} fill={ML.paw} tension={0.6} />
-    {[[36, 162], [40, 170]].map(([x, y], i) => (
-      <Poly key={i} pts={[[x + 2, y - 3], [x - 8, y], [x + 2, y + 3]]} fill="#fffaf0" sw={2.2} />
-    ))}
-    {/* bigger mining helmet, lamp blazing */}
-    <Patch d="M134,52 L198,24 L198,76Z" fill="#fff6b0" opacity={0.5} />
-    <Ink d="M62,82 Q60,40 100,36 Q142,38 144,78 Z" fill={ML.helmet} sketch />
-    <Line pts={[[56, 82], [150, 76]]} sw={7} jitter={0.4} />
-    <Line pts={[[58, 82], [148, 76]]} sw={3} color={ML.helmet} jitter={0} />
-    <Line pts={[[100, 38], [102, 76]]} sw={2} jitter={0} opacity={0.5} />
-    <Blob cx={132} cy={56} rx={11} ry={10} fill="#fffbe0" sw={3.2} />
-    <circle cx={132} cy={56} r={4.6} fill="#fff36b" />
-    {/* specs */}
-    <circle cx={98} cy={98} r={11} fill="#eef6ff" stroke={INK} strokeWidth={3.4} />
-    <circle cx={124} cy={96} r={10} fill="#eef6ff" stroke={INK} strokeWidth={3.4} />
-    <Line pts={[[109, 97], [114, 96]]} sw={3} jitter={0} />
-    <Line pts={[[87, 96], [70, 92]]} sw={3} jitter={0} />
-    <Eye x={100} y={99} r={6} kind="dot" look={[0.6, 0.2]} />
-    <Eye x={126} y={97} r={5.5} kind="dot" look={[0.6, 0.2]} />
-    <Line pts={[[88, 84], [106, 88]]} sw={3.6} jitter={0.3} />
-    <Line pts={[[116, 86], [132, 84]]} sw={3.2} jitter={0.3} />
-    {/* spin lines behind the drill */}
-    <Line pts={[[148, 84], [166, 80], [182, 86]]} sw={2.4} opacity={0.6} />
-    <Line pts={[[148, 150], [166, 154], [182, 146]]} sw={2.4} opacity={0.6} />
-    {/* the drill nose */}
-    <Ink d="M142,92 L198,118 L142,144Z" fill={ML.steel} sketch />
-    {[154, 166, 178, 190].map((x) => {
-      const h = 26 * (1 - (x - 142) / 56);
-      return <Line key={x} pts={[[x - 7, 118 - h], [x + 5, 118 + h]]} sw={2.6} color={ML.steelDark} jitter={0} />;
-    })}
-    <Ink d="M142,92 L198,118 L142,144Z" fill="none" sw={3.8} />
-    <Patch d="M148,100 L184,114 L148,106Z" fill="#fff" opacity={0.75} />
-    {/* the pink star snout is the chuck now */}
-    <Blob cx={138} cy={118} rx={11} ry={18} fill={ML.snout} sw={3.6} />
-    <ellipse cx={136} cy={110} rx={2} ry={2.8} fill={INK} />
-    <ellipse cx={136} cy={126} rx={2} ry={2.8} fill={INK} />
-    <Line pts={[[124, 112], [106, 108]]} sw={1.8} jitter={0} />
-    <Line pts={[[124, 120], [104, 122]]} sw={1.8} jitter={0} />
-    <Mouth x={118} y={136} w={16} kind="teeth" />
-    <Blush x={90} y={118} r={5} />
-    <Ticks x={198} y={118} r={6} n={3} from={-60} to={60} len={8} />
-    <Pebble x={186} y={156} r={6} fill="#a47c5b" />
-    <Pebble x={194} y={142} r={4} fill="#d8c39d" />
-    <Pebble x={190} y={90} r={4.5} fill="#a47c5b" />
-    {/* front shovel paw gripping the drill handle */}
-    <Shape pts={[[116, 156], [134, 144], [156, 146], [164, 158], [156, 170], [132, 172]]} fill={ML.paw} tension={0.6} />
-    {[[162, 152], [166, 160], [162, 168]].map(([x, y], i) => (
-      <Poly key={i} pts={[[x - 2, y - 3], [x + 8, y], [x - 2, y + 3]]} fill="#fffaf0" sw={2.2} />
-    ))}
+    {/* the hole it is erupting out of */}
+    <Ink d={blob(62, 170, 46, 14, { wob: 0.06 })} fill="#3a2a22" sw={3.4} />
+    {/* dirt spraying up behind it */}
     {!bare && (
       <>
-        <Pebble x={76} y={20} r={4} fill="#e3c89a" />
-        <Sparkle x={186} y={176} s={0.4} />
+        <Line pts={[[34, 150], [26, 118]]} sw={2.2} opacity={0.55} />
+        <Line pts={[[50, 144], [46, 104]]} sw={2.2} opacity={0.55} />
+      </>
+    )}
+    <Pebble x={30} y={108} r={5} fill="#a47c5b" />
+    <Pebble x={52} y={92} r={6.5} fill="#8a6447" />
+    <Pebble x={72} y={76} r={4} fill="#d8c39d" />
+    <Pebble x={40} y={132} r={4} fill="#d8c39d" />
+    {/* helmet-lamp beam, blazing ahead of the drill */}
+    <Patch d="M136,62 L206,20 L206,74Z" fill="#fff6b0" opacity={0.55} />
+    {/* side-on, charging up out of the ground at full tilt */}
+    <Blob cx={88} cy={130} rx={54} ry={38} rot={-20} fill={ML.fur} sketch />
+    <Patch d={blob(98, 148, 30, 12, { rot: -20 })} fill={ML.belly} />
+    <Scribble x={60} y={130} w={22} h={8} n={5} color="#2f2a3a" opacity={0.5} rot={-20} />
+    <Scribble x={84} y={108} w={18} h={7} n={4} color="#2f2a3a" opacity={0.45} rot={-20} />
+    {/* stubby tail flicking up */}
+    <Line pts={[[40, 152], [30, 154], [24, 148]]} sw={4.4} />
+    {/* back claw dug in at the lip of the hole */}
+    <DigPaw x={88} y={164} rot={8} s={0.85} />
+    {/* the lip of the hole, with the rear end still in it */}
+    <Shape pts={[[-6, 198], [-6, 172], [12, 164], [34, 168], [52, 176], [80, 178], [104, 172], [124, 182], [116, 198]]} fill="#a47c5b" tension={0.8} />
+    <Scribble x={36} y={184} w={30} h={8} color="#6e4f37" opacity={0.6} rot={-6} />
+    <Pebble x={110} y={186} r={6} fill="#d8c39d" />
+    {/* head, helmet and specs, side-on */}
+    <g transform="translate(120 104) rotate(-18)">
+      <Blob cx={0} cy={0} rx={32} ry={27} fill={ML.fur} sketch />
+      {/* bigger mining helmet, lamp at the front */}
+      <Ink d="M-30,-10 Q-30,-46 2,-46 Q32,-44 32,-12 Z" fill={ML.helmet} sketch />
+      <Line pts={[[-34, -10], [42, -14]]} sw={7} jitter={0.4} />
+      <Line pts={[[-32, -10], [40, -14]]} sw={3} color={ML.helmet} jitter={0} />
+      <Line pts={[[0, -44], [2, -14]]} sw={2} jitter={0} opacity={0.5} />
+      <Blob cx={26} cy={-28} rx={9} ry={10} fill="#fffbe0" sw={3.2} />
+      <circle cx={27} cy={-28} r={4.4} fill="#fff36b" />
+      {/* specs: near lens, the far one peeking over the snout, arm back to the ear */}
+      <circle cx={28} cy={2} r={7} fill="#eef6ff" stroke={INK} strokeWidth={3} />
+      <Line pts={[[-10, -2], [-22, -4]]} sw={3} jitter={0} />
+      <circle cx={8} cy={0} r={11.5} fill="#eef6ff" stroke={INK} strokeWidth={3.4} />
+      <Line pts={[[19, 1], [21, 1]]} sw={3} jitter={0} />
+      <Eye x={10} y={1} r={6.2} kind="dot" look={[0.7, 0]} />
+      <Line pts={[[-4, -11], [16, -10]]} sw={3.8} jitter={0.3} />
+      <Mouth x={14} y={18} w={16} kind="teeth" />
+      <Blush x={-8} y={14} r={5} />
+    </g>
+    {/* the pink star snout is the chuck now... */}
+    <Blob cx={144} cy={96} rx={9} ry={27} rot={-15} fill={ML.snout} sw={3.6} />
+    {/* ...and a huge drill IS the nose */}
+    <Ink d="M146,68 L198,84 L158,124Z" fill={ML.steel} sketch />
+    {[0.16, 0.34, 0.52, 0.7, 0.86].map((t, i) => {
+      const ax = 146 + (198 - 146) * t;
+      const ay = 68 + (84 - 68) * t;
+      const bx = 158 + (198 - 158) * t;
+      const by = 124 + (84 - 124) * t;
+      return <Line key={i} pts={[[ax, ay], [bx + 7, by - 4]]} sw={3} color={ML.steelDark} jitter={0} />;
+    })}
+    <Ink d="M146,68 L198,84 L158,124Z" fill="none" sw={4} />
+    <Patch d="M152,76 L186,84 L156,96Z" fill="#fff" opacity={0.7} />
+    {/* spin lines round the drill */}
+    <Line pts={[[146, 58], [166, 56], [186, 66]]} sw={2.6} opacity={0.65} />
+    <Line pts={[[166, 130], [184, 122], [196, 104]]} sw={2.6} opacity={0.65} />
+    {!bare && <Ticks x={198} y={84} r={5} n={3} from={-70} to={50} len={7} />}
+    {/* rubble off the drill bit */}
+    <Pebble x={190} y={140} r={5} fill="#a47c5b" />
+    <Pebble x={178} y={40} r={4} fill="#d8c39d" />
+    {/* front claws reaching forward, clawing at the air */}
+    <Ink d={tube([[110, 150], [126, 150], [140, 146]], 16, 13)} fill={ML.fur} sw={3.6} />
+    <DigPaw x={142} y={146} rot={-8} s={1.1} />
+    {!bare && (
+      <>
+        <Pebble x={86} y={22} r={4} fill="#e3c89a" />
+        <Sparkle x={160} y={170} s={0.4} />
       </>
     )}
   </>
@@ -577,80 +628,107 @@ function Splash({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   );
 }
 
+/** A little umbrella hat on an elastic chin strap, tilted on the head. */
+function BrollyHat({ x, y, rot = 0 }: { x: number; y: number; rot?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <Line pts={[[0, -14], [0, 6]]} sw={2.6} jitter={0} />
+      <Ink d="M-20,-12 Q-18,-30 0,-31 Q18,-30 20,-12 Q15,-16 10,-12 Q5,-16 0,-12 Q-5,-16 -10,-12 Q-15,-16 -20,-12Z" fill="#ff6b6b" sw={3} />
+      <Ink d="M-10,-12 Q-8,-28 0,-31 Q-2,-20 0,-12 Q-5,-16 -10,-12Z" fill="#fff3b0" sw={2} offset={false} />
+      <Ink d="M10,-12 Q8,-28 0,-31 Q2,-20 0,-12 Q5,-16 10,-12Z" fill="#fff3b0" sw={2} offset={false} />
+      <circle cx={0} cy={-32} r={2.2} fill={INK} />
+    </g>
+  );
+}
+
 const commonfrog2: Recipe = ({ bare }) => (
   <>
-    {/* the storm it croaked up */}
-    <Cloud x={62} y={40} s={1.15} fill={FR.storm} />
-    <Cloud x={138} y={38} s={1.2} fill="#8796b1" />
-    <Cloud x={100} y={46} s={0.9} fill={FR.storm} />
-    {[[40, 58], [62, 60], [84, 62], [118, 62], [140, 60], [162, 58]].map(([x, y], i) => (
-      <Line key={i} pts={[[x, y], [x - 4, y + 14]]} sw={2.4} jitter={0} />
+    {/* the storm it croaked up: a great bruised thundercloud across the top */}
+    <Ink d="M-6,44 C-14,30 0,16 16,22 C18,8 42,4 54,16 C62,2 92,0 102,14 C112,0 142,2 148,18 C160,6 186,10 186,28 C204,26 210,46 196,50 L-6,50Z" fill="#8796b1" sw={3.6} />
+    <Ink d="M4,48 C8,38 22,36 30,42 C38,32 58,32 64,42 C74,34 92,36 96,44 C108,34 128,36 134,44 C144,36 164,38 170,46 C180,40 196,42 198,50Z" fill="#6f7d99" sw={2.6} offset={false} />
+    {/* rain pouring down out of it, in sheets */}
+    <Rain x0={4} x1={196} y0={54} y1={176} n={bare ? 18 : 30} len={13} seed={5} />
+    {[8, 22, 150, 166, 182, 196].map((x, i) => (
+      <Line key={i} pts={[[x, 56 + (i % 3) * 6], [x - 10, 168 - (i % 2) * 14]]} sw={2.6} color="#4f8fd6" jitter={0} opacity={0.8} />
     ))}
-    <Rain x0={16} x1={186} y0={62} y1={170} n={bare ? 14 : 26} len={11} seed={3} />
-    <Drop x={30} y={96} s={0.6} />
-    <Drop x={176} y={104} s={0.55} />
+    {[[14, 100], [188, 96], [30, 152], [176, 140]].map(([x, y], i) => (
+      <Drop key={i} x={x} y={y} s={0.5} />
+    ))}
+    <Bolt x={14} y={70} s={0.7} rot={14} />
+    <Bolt x={188} y={72} s={0.65} rot={-12} />
     {/* the puddle, now a pond */}
-    <Ink d={blob(100, 180, 94, 13, { wob: 0.08 })} fill="#8fd3ff" sw={3.2} />
-    <Ripples pts={[[22, 182], [156, 178], [96, 186]]} />
-    <Splash x={30} y={178} />
-    <Splash x={172} y={180} s={0.9} />
-    {/* folded back legs */}
+    <Ink d={blob(100, 182, 96, 12, { wob: 0.08 })} fill="#8fd3ff" sw={3.2} />
+    <Ripples pts={[[18, 184], [168, 180], [100, 190]]} />
+    <Splash x={22} y={180} />
+    <Splash x={180} y={182} s={0.9} />
+    {/* standing up tall on its back legs */}
     {[-1, 1].map((s) => {
       const X = (x: number) => 100 + s * (x - 100);
       return (
         <g key={s}>
-          <Shape pts={[[X(64), 140], [X(26), 144], [X(18), 168], [X(44), 180], [X(72), 174]]} fill={FR.leg} />
-          <Shape pts={[[X(44), 178], [X(16), 180], [X(8), 188], [X(26), 186], [X(32), 192], [X(46), 186]]} fill={FR.leg} sw={3.4} />
-          <Scribble x={X(44) - 9} y={154} w={18} h={8} n={4} color="#3f7d3a" opacity={0.5} />
+          <Ink d={tube([[X(84), 150], [X(60), 156], [X(50), 168]], 22, 14)} fill={FR.leg} sw={3.8} />
+          <Ink d={tube([[X(50), 168], [X(66), 176], [X(76), 182]], 14, 9)} fill={FR.leg} sw={3.6} />
+          <Shape pts={[[X(76), 180], [X(56), 184], [X(48), 192], [X(62), 189], [X(68), 194], [X(76), 189], [X(84), 192], [X(84), 184]]} fill={FR.leg} sw={3.2} />
+          <Scribble x={X(62) - 8} y={158} w={16} h={7} n={4} color="#3f7d3a" opacity={0.5} />
         </g>
       );
     })}
-    {/* body */}
-    <Blob cx={100} cy={150} rx={48} ry={34} fill={FR.skin} sketch />
-    <Patch d={blob(100, 164, 28, 16)} fill={FR.belly} />
-    {[[64, 136], [138, 134], [130, 160]].map(([x, y], i) => (
-      <Blob key={i} cx={x} cy={y} rx={5.5} ry={4.5} fill={FR.spot} sw={2.2} />
+    {/* tall pear-shaped body */}
+    <Blob cx={100} cy={132} rx={34} ry={36} fill={FR.skin} sketch />
+    <Patch d={blob(100, 150, 20, 14)} fill="#c9ec9f" />
+    {[[74, 120], [126, 118], [122, 148], [78, 150]].map(([x, y], i) => (
+      <Blob key={i} cx={x} cy={y} rx={5} ry={4.2} fill={FR.spot} sw={2.2} />
     ))}
-    {/* arms flung up, conducting the weather */}
+    {/* arms flung right up into the cloud, summoning */}
     {[-1, 1].map((s) => {
       const X = (x: number) => 100 + s * (x - 100);
       return (
         <g key={s}>
-          <Ink d={tube([[X(66), 138], [X(44), 120], [X(32), 94]], 14, 9)} fill={FR.leg} sw={4} />
-          {[-12, 0, 12].map((a) => (
-            <Line key={a} pts={[[X(32), 94], [X(32) + s * (a * 0.5 - 2), 80 + Math.abs(a) * 0.3]]} sw={4.6} />
+          <Ink d={tube([[X(74), 116], [X(50), 100], [X(36), 74], [X(32), 60]], 15, 9)} fill={FR.leg} sw={4} />
+          {[-14, 0, 14].map((a) => (
+            <Line key={a} pts={[[X(32), 60], [X(32) + s * (a * 0.55 - 2), 46 + Math.abs(a) * 0.3]]} sw={4.6} />
           ))}
-          <Shape pts={[[X(24), 86], [X(30), 74], [X(38), 76], [X(40), 90]]} fill={FR.leg} sw={2.6} />
-          {[-12, 0, 12].map((a) => (
-            <circle key={a} cx={X(32) + s * (a * 0.5 - 2)} cy={80 + Math.abs(a) * 0.3} r={2.8} fill={FR.leg} stroke={INK} strokeWidth={1.8} />
+          {[-14, 0, 14].map((a) => (
+            <circle key={a} cx={X(32) + s * (a * 0.55 - 2)} cy={46 + Math.abs(a) * 0.3} r={3} fill={FR.leg} stroke={INK} strokeWidth={1.8} />
           ))}
+          <Swish x={X(32)} y={52} s={s as 1 | -1} />
         </g>
       );
     })}
-    {/* the throat sac, blown up to bursting */}
-    <Blob cx={100} cy={128} rx={30} ry={20} fill={FR.sac} sw={3.8} />
-    <Patch d={blob(88, 122, 8, 5)} fill="#fff" opacity={0.85} />
+    {/* the throat sac, blown up HUGE */}
+    <Blob cx={100} cy={112} rx={36} ry={28} fill="#fff6d0" sw={4} />
+    <Patch d={blob(84, 104, 11, 6, { rot: -30 })} fill="#fff" opacity={0.95} />
+    <circle cx={97} cy={98} r={2.6} fill="#fff" />
+    <path d="M118,104 q6,8 4,18 M110,124 q-8,4 -16,2" fill="none" stroke="#e3cf8a" strokeWidth={2} strokeLinecap="round" />
     {/* wide head, eyes up at the clouds */}
-    <Blob cx={100} cy={98} rx={52} ry={26} fill={FR.skin} sketch />
-    <Blob cx={74} cy={76} rx={17} ry={15} fill={FR.skin} />
-    <Blob cx={126} cy={76} rx={17} ry={15} fill={FR.skin} />
-    <Patch d="M54,90 Q68,96 74,108 Q60,108 50,98Z" fill={FR.mask} />
-    <Patch d="M146,90 Q132,96 126,108 Q140,108 150,98Z" fill={FR.mask} />
-    <Eye x={74} y={76} r={11} kind="googly" look={[0.1, -0.8]} />
-    <Eye x={126} y={76} r={11} kind="googly" look={[-0.1, -0.8]} />
-    <Ink d="M70,104 Q100,122 130,104 Q100,112 70,104Z" fill="#5b2236" sw={3.4} offset={false} />
-    <Blush x={58} y={110} r={6} />
-    <Blush x={142} y={110} r={6} />
+    <Blob cx={100} cy={82} rx={42} ry={20} fill={FR.skin} sketch />
+    <Blob cx={80} cy={66} rx={14} ry={13} fill={FR.skin} />
+    <Blob cx={120} cy={66} rx={14} ry={13} fill={FR.skin} />
+    <Patch d="M60,76 Q72,80 78,92 Q66,92 58,84Z" fill={FR.mask} />
+    <Patch d="M140,76 Q128,80 122,92 Q134,92 142,84Z" fill={FR.mask} />
+    <Eye x={80} y={66} r={9.5} kind="googly" look={[0.1, -0.8]} />
+    <Eye x={120} y={66} r={9.5} kind="googly" look={[-0.1, -0.8]} />
+    <Ink d="M76,88 Q100,100 124,88 Q100,94 76,88Z" fill="#5b2236" sw={3} offset={false} />
+    <Blush x={66} y={92} r={5} />
+    <Blush x={134} y={92} r={5} />
+    {/* the little brolly hat, which is doing nothing */}
+    <BrollyHat x={100} y={64} rot={-8} />
     {/* CROAK */}
-    <Ticks x={100} y={128} r={34} n={3} from={150} to={210} len={8} />
-    <Ticks x={100} y={128} r={34} n={3} from={-30} to={30} len={8} />
-    {!bare && (
-      <>
-        <Scrawl x={100} y={70} size={10} text="CROAK!" rot={-4} />
-      </>
-    )}
+    <Ticks x={100} y={112} r={38} n={3} from={150} to={205} len={8} />
+    <Ticks x={100} y={112} r={38} n={3} from={-25} to={30} len={8} />
+    {!bare && <Scrawl x={34} y={140} size={11} text="CROAK!" rot={-10} />}
   </>
 );
+
+/** Little magic swirls coming off a summoning hand (s mirrors them). */
+function Swish({ x, y, s }: { x: number; y: number; s: 1 | -1 }) {
+  return (
+    <>
+      <Line pts={[[x - s * 10, y + 8], [x - s * 16, y - 2], [x - s * 12, y - 10]]} sw={2} opacity={0.6} />
+      <Line pts={[[x + s * 10, y + 10], [x + s * 18, y + 2]]} sw={2} opacity={0.6} />
+    </>
+  );
+}
 
 // ───────────────────────────── 279 DADDY LONG HAUNT · crane fly · spook
 
@@ -730,70 +808,107 @@ const cranefly2: Recipe = ({ bare }) => (
 
 const GS = { shell: '#a98ef0', teal: '#5fd3c6', pink: '#ff8ac0', foot: '#d8ccb8', grass: '#7fbf6a', soil: '#8a6447' };
 
+/** A cabbage. */
+function Cabbage({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <Blob cx={0} cy={0} rx={7} ry={5.6} fill="#9be38f" sw={2.2} />
+      <Line pts={[[-3, -3], [0, 2], [3, -3]]} sw={1.4} jitter={0} opacity={0.6} />
+    </g>
+  );
+}
+
 const gardensnail2: Recipe = ({ bare }) => {
   const cx = 84;
-  const cy = 128;
+  const cy = 124;
   const spiral: P[] = [];
   for (let i = 0; i < 30; i++) {
     const a = 2.4 + i * 0.42;
-    const r = 50 - i * 1.6;
-    spiral.push([cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r * 0.92]);
+    const r = 50 - i * 1.62;
+    spiral.push([cx + 2 + Math.cos(a) * r * 1.2, cy + 14 + Math.sin(a) * r * 0.8]);
   }
+  /** Height of the top of the shell at x (the allotment's ground line). */
+  const top = (x: number) => cy - 56 * Math.sqrt(Math.max(0, 1 - ((x - cx) / 76) ** 2));
   return (
     <>
-      {!bare && <Ground x={100} y={188} w={180} />}
-      {/* speed lines. it is going flat out. */}
-      <Line pts={[[4, 160], [22, 160]]} sw={2.4} opacity={0.5} jitter={0} />
-      <Line pts={[[2, 172], [18, 172]]} sw={2.4} opacity={0.5} jitter={0} />
-      {/* long slimy foot */}
-      <Ink d="M20,180 Q26,168 100,168 Q148,166 158,140 Q162,118 176,110 Q196,104 194,126 Q192,152 172,174 Q158,188 104,188 Q30,190 20,180Z" fill={GS.foot} sketch />
-      <Scribble x={62} y={178} w={44} h={6} n={8} color="#a3967f" opacity={0.6} rot={0} />
+      {!bare && <Ground x={100} y={190} w={190} />}
+      {/* speed lines and dust. it is going flat out. */}
+      <Line pts={[[0, 166], [14, 166]]} sw={2.6} opacity={0.55} jitter={0} />
+      <Line pts={[[0, 178], [10, 178]]} sw={2.6} opacity={0.55} jitter={0} />
+      <Line pts={[[0, 60], [12, 60]]} sw={2.4} opacity={0.5} jitter={0} />
+      <Line pts={[[0, 84], [8, 84]]} sw={2.4} opacity={0.5} jitter={0} />
+      {/* long slimy foot, stretched and straining */}
+      <Ink d="M4,184 Q8,170 96,170 Q148,168 156,140 Q160,112 176,106 Q198,102 196,126 Q194,156 174,176 Q160,190 104,190 Q12,192 4,184Z" fill={GS.foot} sketch />
+      <Scribble x={44} y={182} w={56} h={6} n={10} color="#a3967f" opacity={0.6} rot={0} />
+      <Line pts={[[150, 166], [158, 158]]} sw={1.8} jitter={0} opacity={0.5} />
+      <Line pts={[[142, 170], [150, 162]]} sw={1.8} jitter={0} opacity={0.5} />
       {/* eye stalks, one with the shopping */}
-      <Line pts={[[174, 112], [166, 90], [162, 74]]} sw={4.4} />
-      <Line pts={[[186, 112], [192, 90], [194, 78]]} sw={4.4} />
-      <Eye x={162} y={70} r={9} kind="googly" look={[0.4, 0.3]} />
-      <Eye x={194} y={74} r={8} kind="googly" look={[-0.2, 0.3]} />
-      <Ink d="M164,98 Q172,86 180,98" fill="none" sw={2.4} offset={false} />
-      <Ink d="M160,98 L184,98 L182,120 L162,120Z" fill="#ffffff" sw={2.8} />
-      <Scrawl x={172} y={113} size={7} text="SHOP" />
-      <Mouth x={184} y={138} w={12} kind="grin" />
-      <Blush x={172} y={134} r={4} />
-      {/* shell suit, bigger, in a proper spiral */}
-      <Blob cx={cx} cy={cy + 4} rx={56} ry={52} fill={GS.shell} sketch />
-      <Patch d="M38,112 Q56,84 90,84 Q120,88 130,112 Q110,100 86,102 Q60,102 38,112Z" fill={GS.teal} />
-      <Patch d="M34,148 Q44,172 82,178 Q118,176 134,150 Q112,164 84,164 Q56,162 34,148Z" fill={GS.pink} />
-      <Line pts={spiral} sw={3.4} jitter={0} />
-      {/* ...with a whole allotment on top */}
-      <Ink d="M30,102 Q44,74 84,72 Q124,72 140,100 Q112,86 84,86 Q54,86 30,102Z" fill={GS.soil} sw={3.2} />
-      <Ink d="M30,100 Q44,72 84,70 Q124,70 140,98 Q124,82 84,80 Q48,80 30,100Z" fill={GS.grass} sw={2.6} offset={false} />
+      <Line pts={[[172, 108], [166, 86], [164, 70]]} sw={4.6} />
+      <Line pts={[[188, 108], [194, 88], [194, 74]]} sw={4.6} />
+      <Eye x={164} y={66} r={9} kind="googly" look={[0.5, 0.2]} brow={-4} />
+      <Eye x={194} y={70} r={8} kind="googly" look={[-0.1, 0.2]} brow={4} />
+      <Ink d="M166,92 Q174,80 182,92" fill="none" sw={2.4} offset={false} />
+      <Ink d="M162,92 L186,92 L184,112 L164,112Z" fill="#ffffff" sw={2.8} />
+      <Scrawl x={174} y={106} size={7} text="SHOP" />
+      {/* gritted teeth: this is heavy */}
+      <Mouth x={182} y={132} w={14} kind="teeth" />
+      <Blush x={170} y={126} r={4} />
+      <Drop x={196} y={110} s={0.4} />
+      <Drop x={160} y={120} s={0.36} rot={-20} />
+      {/* the shell suit, absolutely enormous now */}
+      <Blob cx={cx} cy={cy} rx={76} ry={56} fill={GS.shell} sketch />
+      <Patch d="M18,128 Q30,100 84,98 Q138,100 152,128 Q124,114 84,114 Q44,114 18,128Z" fill={GS.teal} />
+      <Patch d="M16,146 Q30,176 84,178 Q138,176 154,146 Q126,166 84,166 Q42,166 16,146Z" fill={GS.pink} />
+      <Line pts={spiral} sw={3.6} jitter={0} />
+      {/* ...with the whole allotment on top: soil, grass edge, rows of veg */}
+      <Shape pts={[...[12, 24, 40, 62, 84, 106, 128, 144, 156].map((x) => [x, top(x) - 2] as P), ...[148, 128, 106, 84, 62, 40, 20].map((x) => [x, top(x) + 16] as P)]} fill={GS.soil} sw={3.2} tension={0.8} />
+      <Line pts={[20, 40, 62, 84, 106, 128, 148].map((x) => [x, top(x) - 1] as P)} sw={4} color={GS.grass} jitter={0} />
+      <Line pts={[30, 60, 84, 108, 138].map((x) => [x, top(x) + 9] as P)} sw={1.6} color="#6e4f37" jitter={0} opacity={0.7} />
+      <g transform="translate(38 92) scale(1.2) translate(-38 -92)">
       {/* greenhouse */}
-      <Ink d="M36,82 L36,58 L48,46 L60,58 L60,78Z" fill="#dff4ff" sw={3} />
-      <Line pts={[[48, 46], [48, 80]]} sw={1.6} jitter={0} />
-      <Line pts={[[36, 66], [60, 66]]} sw={1.6} jitter={0} />
-      <Patch d="M38,60 L46,52 L46,58 L38,64Z" fill="#fff" opacity={0.9} />
-      <Leaf x={52} y={74} s={0.5} rot={-70} />
-      {/* bean poles and a sunflower */}
-      <Line pts={[[70, 76], [76, 36]]} sw={2.6} jitter={0.2} />
-      <Line pts={[[82, 76], [76, 36]]} sw={2.6} jitter={0.2} />
-      <Leaf x={74} y={56} s={0.55} rot={-150} />
-      <Leaf x={78} y={46} s={0.5} rot={-20} />
-      <Line pts={[[94, 74], [96, 30]]} sw={2.6} jitter={0.3} />
-      <Leaf x={96} y={52} s={0.6} rot={-30} />
-      <Flower x={96} y={26} fill="#ffd34d" s={1.6} />
-      {/* shed */}
-      <Ink d="M106,82 L106,58 L132,58 L132,84Z" fill="#c69a5e" sw={3} />
-      <Poly pts={[[102, 60], [119, 46], [136, 60]]} fill="#7d8597" sw={3} />
-      <Ink d="M112,82 L112,66 L120,66 L120,82Z" fill="#8a6447" sw={2.2} offset={false} />
-      <circle cx={118} cy={74} r={1.2} fill={INK} />
-      <Line pts={[[124, 62], [124, 82]]} sw={1.2} jitter={0} opacity={0.4} />
-      {/* cabbages along the front */}
-      <Blob cx={64} cy={82} rx={6} ry={5} fill="#9be38f" sw={2.2} />
-      <Blob cx={140} cy={94} rx={6} ry={5} fill="#9be38f" sw={2.2} />
+      <Ink d="M20,96 L20,64 L38,48 L56,64 L56,82Z" fill="#dff4ff" sw={3} />
+      <Line pts={[[38, 48], [38, 88]]} sw={1.6} jitter={0} />
+      <Line pts={[[20, 74], [56, 72]]} sw={1.6} jitter={0} />
+      <Patch d="M23,66 L34,56 L34,64 L23,72Z" fill="#fff" opacity={0.9} />
+      <Blob cx={28} cy={86} rx={4} ry={3.4} fill="#ff6b6b" sw={1.6} />
+      <Blob cx={46} cy={80} rx={4} ry={3.4} fill="#ff6b6b" sw={1.6} />
+      </g>
+      <g transform="translate(72 74) scale(1.15) translate(-72 -74)">
+      {/* bean-pole wigwam, beans climbing */}
+      <Line pts={[[62, 76], [72, 26]]} sw={2.8} jitter={0.2} />
+      <Line pts={[[82, 72], [72, 26]]} sw={2.8} jitter={0.2} />
+      <Line pts={[[70, 74], [72, 26]]} sw={2.4} jitter={0.2} />
+      <Line pts={[[64, 64], [70, 54], [66, 44], [72, 34]]} sw={2} color="#3f8a3a" jitter={0} />
+      <Leaf x={66} y={58} s={0.5} rot={-150} />
+      <Leaf x={78} y={50} s={0.5} rot={-20} />
+      <Leaf x={70} y={40} s={0.45} rot={-140} />
+      <circle cx={76} cy={62} r={2.2} fill="#ff6b6b" stroke={INK} strokeWidth={1.2} />
+      <circle cx={66} cy={48} r={2.2} fill="#ff6b6b" stroke={INK} strokeWidth={1.2} />
+      </g>
+      {/* a sunflower taller than anything */}
+      <Line pts={[[96, 70], [98, 30]]} sw={3} jitter={0.3} />
+      <Leaf x={98} y={54} s={0.7} rot={-30} />
+      <Leaf x={96} y={60} s={0.6} rot={-150} />
+      <Flower x={98} y={28} fill="#ffd34d" s={2} />
+      <g transform="translate(126 86) scale(1.2) translate(-126 -86)">
+      {/* the shed */}
+      <Ink d="M110,82 L110,52 L142,52 L142,88Z" fill="#c69a5e" sw={3} />
+      <Poly pts={[[106, 54], [126, 36], [146, 54]]} fill="#7d8597" sw={3} />
+      <Ink d="M116,84 L116,62 L126,62 L126,84Z" fill="#8a6447" sw={2.2} offset={false} />
+      <circle cx={124} cy={74} r={1.2} fill={INK} />
+      <Ink d="M131,60 L139,60 L139,68 L131,68Z" fill="#dff4ff" sw={2} />
+      <Line pts={[[110, 70], [142, 70]]} sw={1.2} jitter={0} opacity={0.35} />
+      </g>
+      {/* rows of cabbages along the front */}
+      <Cabbage x={58} y={78} />
+      <Cabbage x={88} y={72} s={0.9} />
+      <Cabbage x={104} y={74} s={0.9} />
+      <Cabbage x={150} y={98} />
+      <Cabbage x={16} y={104} s={0.9} />
       {!bare && (
         <>
-          <Drop x={150} y={30} s={0.5} />
-          <Leaf x={20} y={40} s={0.8} rot={-30} />
-          <Sparkle x={184} y={30} s={0.4} fill="#b6ef9e" />
+          <Drop x={182} y={30} s={0.5} />
+          <Sparkle x={150} y={30} s={0.4} fill="#b6ef9e" />
         </>
       )}
     </>
